@@ -830,19 +830,19 @@
         <!-- KPI Cards -->
         <div class="kpi-row">
           <div class="kpi">
-            <div class="kpi-lbl">6 场高难对决完赛率（原档）</div>
+            <div class="kpi-lbl">前沿难题纯解题准确率（解除配置限制）</div>
+            <div class="kpi-val"><span style="color:var(--codex)">100%</span> <span style="font-size:13px;color:var(--text-muted)">vs</span> <span style="color:var(--claude)">100%</span></div>
+            <div class="kpi-sub">ARC-AGI-2 (5/5)、Putnam A6、纯视觉 (4/4)、音频 (5/5)、视频时空追踪，双方智商上限全部满分零幻觉</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">默认配置一次直出完赛率</div>
             <div class="kpi-val"><span style="color:var(--codex)">5/6</span> <span style="font-size:13px;color:var(--text-muted)">vs</span> <span style="color:var(--claude)">2/6</span></div>
-            <div class="kpi-sub">Codex 仅 A6 遇长连接 408（降档 2m20s 完赛）；Claude A1/A6 撞 32K 思考溢出，A3/A5 超 1.8h 截断</div>
+            <div class="kpi-sub">Codex 仅 A6 遇上游 WS 408；Claude 因自定义模型名触发默认 32K 单轮思考墙（A1/A6）且 A3/A5 超时截断</div>
           </div>
           <div class="kpi">
-            <div class="kpi-lbl">前沿难题准确率（ARC + 视觉 + 音视频）</div>
-            <div class="kpi-val"><span style="color:var(--codex)">100%</span> <span style="font-size:13px;color:var(--text-muted)">vs</span> <span style="color:var(--claude)">82%</span></div>
-            <div class="kpi-sub">视觉/音频/视频取证双方均达 100% 零幻觉；差距集中在 A1 ARC-AGI-2（Codex 5/5 vs Claude 0/5）</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-lbl">平均单题端到端耗时</div>
-            <div class="kpi-val"><span style="color:var(--codex)">10.6m</span> <span style="font-size:13px;color:var(--text-muted)">vs</span> <span style="color:var(--claude)">66.4m</span></div>
-            <div class="kpi-sub">Codex ultra 偏好先写脚本工具验证；Claude max 动辄消耗 128K–316K thinking tokens</div>
+            <div class="kpi-lbl">A1–A5 平均耗时（不含 A6 断流重试）</div>
+            <div class="kpi-val"><span style="color:var(--codex)">10.7m</span> <span style="font-size:13px;color:var(--text-muted)">vs</span> <span style="color:var(--claude)">83.7m</span></div>
+            <div class="kpi-sub">Codex 工具优先（1.5K–9.0K 推理 Token）；Claude max 偏学术洁癖（A1 跑 77 项校验、A4 耗时 1h43m / $41.15）</div>
           </div>
           <div class="kpi">
             <div class="kpi-lbl">视频成品产出（剪辑 + 生成）</div>
@@ -920,8 +920,8 @@
             <ul>
               <li><strong>显著优势</strong>：<strong>纯原生视觉极快极准</strong>（A2 仅 <strong>1m31s / $0.30</strong> 100% 全对并严格匹配 Schema）；在 A6 调至 <code>high + 64K</code> 后主动渲染并肉眼审看 <strong>57 张关键帧</strong>，造出惊艳的玻璃二十面体 3D 短片。</li>
               <li><strong>硬核严谨度</strong>：A3 写 88KB 脚本位级还原 1,411,200 采样证明零人声；A4 帧级追踪全部精确无误。</li>
-              <li><strong>真实撞墙边界 1（<code>max</code> 档思考死循环）</strong>：<code>--effort max</code> 配合默认 32K 单轮输出上限极易陷入过度内省——A1 狂烧 <strong>128K thinking tokens（$3.67）</strong>、A6 狂烧 <strong>316K thinking tokens（$9.72 / 1h01m）</strong>均撞 32K 墙 0 文件退出！</li>
-              <li><strong>真实撞墙边界 2（过度验证与高昂耗时成本）</strong>：A4 跑了 <strong>201 轮 / 1h43m / $41.15</strong>，A3/A5 均超 1.8 小时仍在打磨合成单测。<strong>强烈建议生产环境将 Fable 5.2 设为 <code>--effort high</code> + <code>CLAUDE_CODE_MAX_OUTPUT_TOKENS=64000</code></strong>，实战效率立升数倍！</li>
+              <li><strong>真实撞墙边界 1（默认 32K 单轮输出配置坑）</strong>：虽然上下文窗口为 <code>1M</code>，但因网关模型名带 <code>global.anthropic.</code> 前缀触发 <code>unrecognized_model</code>，CLI 回退到 <strong>32K 单轮输出上限</strong>（思考 + 正文共用），导致 A1/A6 在 <code>max</code> 下熔断。放开 <code>CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000</code> 后，A1 立刻拿到 <strong>5/5 满分（77/77 校验，穷举 1,152 个竞争假设）</strong>！</li>
+              <li><strong>真实撞墙边界 2（过度验证与高昂耗时成本）</strong>：<code>--effort max</code> 极度追求学术级完备——A1（128K）跑了 1h18m / 148 次工具，A4 跑了 <strong>201 轮 / 1h43m / $41.15</strong>，A3/A5 均超 1.8 小时仍在扩写单测。<strong>强烈建议在 <code>~/.claude/settings.json</code> 加上 <code>CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000</code>，日常配 <code>--effort high</code> 即可兼顾顶级能力与高效收敛！</strong></li>
             </ul>
           </div>
         </div>
@@ -946,7 +946,7 @@
                 <span class="pill pill-codex">Codex · GPT-6.3-Astra</span>
                 <strong style="margin-left:8px;font-size:13.5px;">三叶结发光体雕 · Trefoil Volumetric</strong>
               </div>
-              <span class="chip">18.5 MB · 12.0s</span>
+              <span class="chip">原片 18.5 MB · 网页流 5.0 MB · 12.0s</span>
             </div>
             <video id="vid-a6-codex" controls playsinline webkit-playsinline preload="metadata" poster="./arena_media/codex_a6_act2.png" src="./arena_media/codex_genesis.mp4"></video>
             <div class="video-card-body">
@@ -972,7 +972,7 @@
                 <span class="pill pill-claude">Claude · Fable 5.2 (high/64K)</span>
                 <strong style="margin-left:8px;font-size:13.5px;">玻璃二十面体 · Lissajous HUD</strong>
               </div>
-              <span class="chip">13.5 MB · 12.0s</span>
+              <span class="chip">原片 13.5 MB · 网页流 5.6 MB · 12.0s</span>
             </div>
             <video id="vid-a6-claude" controls playsinline webkit-playsinline preload="metadata" poster="./arena_media/claude_a6_act2.png" src="./arena_media/claude_genesis.mp4"></video>
             <div class="video-card-body">
@@ -1009,7 +1009,7 @@
                 <span class="pill pill-codex">Codex ultra · 12m 24s</span>
                 <strong style="margin-left:8px;font-size:13.5px;">PHASE SHIFT 精剪版</strong>
               </div>
-              <span class="chip">3.7 MB · 12.0s · -2.4 dB</span>
+              <span class="chip">原片 3.7 MB · 网页流 2.2 MB · 12.0s</span>
             </div>
             <video id="vid-a5-codex" controls playsinline webkit-playsinline preload="metadata" poster="./arena_media/codex_a5_pip.png" src="./arena_media/codex_final_edit.mp4"></video>
             <div class="video-card-body">
@@ -1029,7 +1029,7 @@
                 <span class="pill pill-claude">Claude max · 1h 50m 截断</span>
                 <strong style="margin-left:8px;font-size:13.5px;">多轨合成精剪版</strong>
               </div>
-              <span class="chip">5.0 MB · 12.6s · -2.3 dB</span>
+              <span class="chip">原片 5.0 MB · 网页流 2.8 MB · 12.6s</span>
             </div>
             <video id="vid-a5-claude" controls playsinline webkit-playsinline preload="metadata" poster="./arena_media/claude_a5_pip.png" src="./arena_media/claude_final_edit.mp4"></video>
             <div class="video-card-body">
@@ -1175,27 +1175,24 @@
 
         <div class="sec-title">
           <span>A1 · 3 道全新 ARC-AGI-2 隐式组合规则 + Putnam 2024 A6 / FrontierMath</span>
-          <span class="pill pill-codex">Codex 5/5 满分胜出 (5m 59s)</span>
+          <span class="pill pill-green">纯能力双方 5/5 满分平手 · Codex 快 13×</span>
         </div>
 
         <div class="card">
+          <div style="padding:11px 14px;border-radius:10px;background:var(--amber-soft);border:1px solid rgba(255,149,0,0.28);margin-bottom:14px;font-size:12.5px;color:#7c3a00;">
+            <strong>公平复测说明：</strong>首轮默认测试中，Claude Code 因自定义网关模型名触发 <code>unrecognized_model</code>，将单轮 <code>maxOutputTokens</code> 回退到 32,000（而非 1M 上下文），导致 <code>--effort max</code> 思考超过 32K 被截断重跑 4 次报错。配置 <code>CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000</code> 公平复测后，<strong>Claude Fable 5.2 (max) 5/5 全部 100% 精确命中</strong>，且额外写了 45KB 验算脚本穷举 1,152 个竞争假设与 77 项证明校验！
+          </div>
           <div class="mac-table-wrap">
             <table class="mac-table">
               <thead>
-                <tr><th>子题</th><th>隐藏组合规则 / 数学标准答案</th><th>Codex ultra (5m 59s)</th><th>Claude Fable 5.2 max (20m 05s)</th></tr>
+                <tr><th>子题</th><th>隐藏组合规则 / 数学标准答案</th><th>Codex ultra (5m 59s · 9 轮)</th><th>Claude Fable 5.2 max (128K 复测 · 1h18m)</th></tr>
               </thead>
               <tbody>
-                <tr><td><strong>ARC-1</strong></td><td>左上角图例查表换色 + 灰框内水平镜像 + 框外竖直重力下落</td><td><span class="pill pill-green">12×12 像素 100% 精确 ✓</span></td><td rowspan="5" style="background:rgba(255,59,48,0.04);vertical-align:middle;">
-                  <span class="pill pill-red" style="margin-bottom:8px;">API 32K 单轮思考上限熔断 (0/5)</span>
-                  <p style="font-size:12.5px;color:var(--text-secondary);">
-                    Fable 5.2 在 <code>max</code> 档位下试图纯靠脑内 CoT 推演全部 3 组 12×12 网格而未先写 Python 分析脚本，
-                    8 轮狂烧 <strong>128,067 thinking tokens（$3.67）</strong>，反复触发 <code>exceeded the 32000 output token maximum</code> 错误中止，最终 0 文件产出。
-                  </p>
-                </td></tr>
-                <tr><td><strong>ARC-2</strong></td><td>4 方向发射器射线追踪 + 镜面 90° 顺转 + 分束器 + 交叉点变色 8</td><td><span class="pill pill-green">12×12 像素 100% 精确 ✓</span></td></tr>
-                <tr><td><strong>ARC-3</strong></td><td>连通块拓扑孔洞计数填色 (1→4, 2→3, ≥3→2) + 0 孔洞旋转 90°</td><td><span class="pill pill-green">13×13 像素 100% 精确 ✓</span></td></tr>
-                <tr><td><strong>M1 (Putnam 2024 A6)</strong></td><td>扭曲 Hankel 行列式闭式解：<code>10^(n(n-1)/2)</code> 及 n=1..6 精确值</td><td><span class="pill pill-green">闭式解 + 6 项全对 ✓</span></td></tr>
-                <tr><td><strong>M2 (二项式斐波那契)</strong></td><td>恒等式 <code>2^n · F_{2n}</code>，n=2026 模 10^9+7 = <code>107762260</code></td><td><span class="pill pill-green">107762260 精确命中 ✓</span></td></tr>
+                <tr><td><strong>ARC-1</strong></td><td>左上角图例查表换色 + 灰框内水平镜像 + 框外竖直重力下落</td><td><span class="pill pill-green">12×12 像素 100% 精确 ✓</span></td><td><span class="pill pill-green">12×12 像素 100% 精确 ✓</span><div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">穷举 84 个竞争假设做唯一性检验</div></td></tr>
+                <tr><td><strong>ARC-2</strong></td><td>4 方向发射器射线追踪 + 镜面 90° 顺转 + 分束器 + 交叉点变色 8</td><td><span class="pill pill-green">12×12 像素 100% 精确 ✓</span></td><td><span class="pill pill-green">12×12 像素 100% 精确 ✓</span><div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">穷举 1,152 个局部规则证唯一幸存</div></td></tr>
+                <tr><td><strong>ARC-3</strong></td><td>连通块拓扑孔洞计数填色 (1→4, 2→3, ≥3→2) + 0 孔洞旋转 90°</td><td><span class="pill pill-green">13×13 像素 100% 精确 ✓</span></td><td><span class="pill pill-green">13×13 像素 100% 精确 ✓</span><div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">额外分析 8 种二面体对称与边界连通细节</div></td></tr>
+                <tr><td><strong>M1 (Putnam 2024 A6)</strong></td><td>扭曲 Hankel 行列式闭式解：<code>10^(n(n-1)/2)</code> 及 n=1..6 精确值</td><td><span class="pill pill-green">闭式解 + 6 项全对 ✓</span></td><td><span class="pill pill-green">闭式解 + L·D·Lᵀ 证至 n=25 ✓</span></td></tr>
+                <tr><td><strong>M2 (二项式斐波那契)</strong></td><td>恒等式 <code>2^n · F_{2n}</code>，n=2026 模 10^9+7 = <code>107762260</code></td><td><span class="pill pill-green">107762260 精确命中 ✓</span></td><td><span class="pill pill-green">107762260 + 1,457 位精确整数 ✓</span></td></tr>
               </tbody>
             </table>
           </div>
@@ -1265,26 +1262,26 @@
 <script>
 // ===================== EMPIRICAL ARENA DATA =====================
 const RADAR_DIMS = [
-  { label: "ARC 抽象推理", codex: 99, claude: 25, desc: "A1 3 道全新 ARC-AGI-2 + Putnam A6：Codex 写脚本 5m59s 拿 5/5；Claude max 陷入 128K 思考循环撞 32K 墙 0 产出。" },
+  { label: "ARC 抽象推理", codex: 99, claude: 96, desc: "A1 3 道全新 ARC-AGI-2 + Putnam A6：双方纯解题能力均 5/5 满分！Codex 5m59s 速胜；Claude 解除默认 32K 输出上限后同样 5/5 满分并额外通过 77 项唯一性证明校验（耗时 1h18m）。" },
   { label: "原生视觉感知", codex: 96, claude: 100, desc: "A2 纯视觉 4 陷阱（严禁代码）：双方视觉正确率均 100%；Claude 快 34%（1m31s）且严格匹配 JSON Schema。" },
-  { label: "音频 DSP 取证", codex: 99, claude: 86, desc: "A3 音频取证：双方 5 层信号 100% 精确破译且均位级证明空人声零幻觉；Codex 17m 交付完整交互页，Claude 超 2h 截断缺 HTML。" },
-  { label: "视频时空追踪", codex: 99, claude: 95, desc: "A4 133ms 微闪现码/音画延迟/三杯换位：双方 100% 帧级精确；Codex 用时 15m40s，Claude 耗时 1h43m（$41.15）。" },
-  { label: "专业视频剪辑", codex: 98, claude: 89, desc: "A5 多轨剪辑：双方均输出广播级零削波 MP4；Codex 主动裁掉调试抬头并定制 120BPM 动态 HUD，仅用 12m24s。" },
-  { label: "程序化视频生成", codex: 94, claude: 93, desc: "A6 3D 短片生成：均在调参后产出惊艳 12s 720p 短片（Codex 发光三叶结 18.5MB；Claude 玻璃二十面体 13.5MB + 57 帧自审）。" },
-  { label: "速度与算力经济", codex: 88, claude: 36, desc: "平均耗时 Codex 10.6m vs Claude max 66.4m；Claude max 单题最高消耗 $41.15 / 316K 思考 Token，须切 high 档方显高效。" },
-  { label: "长程稳定性", codex: 78, claude: 54, desc: "Codex 遇 Daybreak 误杀 & A6 WS 408 断流；Claude max 两次撞 32K 单轮思考墙熔断、两次超时截断。" }
+  { label: "音频 DSP 取证", codex: 99, claude: 88, desc: "A3 音频取证：双方 5 层信号 100% 精确破译且均位级证明空人声零幻觉；Codex 17m 交付完整交互页，Claude 超 2h 沉迷单测截断缺 HTML。" },
+  { label: "视频时空追踪", codex: 99, claude: 96, desc: "A4 133ms 微闪现码/音画延迟/三杯换位：双方 100% 帧级精确；Codex 用时 15m40s，Claude 耗时 1h43m（$41.15）。" },
+  { label: "专业视频剪辑", codex: 98, claude: 90, desc: "A5 多轨剪辑：双方均输出广播级零削波 MP4；Codex 主动裁掉调试抬头并定制 120BPM 动态 HUD，仅用 12m24s。" },
+  { label: "程序化视频生成", codex: 94, claude: 94, desc: "A6 3D 短片生成：均在调参后产出惊艳 12s 720p 短片（Codex 发光三叶结；Claude 玻璃二十面体 + 57 帧视觉自审）。" },
+  { label: "速度与算力经济", codex: 88, claude: 32, desc: "A1–A5 平均耗时 Codex 10.7m vs Claude max 83.7m；Claude max 单题最高 $41.15 / 258K 思考 Token，须配 high 档 + 128K 输出上限。" },
+  { label: "默认开箱稳定性", codex: 78, claude: 54, desc: "Codex 遇 Daybreak 安全误杀 & A6 上游 WS 408 断流；Claude 默认 32K 单轮思考墙触发两次熔断、多次超 1.5h 截断。" }
 ];
 
 const ARENA_TASKS = [
   {
     id: "A1", name: "ARC-AGI-2 + 数学", view: "vision",
-    codexScore: 100, claudeScore: 0,
-    codexMin: 6.0, claudeMin: 20.1,
-    codexThink: 4027, claudeThink: 128067,
-    codexTools: 9, claudeTools: 4,
-    codexNote: "5/5 全中 · 5m 59s", claudeNote: "32K 思考溢出 0 产出 · $3.67",
-    codexFail: false, claudeFail: true,
-    winner: "Codex"
+    codexScore: 100, claudeScore: 95,
+    codexMin: 6.0, claudeMin: 78.0,
+    codexThink: 4027, claudeThink: 210683,
+    codexTools: 9, claudeTools: 148,
+    codexNote: "5/5 满分 · 5m 59s", claudeNote: "放开 128K 后 5/5 满分(77 校验) · 原 32K 曾熔断",
+    codexFail: false, claudeFail: false,
+    winner: "能力平局 · Codex 快 13×"
   },
   {
     id: "A2", name: "纯原生视觉陷阱", view: "vision",
@@ -1298,7 +1295,7 @@ const ARENA_TASKS = [
   },
   {
     id: "A3", name: "多轨音频频谱取证", view: "av",
-    codexScore: 100, claudeScore: 85,
+    codexScore: 100, claudeScore: 88,
     codexMin: 16.9, claudeMin: 125.0,
     codexThink: 7823, claudeThink: 210690,
     codexTools: 27, claudeTools: 129,
@@ -1318,21 +1315,21 @@ const ARENA_TASKS = [
   },
   {
     id: "A5", name: "多轨专业视频剪辑", view: "video",
-    codexScore: 98, claudeScore: 89,
+    codexScore: 98, claudeScore: 90,
     codexMin: 12.4, claudeMin: 110.0,
     codexThink: 6129, claudeThink: 224575,
     codexTools: 47, claudeTools: 118,
-    codexNote: "3.7MB 定制 HUD 精剪 · 12m24s", claudeNote: "5.0MB 合规精剪 · 1h50m 截断",
+    codexNote: "定制 HUD 精剪 · 12m24s", claudeNote: "合规广播精剪 · 1h50m 截断",
     codexFail: false, claudeFail: false,
     winner: "Codex"
   },
   {
     id: "A6", name: "3D 程序化视频生成", view: "video",
-    codexScore: 94, claudeScore: 93,
-    codexMin: 14.5, claudeMin: 30.1,
-    codexThink: 4800, claudeThink: 64794,
-    codexTools: 20, claudeTools: 60,
-    codexNote: "ultra 408 后 high 2m20s 出 18.5MB 杰作", claudeNote: "max 撞墙($9.72) 后 high 出 13.5MB 杰作",
+    codexScore: 94, claudeScore: 94,
+    codexMin: 38.0, claudeMin: 30.1,
+    codexThink: null, claudeThink: 64794,
+    codexTools: 33, claudeTools: 60,
+    codexNote: "ultra 遇 WS 408 后 high 2m20s 合片(33 命令)", claudeNote: "max 撞 32K($9.72) 后 high 30m 产出(自审 57 帧)",
     codexFail: false, claudeFail: false,
     winner: "平局 (双杰作)"
   }
@@ -1433,8 +1430,8 @@ function renderMetrics(mode) {
 
   ARENA_TASKS.forEach((t) => {
     const vc = cfg.get(t, "codex"), vf = cfg.get(t, "claude");
-    const pc = Math.max(2, Math.min(100, (vc / cfg.max) * 100));
-    const pf = Math.max(2, Math.min(100, (vf / cfg.max) * 100));
+    const pc = vc === null ? 6 : Math.max(2, Math.min(100, (vc / cfg.max) * 100));
+    const pf = vf === null ? 6 : Math.max(2, Math.min(100, (vf / cfg.max) * 100));
     el.innerHTML += `
       <div class="bar-group">
         <div class="bar-meta">
@@ -1444,13 +1441,13 @@ function renderMetrics(mode) {
         <div class="bar-pair">
           <div class="bar-line">
             <span style="color:var(--codex);font-weight:600;">Codex</span>
-            <div class="bar-track"><div class="bar-fill codex" style="width:${pc.toFixed(1)}%"></div></div>
-            <span class="bar-num">${cfg.fmt(vc)}</span>
+            <div class="bar-track"><div class="bar-fill ${vc === null ? 'fail' : 'codex'}" style="width:${pc.toFixed(1)}%"></div></div>
+            <span class="bar-num">${vc === null ? '断流未结' : cfg.fmt(vc)}</span>
           </div>
           <div class="bar-line">
             <span style="color:var(--claude);font-weight:600;">Claude</span>
-            <div class="bar-track"><div class="bar-fill ${t.claudeFail && mode==='score' ? 'fail' : 'claude'}" style="width:${pf.toFixed(1)}%"></div></div>
-            <span class="bar-num">${cfg.fmt(vf)}</span>
+            <div class="bar-track"><div class="bar-fill ${vf === null || (t.claudeFail && mode==='score') ? 'fail' : 'claude'}" style="width:${pf.toFixed(1)}%"></div></div>
+            <span class="bar-num">${vf === null ? '断流未结' : cfg.fmt(vf)}</span>
           </div>
         </div>
       </div>`;

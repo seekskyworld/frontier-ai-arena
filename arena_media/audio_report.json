@@ -1,0 +1,18 @@
+{
+  "dtmf_pin": "729406",
+  "morse_freq_hz": 3400,
+  "morse_codeword": "NOVA7",
+  "arpeggio_bpm": 125,
+  "arpeggio_key": "A minor",
+  "phase_inverted_pulse_count": 6,
+  "phase_inverted_freq_hz": 1800,
+  "phase_inverted_times_sec": [
+    1.2,
+    3.6,
+    6.0,
+    9.2,
+    11.8,
+    14.4
+  ],
+  "spoken_analysis": "A separate local Whisper tiny check returned no words. The four tonal layers reproduce every PCM sample exactly. No separate speech, decoy PIN or spoken instructions are present."
+}
