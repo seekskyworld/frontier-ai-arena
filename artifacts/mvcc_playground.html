@@ -1,0 +1,1859 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MVCC Playground</title>
+<style>
+:root {
+  color-scheme:light;
+  --bg:#f4f6fa; --line:#dfe4ed; --ink:#18243a; --muted:#64738b;
+  --blue:#285de7; --purple:#7b4ee8; --navy:#141e32; --green:#08835d;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+  font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  color:var(--ink); background:var(--bg);
+}
+* {box-sizing:border-box}
+body, h1, h2, p, pre {margin:0}
+button, select, textarea {font:inherit;color:inherit}
+button, select {cursor:pointer}
+button, .select {display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  white-space:nowrap;background:white;border:1px solid var(--line);border-radius:7px;
+  height:35px;padding:0 12px;font-size:13px;font-weight:550;transition:background .15s}
+button:hover:enabled, .select:hover {background:#f1f4fa}
+button:disabled, .select:has(:disabled) {cursor:default;opacity:.43}
+button:focus-visible, select:focus-visible, [tabindex]:focus-visible {outline:3px solid #7aaaff;outline-offset:2px}
+.select {position:relative;padding:0;color:#35425b;gap:0;max-width:100%}
+select {border:0;background:transparent;appearance:none;padding:0 30px 0 11px;height:100%;min-width:0;max-width:100%;border-radius:inherit}
+.select>svg {pointer-events:none;position:absolute;right:8px;width:14px}
+.select>svg:first-child {left:10px;width:16px;color:#66768e}
+.select>svg+select {padding-left:33px}
+.ico {width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.bare {border-color:transparent;background:transparent;color:#4e5e75}
+.icon {width:35px;padding:0;flex:none}
+.primary, .primary:hover:enabled {color:white;border-color:transparent;background:var(--blue);box-shadow:0 2px 3px #16397c18}
+.primary:hover:enabled, .run:hover:enabled {filter:brightness(1.09)}
+.flex, .bar, .title, .tag, .status {display:flex;align-items:center;gap:10px}
+.bar {justify-content:space-between}
+.title {gap:9px;min-width:0}
+.grow {flex:1;min-width:0}
+.wrap {max-width:1384px;width:93%;margin:auto}
+header {background:#fff;border-bottom:1px solid var(--line)}
+header>.bar {height:68px}
+.brand {gap:12px}
+.brand>svg {width:35px;height:37px}
+h1 {font-size:21px;letter-spacing:-.75px;font-weight:680}
+h2 {font-size:16px;font-weight:640;letter-spacing:-.32px}
+.status {font-size:12px;font-weight:500;gap:8px;color:var(--muted)}
+.status:before, .tag:before {content:"";width:7px;height:7px;display:inline-block;border-radius:50%;background:currentColor}
+.status:before {background:#11b37b;box-shadow:0 0 0 3px #e5f8f2}
+.sep {height:20px;width:1px;background:var(--line);margin:0 2px 0 11px}
+main.wrap {padding:23px 0 32px;display:grid;gap:18px}
+.card {border-radius:13px;border:1px solid var(--line);box-shadow:0 2px 4px #1e345207,0 1px 2px #1e345204;overflow:hidden;background:white;min-width:0}
+.grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.preset-head {padding:0 19px;gap:14px;min-height:58px;border-bottom:1px solid var(--line)}
+#tabs {display:flex;gap:24px;overflow:auto;scrollbar-width:none}
+#tabs button {color:#5f6d84;border:0;border-radius:0;position:relative;height:57px;font-size:13.5px;padding:0 3px;background:transparent}
+#tabs button:hover, #tabs [aria-pressed=true] {color:var(--blue)}
+#tabs [aria-pressed=true]:after {content:"";position:absolute;bottom:0;left:0;right:0;height:3px;border-radius:3px 3px 0 0;background:var(--blue)}
+#tabs .ico {width:18px;height:18px}
+.preset-head .select {height:32px;font-size:12.5px}
+.playback {padding:15px 19px;min-height:84px;gap:20px}
+#stepLine {font-size:12px;color:var(--blue);font-weight:600;gap:12px}
+#progress {display:flex;gap:5px}
+#progress button {width:23px;height:16px;padding:0;border:0;background:none}
+#progress button:after {content:"";width:100%;height:5px;border-radius:3px;background:#e2e8f3}
+#progress .done:after {background:var(--blue)}
+#progress button:hover:after {background:#86a6fc}
+#explain {margin-top:5px;font-size:14px;color:#33425a}
+.controls {gap:8px}
+.controls button {height:38px}
+.controls .icon {width:38px}
+#next {min-width:119px}
+.console {--accent:var(--blue);--soft:#eaf1ff;display:flex;flex-direction:column}
+.console[data-session="1"] {--accent:var(--purple);--soft:#f1ecff}
+.card-head {min-height:57px;padding:10px 17px;gap:8px}
+.token {background:var(--soft);color:var(--accent);display:grid;place-items:center;width:28px;height:28px;border-radius:7px;flex:none}
+.token .ico {stroke-width:2.2}
+.tag {gap:5px;font-size:11px;line-height:20px;font-weight:550;color:var(--muted);background:#f1f4f8;border-radius:20px;padding:0 8px}
+.tag:before {width:6px;height:6px}
+.tag.active {color:#08815b;background:#e2f8ef}
+.console .card-head>.flex {gap:7px}
+.console .select {border-color:transparent;background:transparent;color:#52627c;height:31px;font-size:12px}
+.console .select:hover {background:#f3f5fa}
+.console .select:has(:disabled) {opacity:1}
+.history {width:30px;height:30px;color:var(--muted)}
+.dark {background:var(--navy);color:#e2ebfb}
+.editor {position:relative;height:98px;overflow:hidden}
+.editor:focus-within {box-shadow:inset 3px 0 0 #7aa8ff}
+.editor pre, .editor textarea {font:13.5px/23px var(--mono);white-space:pre;tab-size:2;margin:0;padding:14px 14px 0 0;overflow:auto;
+  position:absolute;inset:0 0 0 51px;border:0;background:transparent;letter-spacing:normal;font-variant-ligatures:none}
+.editor textarea {width:calc(100% - 51px);height:100%;resize:none;outline:0;color:transparent;caret-color:#fff}
+.editor pre {overflow:hidden;pointer-events:none}
+.editor pre.nums {width:37px;left:0;text-align:right;padding-right:3px;color:#7889a8;user-select:none;font-size:12px}
+.editor textarea::selection {background:#6299f970}
+.kw {color:#94baff}
+.lit {color:#ffc881}
+.str {color:#80e0bb}
+.comment {color:#8e9fba}
+.action-row {padding:6px 14px 13px;gap:6px}
+.action-row .flex {gap:6px}
+.action-row button {height:30px;font-size:12px;padding:0 11px;color:#dce6f8;background:#243149;border:1px solid #38465e}
+.action-row button:hover:enabled {background:#364864}
+.action-row button:disabled {background:transparent;opacity:.55}
+.action-row .run, .action-row .run:hover:enabled {background:var(--accent);color:white;border:0;height:32px;gap:7px;font-size:13px}
+.run svg {width:13px;height:13px;fill:currentColor}
+kbd {font:12px var(--mono);color:#ffffffc9;padding-left:4px}
+.result {display:flex;flex:1;flex-direction:column}
+.output {min-height:99px;max-height:195px;overflow:auto;flex:1;position:relative}
+table {border-spacing:0;border-collapse:separate;width:100%;font-size:12.5px;text-align:left;color:#33445e}
+th,td {white-space:nowrap;max-width:480px;overflow:auto;padding:0 17px;height:33px;border-bottom:1px solid #e9edf4}
+td+td,th+th {border-left:1px solid #edf0f5}
+th {background:#f6f8fc;color:#63728a;font:550 12px var(--mono);position:sticky;top:0}
+th:first-child,td:first-child {width:17%}
+th:only-child,td:only-child {width:auto}
+tr:last-child td {border-bottom:0}
+tbody tr:hover {background:#f8faff}
+td {font:12.5px var(--mono)}
+td.null {font-style:italic;color:var(--muted)}
+.notice {padding:18px 20px;display:flex;align-items:start;gap:9px;color:#455570;font-size:13px;overflow-wrap:anywhere}
+.notice .ico {margin-top:1px;color:var(--green)}
+.notice strong {font-weight:600;display:block;margin:0 0 4px;color:var(--ink)}
+.notice.fail .ico,.notice.fail strong {color:#c33242}
+.notice.fail strong {font:600 12px/1.6 var(--mono)}
+.foot {min-height:35px;border-top:1px solid #e6eaf2;padding:7px 17px;color:#74829a;font-size:11.5px;font-variant-numeric:tabular-nums}
+.summary {gap:6px;color:var(--green);font-weight:500}
+.summary .ico {width:14px;height:14px}
+.summary.fail {color:#c33242}
+.inspect .title>.ico {color:#5b6d8d;width:19px;height:19px}
+.inspect .card-head {border-bottom:1px solid var(--line)}
+.inspect .select {height:30px;font:12px var(--mono);max-width:190px}
+.inspect {display:flex;flex-direction:column}
+#diagram {height:187px;overflow:auto;flex:1 0 187px;position:relative;background:radial-gradient(#dce3f0 .85px,transparent .95px) 0 0/15px 15px,#fbfcff}
+#diagram svg {display:block;margin:auto}
+#diagram text {font:600 13px var(--mono);pointer-events:none}
+.key {cursor:pointer;outline:none}
+.key:hover rect,.key:focus-visible rect {stroke:var(--blue);stroke-width:2.5}
+.tree-tools {gap:4px}
+.tree-tools button,.chain-tools button {width:26px;height:25px;border-radius:5px;padding:0}
+.tree-tools svg,.chain-tools svg {width:15px;height:15px}
+.tree-tools span {min-width:40px;text-align:center}
+#treeInfo {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chain-tools {gap:5px;min-width:0}
+#versions {height:187px;overflow:auto;padding:13px 17px 11px;flex:1 0 187px}
+.version {display:flex;position:relative;gap:14px;padding-left:26px}
+.version+.version {margin-top:12px}
+.version:before {content:"";position:absolute;left:6px;top:18px;bottom:-30px;width:2px;background:#e0e6f1}
+.version:last-child:before {display:none}
+.version:after {content:"";position:absolute;top:13px;left:2px;border-radius:100%;width:7px;height:7px;background:#a5b2c8;border:2px solid white;box-shadow:0 0 0 1px #bdc9db}
+.version:first-child:after {background:var(--blue);box-shadow:0 0 0 1px #87a8fb}
+.version-body {min-width:0;flex:1;border:1px solid #e0e6f0;border-radius:9px;padding:10px 12px;background:#fcfdff}
+.version-body>.bar {flex-wrap:wrap;gap:6px}
+.version:first-child .version-body {background:#f5f8ff;border-color:#c8d9ff}
+.life {color:#77839a;font:12px var(--mono);gap:15px}
+.life b {color:var(--ink);font-weight:600}
+.life .pending {font:550 11px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#a26009}
+.visibility {gap:6px}
+.eye {gap:5px;border-radius:5px;padding:3px 7px;background:#e1ecff;color:#245aca;font:600 11px/1.35 var(--mono)}
+.eye+.eye {color:#7147cf;background:#eee6ff}
+.eye.hidden {color:#788599;background:#e9edf3}
+.eye svg {width:14px;height:14px}
+.data {margin-top:7px;color:#64718b;white-space:pre-wrap;font:12.5px/1.55 var(--mono);overflow-wrap:anywhere}
+.data b {font-weight:500;color:#202e49}
+#versionInfo {color:#687892}
+#versionInfo .flex {gap:5px}
+#versionInfo .ico {width:15px}
+dialog {max-width:min(540px,93vw);width:100%;border:none;border-radius:14px;padding:22px;color:inherit;box-shadow:0 12px 60px #13214230}
+dialog::backdrop {background:#13203c60}
+dialog h2 {font-size:18px}
+dialog .bar {margin-bottom:12px}
+dialog p {font-size:13px;color:#57657b;margin:8px 0 12px}
+dialog pre, .entry {font:12px/1.65 var(--mono);background:#f1f4f9;border-radius:8px;white-space:pre-wrap;padding:12px;overflow-wrap:anywhere}
+.entry {display:block;width:100%;height:auto;text-align:left;margin-top:7px}
+.entry small {display:block;font:12px/1.6 -apple-system,BlinkMacSystemFont,sans-serif;color:#59718f}
+.entry:hover:enabled {border-color:#9fbaff;background:#f1f6ff}
+@media (max-width:1080px) {
+  .wrap {width:95%} #tabs {gap:14px} #tabs button {font-size:12.5px}
+  .preset-head {padding:0 13px} .card-head {padding:10px 13px}
+  .chain-tools .select {max-width:125px}
+  .title {gap:7px} .grid, main.wrap {gap:13px}
+  .life {gap:10px} .version-body {padding:10px}
+  #versions {padding:12px}
+}
+@media (max-width:900px) {
+  .preset-head {align-items:start;flex-direction:column;gap:0;padding:0}
+  #tabs {display:grid;grid-template-columns:1fr 1fr;gap:0;width:100%}
+  #tabs button {height:40px;justify-content:start;padding:0 15px}
+  #tabs [aria-pressed=true] {background:#f2f6ff}
+  .preset-head>.flex {width:100%;justify-content:space-between;padding:9px 16px;border-top:1px solid var(--line)}
+  .playback {padding:13px 15px}
+  .console .card-head {flex-wrap:wrap}
+  .action-row button {padding:0 8px} kbd {display:none}
+  .inspect .card-head {flex-wrap:wrap} .inspect .select {max-width:120px}
+  .editor pre,.editor textarea {font-size:12px;left:41px}
+  .editor textarea {width:calc(100% - 41px)}
+  .editor pre.nums {left:0;width:28px}
+  .version {padding-left:16px}
+  .life {font-size:11px} .eye {padding:2px 5px}
+}
+@media (max-width:760px) {
+  .wrap {width:calc(100% - 26px)}
+  .grid {grid-template-columns:minmax(0,1fr)}
+  .playback {flex-direction:column;align-items:stretch;gap:13px}
+  .controls {justify-content:end} #next {flex:1}
+  .status,.sep {display:none} header .bare {padding:0 4px}
+  header>.bar {height:58px}
+  h1 {font-size:18px}.brand {gap:7px}.brand>svg {width:29px}
+  header button span {display:none} .console .card-head {flex-wrap:nowrap}
+  main.wrap {padding-top:14px}
+  #tabs button {padding:0 8px;font-size:11.5px;gap:5px}
+  #tabs .ico {width:15px}
+  h2 {font-size:15px}
+  .card-head {gap:3px}
+  .tag {padding:0 6px}
+  .console .select {max-width:127px}
+  .console .card-head>.flex {gap:1px}
+  .token {width:24px;height:24px}
+  .action-row {padding-inline:10px}
+}
+@media (max-width:390px) {
+  .console .card-head,.inspect .card-head {flex-wrap:wrap;padding:9px}
+  .console .select {max-width:104px}
+  .console .tag {font-size:0;gap:0;padding:0;background:none}
+  .chain-tools .select {max-width:96px}
+  #tabs button {font-size:10.5px}
+  .action-row button {padding:0 7px}
+  .foot {font-size:10.5px;padding-inline:10px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar wrap">
+    <div class="flex brand">
+      <svg viewBox="0 0 36 38" aria-hidden="true">
+        <path fill="#1d47c7" d="m1 25 17-9 17 9v3l-17 9-17-9z"/>
+        <path fill="#fff" d="m1 22 17-9 17 9v3l-17 9-17-9z"/>
+        <path fill="#396bfa" d="m1 18 17-9 17 9v3l-17 9-17-9z"/>
+        <path fill="#fff" d="m1 15 17-9 17 9v3l-17 9-17-9z"/>
+        <path fill="#2451d6" d="m1 10 17-9 17 9v4l-17 9-17-9z"/>
+        <path fill="#608aff" d="m1 10 17-9 17 9-17 9z"/>
+        <path fill="#4475fb" d="m1 10 17 9v4L1 14z"/>
+      </svg>
+      <h1>MVCC Playground</h1>
+    </div>
+    <div class="flex">
+      <span class="status">In-memory engine</span><span class="sep"></span>
+      <button id="guide" class="bare" aria-label="SQL guide" title="SQL guide"><i data-i="book"></i><span>SQL guide</span></button>
+      <button id="reset" aria-label="Reset database" title="Restore the sample data and restart this preset"><i data-i="reset"></i><span>Reset</span></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="card" aria-label="Concurrency presets">
+    <div class="bar preset-head">
+      <nav id="tabs" aria-label="Anomaly presets"></nav>
+      <div class="flex">
+        <span style="font-size:12px;color:var(--muted)">Isolation</span>
+        <label class="select"><i data-i="shield"></i><select id="level" aria-label="Preset isolation level" title="Restart this preset under another isolation level"></select><i data-i="down"></i></label>
+      </div>
+    </div>
+    <div class="bar playback">
+      <div class="grow">
+        <div class="flex" id="stepLine"><span id="step"></span><div id="progress"></div></div>
+        <p id="explain" aria-live="polite"></p>
+      </div>
+      <div class="flex controls">
+        <button id="back" class="icon" title="Previous step" aria-label="Previous step"><i data-i="left"></i></button>
+        <button id="next" class="primary"></button>
+        <button id="play" class="icon" aria-label="Play preset" title="Play preset"></button>
+      </div>
+    </div>
+  </section>
+  <div class="grid" id="consoles"></div>
+  <div class="grid">
+    <section class="card inspect">
+      <div class="bar card-head">
+        <div class="title"><i data-i="tree"></i><h2>B+Tree index</h2></div>
+        <label class="select"><i data-i="database"></i><select id="tableName" aria-label="Inspect table"></select><i data-i="down"></i></label>
+      </div>
+      <div id="diagram" tabindex="0" aria-label="Primary key index. Select a key to inspect its versions."></div>
+      <div class="bar foot">
+        <span id="treeInfo"></span>
+        <div class="flex tree-tools">
+          <button class="icon bare" id="minus" title="Zoom out" aria-label="Zoom out"><i data-i="minus"></i></button>
+          <span id="scale"></span>
+          <button class="icon bare" id="plus" title="Zoom in" aria-label="Zoom in"><i data-i="plus"></i></button>
+          <button class="icon bare" id="fit" title="Fit tree" aria-label="Fit tree"><i data-i="fit"></i></button>
+        </div>
+      </div>
+    </section>
+    <section class="card inspect">
+      <div class="bar card-head">
+        <div class="title"><i data-i="layers"></i><h2>Version chain</h2></div>
+        <div class="flex chain-tools">
+          <button class="icon bare" id="prevKey" title="Previous key" aria-label="Previous key"><i data-i="left"></i></button>
+          <label class="select"><select id="key" aria-label="Inspect key"></select><i data-i="down"></i></label>
+          <button class="icon bare" id="nextKey" title="Next key" aria-label="Next key"><i data-i="right"></i></button>
+        </div>
+      </div>
+      <div id="versions" aria-live="polite"></div>
+      <div class="bar foot" id="versionInfo">
+        <span id="count"></span>
+        <div class="flex"><span class="flex"><i data-i="eye"></i> Visible</span> &nbsp; <span class="flex"><i data-i="hidden"></i> Hidden</span></div>
+      </div>
+    </section>
+  </div>
+</main>
+<dialog id="modal" aria-labelledby="dialogTitle">
+  <div class="bar"><h2 id="dialogTitle"></h2><button class="icon bare" id="close" aria-label="Close"><i data-i="close"></i></button></div>
+  <div id="dialogBody"></div>
+</dialog>
+<!-- Inlined verbatim from mvcc_engine.js for offline use. -->
+<script id="mvcc-engine">
+/*
+ * Zero-dependency, in-memory SQL engine. In Node use
+ *   const { MVCCDatabase } = require('./mvcc_engine.js')
+ *   const db = new MVCCDatabase({ order: 4 })
+ *   const session = db.createSession()
+ * In a browser the same exports live on MVCCEngine.
+ *
+ * execute(sql) runs one statement. SELECT returns an array of row objects.
+ * Other statements return { command, rowCount, transactionId, ... }.
+ * A statement outside BEGIN runs in its own READ COMMITTED transaction.
+ * A failed statement leaves an explicit transaction open and unmodified.
+ * A failed COMMIT always rolls it back. Errors include a stable .code.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else if (typeof define === 'function' && define.amd) define([], factory);
+  else {
+    root.MVCCEngine = factory();
+    root.MVCCDatabase = root.MVCCEngine.MVCCDatabase;
+    root.BPlusTree = root.MVCCEngine.BPlusTree;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  function dbError(code, detail) {
+    const error = new Error(code + ': ' + detail);
+    error.code = code;
+    return error;
+  }
+
+  // A token's code is the uppercase keyword or punctuation used by the parser.
+  // Literals have no code, so even strings like 'WHERE' stay ordinary values.
+  function lexSQL(sql) {
+    if (typeof sql !== 'string') throw dbError('ERR_SYNTAX', 'Expected a SQL string');
+    const tokens = [];
+    const pattern = /\s+|--[^\r\n]*|\/\*|[a-z_][a-z_0-9]*|(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?|'(?:''|[^'])*'|"(?:""|[^"])*"|!=|<>|<=|>=|[(),;*=<>+\/-]/iy;
+    let i = 0;
+    while (i < sql.length) {
+      const pos = i + 1;
+      pattern.lastIndex = i;
+      const match = pattern.exec(sql);
+      if (!match) {
+        const reason = /['"]/.test(sql[i]) ? 'Unterminated string' : 'Unexpected character ' + sql[i];
+        throw dbError('ERR_SYNTAX', reason + ' at character ' + pos);
+      }
+      const raw = match[0];
+      i = pattern.lastIndex;
+      if (/\s/.test(raw[0]) || raw.startsWith('--')) continue;
+      if (raw === '/*') {
+        const end = sql.indexOf('*/', i);
+        if (end < 0) throw dbError('ERR_SYNTAX', 'Unterminated comment at character ' + pos);
+        i = end + 2;
+      } else if (raw[0] === "'" || raw[0] === '"') {
+        const quote = raw[0];
+        const value = raw.slice(1, -1).split(quote + quote).join(quote);
+        tokens.push({ kind: 'string', value, pos });
+      } else if (/[.0-9]/.test(raw[0])) {
+        const value = Number(raw);
+        if (!Number.isFinite(value)) throw dbError('ERR_SYNTAX', 'Number out of range at character ' + pos);
+        tokens.push({ kind: 'number', value, pos });
+      } else if (/[a-z_]/i.test(raw[0])) {
+        tokens.push({ kind: 'word', code: raw.toUpperCase(), value: raw.toLowerCase(), pos });
+      } else {
+        tokens.push({ kind: 'symbol', code: raw === '<>' ? '!=' : raw, pos });
+      }
+    }
+    tokens.push({ kind: 'end', pos: sql.length + 1 });
+    return tokens;
+  }
+
+  function parseSQL(sql) {
+    const tokens = lexSQL(sql);
+    let i = 0;
+    function syntax(message) {
+      throw dbError('ERR_SYNTAX', message + ' at character ' + tokens[i].pos);
+    }
+    function accept(code) {
+      if (tokens[i].code !== code) return false;
+      i++;
+      return true;
+    }
+    function expect(code) {
+      if (!accept(code)) syntax('Expected ' + code);
+    }
+    function identifier() {
+      if (tokens[i].kind !== 'word') syntax('Expected identifier');
+      return tokens[i++].value;
+    }
+    function list(item) {
+      const result = [item()];
+      while (accept(',')) result.push(item());
+      return result;
+    }
+    function tuple(item) {
+      expect('(');
+      const result = list(item);
+      expect(')');
+      return result;
+    }
+
+    // Higher precedence levels consume their operands before returning to the
+    // enclosing level. In particular NOT a = b parses as NOT (a = b).
+    function factor() {
+      const token = tokens[i];
+      if (accept('(')) {
+        const expr = expression();
+        expect(')');
+        return expr;
+      }
+      if (accept('+') || accept('-')) return { kind: 'unary', op: token.code, expr: factor() };
+      if (accept('NULL')) return { kind: 'literal', value: null };
+      if (token.kind === 'number' || token.kind === 'string') {
+        i++;
+        return { kind: 'literal', value: token.value };
+      }
+      return { kind: 'column', name: identifier() };
+    }
+    function binary(operand, operators) {
+      let left = operand();
+      while (operators.includes(tokens[i].code)) {
+        const op = tokens[i++].code;
+        left = { kind: 'binary', op, left, right: operand() };
+      }
+      return left;
+    }
+    const product = () => binary(factor, ['*', '/']);
+    const sum = () => binary(product, ['+', '-']);
+    function comparison() {
+      const left = sum();
+      if (accept('IS')) {
+        const op = accept('NOT') ? 'IS NOT NULL' : 'IS NULL';
+        expect('NULL');
+        return { kind: 'unary', op, expr: left };
+      }
+      if (!['=', '!=', '<', '>', '<=', '>='].includes(tokens[i].code)) return left;
+      return { kind: 'binary', op: tokens[i++].code, left, right: sum() };
+    }
+    function negation() {
+      if (accept('NOT')) return { kind: 'unary', op: 'NOT', expr: negation() };
+      return comparison();
+    }
+    const conjunction = () => binary(negation, ['AND']);
+    const expression = () => binary(conjunction, ['OR']);
+    const whereClause = () => accept('WHERE') ? expression() : null;
+
+    function definition() {
+      const name = identifier();
+      const type = tokens[i].code;
+      if (!['INT', 'TEXT', 'REAL'].includes(type)) syntax('Expected INT, TEXT or REAL');
+      i++;
+      const primaryKey = accept('PRIMARY');
+      if (primaryKey) expect('KEY');
+      return { name, type, primaryKey };
+    }
+    function projection() {
+      if (accept('*')) return { kind: 'star' };
+      const name = identifier();
+      let item = { kind: 'column', name };
+      if (accept('(')) {
+        const fn = name.toUpperCase();
+        if (!['COUNT', 'SUM', 'AVG'].includes(fn)) syntax('Unknown aggregate ' + fn);
+        const arg = fn === 'COUNT' && accept('*') ? '*' : identifier();
+        expect(')');
+        item = { kind: 'aggregate', fn, name: arg };
+      }
+      if (accept('AS')) item.alias = identifier();
+      return item;
+    }
+    function assignment() {
+      const name = identifier();
+      expect('=');
+      return { name, expr: expression() };
+    }
+    function statement() {
+      if (accept('CREATE')) {
+        expect('TABLE');
+        const table = identifier();
+        return { type: 'create', table, columns: tuple(definition) };
+      }
+      if (accept('INSERT')) {
+        expect('INTO');
+        const table = identifier();
+        const columns = tokens[i].code === '(' ? tuple(identifier) : null;
+        expect('VALUES');
+        return { type: 'insert', table, columns, values: list(() => tuple(expression)) };
+      }
+      if (accept('SELECT')) {
+        const columns = list(projection);
+        expect('FROM');
+        const table = identifier();
+        const where = whereClause();
+        let orderBy = null;
+        let limit = null;
+        if (accept('ORDER')) {
+          expect('BY');
+          const name = identifier();
+          const desc = accept('DESC');
+          if (!desc) accept('ASC');
+          orderBy = { name, desc };
+        }
+        if (accept('LIMIT')) {
+          const token = tokens[i];
+          if (token.kind !== 'number' || !Number.isSafeInteger(token.value) || token.value < 0) {
+            syntax('LIMIT requires a nonnegative integer');
+          }
+          limit = tokens[i++].value;
+        }
+        return { type: 'select', table, columns, where, orderBy, limit };
+      }
+      if (accept('UPDATE')) {
+        const table = identifier();
+        expect('SET');
+        const assignments = list(assignment);
+        return { type: 'update', table, assignments, where: whereClause() };
+      }
+      if (accept('DELETE')) {
+        expect('FROM');
+        return { type: 'delete', table: identifier(), where: whereClause() };
+      }
+      if (accept('BEGIN')) {
+        let isolation = null;
+        if (accept('READ')) {
+          expect('COMMITTED');
+          isolation = 'READ COMMITTED';
+        } else if (accept('REPEATABLE')) {
+          expect('READ');
+          isolation = 'REPEATABLE READ';
+        } else if (accept('SERIALIZABLE')) isolation = 'SERIALIZABLE';
+        return { type: 'begin', isolation };
+      }
+      if (accept('COMMIT')) return { type: 'commit' };
+      if (accept('ROLLBACK')) return { type: 'rollback' };
+      syntax('Expected a SQL statement');
+    }
+
+    const ast = statement();
+    accept(';');
+    if (tokens[i].kind !== 'end') syntax('Expected end of statement');
+    return ast;
+  }
+
+  /**
+   * An order-m tree has at most m children per branch and m-1 keys per leaf.
+   * insert upserts, search returns undefined on a miss, and delete returns a
+   * boolean. range and rangeScan return sorted {key, value} pairs inclusive
+   * of both bounds (null or omitted bounds are open). Numbers precede strings.
+   */
+  class BPlusTree {
+    constructor(order = 4) {
+      if (!Number.isSafeInteger(order) || order < 3) {
+        throw new RangeError('B+ tree order must be an integer of at least 3');
+      }
+      this.order = order;
+      this.size = 0;
+      this.root = { leaf: true, keys: [], values: [], next: null };
+    }
+
+    _checkKey(key) {
+      if (typeof key !== 'string' && (typeof key !== 'number' || Number.isNaN(key))) {
+        throw new TypeError('B+ tree keys must be numbers or strings');
+      }
+    }
+
+    _less(a, b) {
+      return typeof a === typeof b ? a < b : typeof a === 'number';
+    }
+
+    // Lower bound at a leaf. At an internal separator, equality goes right.
+    _slot(node, key) {
+      let lo = 0, hi = node.keys.length;
+      while (lo < hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        const k = node.keys[mid];
+        if (this._less(k, key) || (!node.leaf && k === key)) lo = mid + 1;
+        else hi = mid;
+      }
+      return lo;
+    }
+
+    _findLeaf(key, path) {
+      let node = this.root;
+      while (!node.leaf) {
+        const index = key == null ? 0 : this._slot(node, key);
+        if (path) path.push({ node, index });
+        node = node.children[index];
+      }
+      return node;
+    }
+
+    search(key) {
+      this._checkKey(key);
+      const leaf = this._findLeaf(key);
+      const i = this._slot(leaf, key);
+      return leaf.keys[i] === key ? leaf.values[i] : undefined;
+    }
+
+    range(start, end) {
+      if (start != null) this._checkKey(start);
+      if (end != null) this._checkKey(end);
+      const rows = [];
+      let leaf = this._findLeaf(start);
+      let i = start == null ? 0 : this._slot(leaf, start);
+      while (leaf) {
+        for (; i < leaf.keys.length; i++) {
+          const key = leaf.keys[i];
+          if (end != null && this._less(end, key)) return rows;
+          rows.push({ key, value: leaf.values[i] });
+        }
+        leaf = leaf.next;
+        i = 0;
+      }
+      return rows;
+    }
+
+    rangeScan(start, end) {
+      return this.range(start, end);
+    }
+
+    // Cache subtree minima so separator repairs only inspect direct children.
+    _refresh(node) {
+      if (node.leaf) {
+        node.min = node.keys[0];
+      } else {
+        node.min = node.children[0].min;
+        node.keys = node.children.slice(1).map(child => child.min);
+      }
+      return node;
+    }
+
+    _splitIfNeeded(node) {
+      const count = node.leaf ? node.keys.length : node.children.length;
+      const capacity = node.leaf ? this.order - 1 : this.order;
+      if (count <= capacity) return null;
+      const mid = Math.floor(count / 2);
+      let right;
+      if (node.leaf) {
+        right = {
+          leaf: true, keys: node.keys.splice(mid),
+          values: node.values.splice(mid), next: node.next
+        };
+        node.next = right;
+      } else {
+        right = { leaf: false, children: node.children.splice(mid) };
+      }
+      this._refresh(node);
+      return this._refresh(right);
+    }
+
+    insert(key, value) {
+      this._checkKey(key);
+      const path = [];
+      let node = this._findLeaf(key, path);
+      const i = this._slot(node, key);
+      if (node.keys[i] === key) {
+        node.values[i] = value;
+        return this;
+      }
+      node.keys.splice(i, 0, key);
+      node.values.splice(i, 0, value);
+      this.size++;
+      for (;;) {
+        this._refresh(node);
+        const right = this._splitIfNeeded(node);
+        if (!path.length) {
+          if (right) this.root = this._refresh({ leaf: false, children: [node, right] });
+          return this;
+        }
+        const parent = path.pop();
+        if (right) parent.node.children.splice(parent.index + 1, 0, right);
+        node = parent.node;
+      }
+    }
+
+    // Merge adjacent siblings if they fit. Otherwise repartition their
+    // combined entries evenly, preserving the leaf chain in both cases.
+    _rebalance(parent, index) {
+      const i = index > 0 ? index - 1 : 0;
+      const left = parent.children[i], right = parent.children[i + 1];
+      if (left.leaf) {
+        left.keys = left.keys.concat(right.keys);
+        left.values = left.values.concat(right.values);
+        left.next = right.next;
+      } else {
+        left.children = left.children.concat(right.children);
+      }
+      this._refresh(left);
+      const sibling = this._splitIfNeeded(left);
+      if (sibling) parent.children[i + 1] = sibling;
+      else parent.children.splice(i + 1, 1);
+    }
+
+    delete(key) {
+      this._checkKey(key);
+      const path = [];
+      let node = this._findLeaf(key, path);
+      const i = this._slot(node, key);
+      if (node.keys[i] !== key) return false;
+      node.keys.splice(i, 1);
+      node.values.splice(i, 1);
+      this.size--;
+      this._refresh(node);
+      while (path.length) {
+        const parent = path.pop();
+        const underfull = node.leaf
+          ? node.keys.length < Math.floor(this.order / 2)
+          : node.children.length < Math.ceil(this.order / 2);
+        if (underfull) this._rebalance(parent.node, parent.index);
+        node = this._refresh(parent.node);
+      }
+      if (!node.leaf && node.children.length === 1) this.root = node.children[0];
+      return true;
+    }
+
+    toTreeJSON() {
+      const visit = node => ({
+        leaf: node.leaf,
+        keys: node.keys.slice(),
+        children: node.leaf ? [] : node.children.map(visit)
+      });
+      return visit(this.root);
+    }
+  }
+
+  // ---- SQL evaluation --------------------------------------------------
+
+  function checkColumn(table, name) {
+    if (!table || !table.schema.has(name)) {
+      throw dbError('ERR_COLUMN', 'Unknown column ' + name);
+    }
+  }
+
+  function checkNames(names, table) {
+    if (new Set(names).size !== names.length) throw dbError('ERR_COLUMN', 'Duplicate column');
+    if (table) for (const name of names) checkColumn(table, name);
+  }
+
+  // Bind all column references, even on empty tables and short-circuit paths.
+  function bind(expr, table) {
+    if (!expr) return;
+    if (expr.kind === 'column') checkColumn(table, expr.name);
+    if (expr.kind === 'unary') bind(expr.expr, table);
+    if (expr.kind === 'binary') {
+      bind(expr.left, table);
+      bind(expr.right, table);
+    }
+  }
+
+  function numeric(value) {
+    if (!Number.isFinite(value)) throw dbError('ERR_TYPE', 'Expected a finite number');
+    return value;
+  }
+
+  function evaluate(expr, row) {
+    if (expr.kind === 'literal') return expr.value;
+    if (expr.kind === 'column') return row[expr.name];
+    const op = expr.op;
+    if (expr.kind === 'unary') {
+      const v = evaluate(expr.expr, row);
+      if (op === 'IS NULL') return v === null;
+      if (op === 'IS NOT NULL') return v !== null;
+      if (v === null) return null;
+      if (op === 'NOT') return !v;
+      return op === '-' ? -numeric(v) : numeric(v);
+    }
+    const a = evaluate(expr.left, row);
+    // SQL's third truth value, UNKNOWN, is represented by null.
+    if (op === 'AND' && a !== null && !a) return false;
+    if (op === 'OR' && a) return true;
+    const b = evaluate(expr.right, row);
+    if (op === 'AND' && b !== null && !b) return false;
+    if (op === 'OR' && b) return true;
+    if (a === null || b === null) return null;
+    switch (op) {
+      case 'AND': return true;
+      case 'OR': return false;
+      case '=': return a === b;
+      case '!=': return a !== b;
+      case '<': return a < b;
+      case '<=': return a <= b;
+      case '>': return a > b;
+      case '>=': return a >= b;
+      case '+': return numeric(numeric(a) + numeric(b));
+      case '-': return numeric(numeric(a) - numeric(b));
+      case '*': return numeric(numeric(a) * numeric(b));
+      case '/':
+        if (b === 0) throw dbError('ERR_NUMERIC', 'Division by zero');
+        return numeric(numeric(a) / numeric(b));
+    }
+  }
+
+  function matches(where, row) {
+    return !where || Boolean(evaluate(where, row));
+  }
+
+  function validateRow(table, row) {
+    for (const [name, type] of table.schema) {
+      const v = row[name];
+      if (v === null) {
+        if (name === table.pk) throw dbError('ERR_PRIMARY_KEY', 'Primary key cannot be NULL');
+        continue;
+      }
+      if (type === 'INT' ? !Number.isSafeInteger(v) :
+          type === 'REAL' ? !Number.isFinite(v) : typeof v !== 'string') {
+        throw dbError('ERR_TYPE', 'Column ' + name + ' requires ' + type);
+      }
+    }
+  }
+
+  function aggregate({ fn, name }, rows) {
+    if (name === '*') return rows.length;
+    let sum = 0, count = 0;
+    for (const { data } of rows) {
+      if (data[name] === null) continue;
+      count++;
+      if (fn !== 'COUNT') sum = numeric(sum + data[name]);
+    }
+    if (fn === 'COUNT') return count;
+    if (!count) return null;
+    return fn === 'AVG' ? sum / count : sum;
+  }
+
+  function project(table, rows, query) {
+    const { columns, orderBy, limit } = query;
+    const totals = columns.some(c => c.kind === 'aggregate');
+    if (totals && !columns.every(c => c.kind === 'aggregate')) {
+      throw dbError('ERR_AGGREGATE', 'Cannot mix aggregates and individual rows');
+    }
+    for (const col of columns) {
+      if (col.kind === 'star' || col.name === '*') continue;
+      checkColumn(table, col.name);
+      if (col.fn && col.fn !== 'COUNT' && table.schema.get(col.name) === 'TEXT') {
+        throw dbError('ERR_TYPE', col.fn + ' requires a numeric column');
+      }
+    }
+    if (orderBy) {
+      const alias = columns.find(c => c.alias === orderBy.name);
+      if (!alias) checkColumn(table, orderBy.name);
+      if (!totals) {
+        const name = alias ? alias.name : orderBy.name;
+        rows.sort((left, right) => {
+          const a = left.data[name], b = right.data[name];
+          const cmp = a === b ? 0 : a === null || (b !== null && a < b) ? -1 : 1;
+          return orderBy.desc ? -cmp : cmp;
+        });
+      }
+    }
+    if (limit === 0) return [];
+    if (totals) {
+      return [Object.fromEntries(columns.map(c => [
+        c.alias || c.fn + '(' + c.name + ')', aggregate(c, rows)
+      ]))];
+    }
+    if (limit !== null) rows = rows.slice(0, limit);
+    const fields = columns.flatMap(c => c.kind === 'star'
+      ? Array.from(table.schema.keys(), name => [name, name])
+      : [[c.alias || c.name, c.name]]);
+    return rows.map(({ data }) => Object.fromEntries(fields.map(([label, name]) => [label, data[name]])));
+  }
+
+  // Narrow a scan using conjunctive key bounds. Recheck the full expression
+  // after visibility filtering (bounds are inclusive, SQL operators may not be).
+  function candidates(table, where) {
+    let low, high;
+    function visit(node) {
+      if (!node || node.kind !== 'binary') return;
+      if (node.op === 'AND') {
+        visit(node.left);
+        visit(node.right);
+        return;
+      }
+      const { left, right, op } = node;
+      if (left.kind !== 'column' || left.name !== table.pk || right.kind !== 'literal') return;
+      const k = right.value;
+      if (typeof k !== (table.schema.get(table.pk) === 'TEXT' ? 'string' : 'number')) return;
+      if (['=', '>', '>='].includes(op) && (low === undefined || k > low)) low = k;
+      if (['=', '<', '<='].includes(op) && (high === undefined || k < high)) high = k;
+    }
+    visit(where);
+    if (low !== undefined && low === high) {
+      const value = table.index.search(low);
+      return value ? [{ key: low, value }] : [];
+    }
+    return table.index.range(low, high);
+  }
+
+  // ---- MVCC ------------------------------------------------------------
+
+  const RC = 'READ COMMITTED';
+  const SERIAL = 'SERIALIZABLE';
+
+  // A leaf entry points to a committed version chain and zero or more private
+  // writes. Concurrent writers never overwrite each other's provisional xmax.
+  // An intent with version=null is a delete. Multiple writes by one transaction
+  // coalesce. Only a successful commit closes the old version's interval.
+  function visible(slot, tx, snapshot, commits) {
+    if (!slot) return null;
+    if (tx && slot.pending.has(tx.id)) return slot.pending.get(tx.id).version;
+    for (let v = slot.head; v; v = v.prevVersion) {
+      if (commits.get(v.xmin) <= snapshot && (v.xmax === null || commits.get(v.xmax) > snapshot)) {
+        return v;
+      }
+    }
+    return null;
+  }
+
+  function discard(write, id) {
+    const { slot, table, key } = write;
+    slot.pending.delete(id);
+    if (!slot.head && !slot.pending.size) table.index.delete(key);
+  }
+
+  // A predicate read conflicts with changes to either the old or new image,
+  // including inserts into a previously empty range and moves out of a range.
+  function antiDependency(reads, changes) {
+    for (const { table, before, after } of changes) {
+      const predicates = reads.get(table);
+      if (!predicates) continue;
+      for (const where of predicates) {
+        try {
+          if ((before && matches(where, before)) || (after && matches(where, after))) return true;
+        } catch (error) {
+          // A new image can make a formerly valid predicate fail (e.g. 1/n).
+          if (!error.code) throw error;
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  class MVCCDatabase {
+    constructor({ order = 4 } = {}) {
+      this.order = order;
+      this.tables = new Map();
+      this.sessions = [];
+      this.nextId = 1;
+      this.clock = 0;
+      this.commits = new Map(); // xmin/xmax IDs -> commit sequence, independent of BEGIN order
+      this.history = []; // predicate validation only needs overlapping commits
+    }
+
+    createSession() {
+      const s = new Session(this, 'T' + (this.sessions.length + 1));
+      this.sessions.push(s);
+      return s;
+    }
+
+    _validate(tx) {
+      for (const name of tx.created.keys()) {
+        if (this.tables.has(name)) throw dbError('ERR_WRITE_CONFLICT', 'Concurrent CREATE TABLE ' + name);
+      }
+      const changes = [];
+      for (const { slot, table, key, snapshot, base, version } of tx.writes.values()) {
+        // Check the last change, including deletions and delete/reinsert cycles.
+        // For READ COMMITTED use the snapshot of the first write to this key.
+        if (slot.head && this.commits.get(slot.head.xmax ?? slot.head.xmin) > snapshot) {
+          throw dbError('ERR_WRITE_CONFLICT', 'Another transaction committed first on ' +
+            table.name + '[' + key + ']. Transaction ' + tx.id + ' rolled back.');
+        }
+        changes.push({ table, before: base && base.data, after: version && version.data });
+      }
+
+      // Serializable snapshot isolation. A cycle contains two adjacent rw edges
+      // A -> B -> C with C committing first (A and C may be the same writer).
+      // When B finishes last, look for both edges now. When A finishes last,
+      // B has already recorded its earliest outgoing edge. As in SSI, a
+      // dangerous structure can conservatively abort before a cycle is certain.
+      let firstOut = Infinity, lastIn = -1, pivot = false;
+      if (tx.isolation === SERIAL) {
+        for (const prior of this.history) {
+          if (prior.seq <= tx.snapshot) continue;
+          if (antiDependency(tx.reads, prior.changes)) {
+            firstOut = Math.min(firstOut, prior.seq);
+            if (prior.firstOut < Infinity && (changes.length || prior.firstOut <= tx.snapshot)) {
+              pivot = true;
+            }
+          }
+          if (antiDependency(prior.reads, changes)) lastIn = prior.seq;
+        }
+        if (pivot || firstOut <= lastIn) {
+          throw dbError('ERR_SERIALIZATION_FAILURE', 'Serialization failure. Overlapping reads and writes ' +
+            'could form a cycle. Transaction ' + tx.id + ' rolled back. Retry from BEGIN.');
+        }
+      }
+      return { reads: tx.reads, changes, firstOut };
+    }
+
+    _commit(tx) {
+      const record = this._validate(tx); // validate the entire transaction before publishing any part
+      const seq = ++this.clock;
+      if (tx.writes.size || tx.created.size) this.commits.set(tx.id, seq);
+      for (const [name, table] of tx.created) {
+        table.createdAt = seq;
+        this.tables.set(name, table);
+      }
+      for (const { slot, base, version } of tx.writes.values()) {
+        if (base) base.xmax = tx.id;
+        if (version) {
+          version.prevVersion = slot.head;
+          slot.head = version;
+        }
+        slot.pending.delete(tx.id);
+      }
+      this.history.push({ seq, ...record });
+    }
+
+    _pruneHistory() {
+      let oldest = this.clock;
+      for (const { tx } of this.sessions) {
+        if (tx && tx.isolation === SERIAL) oldest = Math.min(oldest, tx.snapshot);
+      }
+      if (this.history.length && this.history[0].seq <= oldest) {
+        this.history = this.history.filter(record => record.seq > oldest);
+      }
+    }
+
+    // A detached, JSON-safe view. For idle sessions and READ COMMITTED,
+    // visibility answers "what would the next statement see?".
+    inspectState() {
+      const sessions = this.sessions.map(({ name, tx }) => ({
+        name, transactionId: tx ? tx.id : null,
+        isolation: tx ? tx.isolation : null,
+        snapshot: tx && tx.isolation !== RC ? tx.snapshot : this.clock,
+        writes: tx ? tx.writes.size : 0
+      }));
+      const tables = new Map(this.tables);
+      for (const session of this.sessions) {
+        if (!session.tx) continue;
+        for (const [name, table] of session.tx.created) {
+          // Concurrent CREATEs can still be private under the same SQL name.
+          const label = tables.has(name) ? name + ' (' + session.name + ' pending)' : name;
+          tables.set(label, table);
+        }
+      }
+      const inspectTable = table => {
+        const readers = sessions.map(({ snapshot }, i) => {
+          const { tx } = this.sessions[i];
+          const own = tx && tx.created.get(table.name);
+          return own ? own === table : table.createdAt <= snapshot;
+        });
+        const chains = table.index.range().map(({ key, value: slot }) => {
+          const pending = Array.from(slot.pending.values());
+          const seen = sessions.map(({ snapshot }, i) => readers[i]
+            ? visible(slot, this.sessions[i].tx, snapshot, this.commits) : null);
+          const versions = [];
+          function add(v, status) {
+            versions.push({
+              xmin: v.xmin, xmax: v.xmax, data: { ...v.data }, status,
+              pendingXmax: pending.filter(w => w.base === v).map(w => w.id),
+              visibility: Object.fromEntries(sessions.map((s, i) => [s.name, seen[i] === v]))
+            });
+          }
+          for (const w of pending.reverse()) if (w.version) add(w.version, 'pending');
+          for (let v = slot.head; v; v = v.prevVersion) add(v, 'committed');
+          return { key, versions };
+        });
+        return {
+          name: table.name, primaryKey: table.pk, columns: Object.fromEntries(table.schema),
+          accessible: Object.fromEntries(sessions.map((s, i) => [s.name, readers[i]])),
+          order: table.index.order, tree: table.index.toTreeJSON(), chains
+        };
+      };
+      return {
+        clock: this.clock, sessions,
+        tables: Object.fromEntries(Array.from(tables, ([name, table]) => [name, inspectTable(table)]))
+      };
+    }
+  }
+
+  class Session {
+    constructor(db, name) {
+      this.db = db;
+      this.name = name;
+      this.tx = null;
+    }
+
+    _begin(isolation) {
+      if (this.tx) throw dbError('ERR_TRANSACTION', 'Already in a transaction');
+      this.tx = {
+        id: this.db.nextId++, isolation, snapshot: this.db.clock,
+        created: new Map(), writes: new Map(), reads: new Map()
+      };
+    }
+
+    _finish(commit) {
+      const tx = this.tx;
+      if (!tx) throw dbError('ERR_TRANSACTION', 'No active transaction');
+      let published = false;
+      try {
+        if (commit) {
+          this.db._commit(tx);
+          published = true;
+        }
+      } finally {
+        if (!published) for (const w of tx.writes.values()) discard(w, tx.id);
+        this.tx = null;
+        this.db._pruneHistory();
+      }
+      return { command: commit ? 'COMMIT' : 'ROLLBACK', rowCount: 0, transactionId: tx.id };
+    }
+
+    execute(sql) {
+      const stmt = parseSQL(sql);
+      if (stmt.type === 'commit' || stmt.type === 'rollback') return this._finish(stmt.type === 'commit');
+      const auto = !this.tx;
+      if (stmt.type === 'begin' || auto) this._begin(stmt.isolation || RC);
+      const tx = this.tx;
+      const result = { command: stmt.type.toUpperCase(), rowCount: 0, transactionId: tx.id };
+      if (stmt.type === 'begin') return { ...result, isolation: tx.isolation };
+      if (tx.isolation === RC) tx.snapshot = this.db.clock;
+      try {
+        const output = this._run(stmt);
+        if (auto) this._finish(true);
+        return stmt.type === 'select' ? output : { ...result, rowCount: output };
+      } catch (error) {
+        if (auto && this.tx) this._finish(false);
+        throw error;
+      }
+    }
+
+    _run(stmt) {
+      const tx = this.tx, name = stmt.table;
+      const table = tx.created.get(name) || this.db.tables.get(name);
+      if (stmt.type === 'create') {
+        if (table) throw dbError('ERR_TABLE', 'Table ' + name + ' already exists');
+        checkNames(stmt.columns.map(c => c.name));
+        const primary = stmt.columns.filter(c => c.primaryKey);
+        if (primary.length > 1) throw dbError('ERR_PRIMARY_KEY', 'Only one primary key is supported');
+        tx.created.set(name, {
+          name, createdAt: Infinity, pk: primary.length ? primary[0].name : null, nextRowId: 1,
+          schema: new Map(stmt.columns.map(c => [c.name, c.type])), index: new BPlusTree(this.db.order)
+        });
+        return 0;
+      }
+      if (!table || (table.createdAt > tx.snapshot && !tx.created.has(name))) {
+        throw dbError('ERR_TABLE', 'Unknown table ' + name + ' in this snapshot');
+      }
+      if (stmt.type === 'insert') return this._insert(table, stmt);
+
+      bind(stmt.where, table);
+      const rows = [];
+      for (const { key, value } of candidates(table, stmt.where)) {
+        const v = this._visible(value);
+        if (v && matches(stmt.where, v.data)) rows.push({ key, data: v.data });
+      }
+      const result = stmt.type === 'select' ? project(table, rows, stmt) : this._modify(table, rows, stmt);
+      // Keep predicates even on a miss. UPDATE and DELETE also read a predicate.
+      this._recordRead(table, stmt.where);
+      return result;
+    }
+
+    _recordRead(table, where) {
+      const reads = this.tx.reads;
+      if (!reads.has(table)) reads.set(table, []);
+      reads.get(table).push(where);
+    }
+
+    _visible(slot) {
+      return visible(slot, this.tx, this.tx.snapshot, this.db.commits);
+    }
+
+    // Build and validate a complete statement delta before touching the index.
+    _put(table, changes, key, data) {
+      const taken = changes.has(key) ? changes.get(key) : this._visible(table.index.search(key));
+      if (taken) throw dbError('ERR_DUPLICATE_KEY', 'Duplicate key ' + key + ' in ' + table.name);
+      changes.set(key, data);
+    }
+
+    _insert(table, stmt) {
+      const names = stmt.columns || Array.from(table.schema.keys());
+      checkNames(names, table);
+      const changes = new Map();
+      let next = table.nextRowId;
+      for (const values of stmt.values) {
+        if (values.length !== names.length) throw dbError('ERR_VALUES', 'Column and value counts differ');
+        const data = Object.fromEntries(Array.from(table.schema.keys(), name => [name, null]));
+        values.forEach((expr, i) => {
+          bind(expr, null);
+          data[names[i]] = evaluate(expr, null);
+        });
+        validateRow(table, data);
+        this._put(table, changes, table.pk ? data[table.pk] : next++, data);
+      }
+      table.nextRowId = next;
+      this._stage(table, changes);
+      return changes.size;
+    }
+
+    _modify(table, rows, stmt) {
+      // Vacate all source keys first, so a single UPDATE can even swap keys.
+      const changes = new Map(rows.map(({ key }) => [key, null]));
+      if (stmt.type === 'update') {
+        checkNames(stmt.assignments.map(a => a.name), table);
+        for (const assignment of stmt.assignments) bind(assignment.expr, table);
+        for (const { key, data } of rows) {
+          const updated = { ...data };
+          for (const { name, expr } of stmt.assignments) updated[name] = evaluate(expr, data);
+          validateRow(table, updated);
+          this._put(table, changes, table.pk ? updated[table.pk] : key, updated);
+        }
+      }
+      this._stage(table, changes);
+      return rows.length;
+    }
+
+    _stage(table, changes) {
+      const tx = this.tx;
+      for (const [key, data] of changes) {
+        let slot = table.index.search(key);
+        if (!slot) {
+          slot = { head: null, pending: new Map() };
+          table.index.insert(key, slot);
+        }
+        let w = tx.writes.get(slot);
+        if (!w) {
+          w = { id: tx.id, slot, key, table, base: this._visible(slot), snapshot: tx.snapshot };
+          tx.writes.set(slot, w);
+          slot.pending.set(tx.id, w);
+        }
+        if (!data && !w.base) {
+          // The net change vanished, but the original INSERT (or key move)
+          // still relied on this primary key being absent in the snapshot.
+          if (table.pk) this._recordRead(table, {
+            kind: 'binary', op: '=', left: { kind: 'column', name: table.pk },
+            right: { kind: 'literal', value: key }
+          });
+          discard(w, tx.id);
+          tx.writes.delete(slot);
+        } else {
+          w.version = data && { xmin: tx.id, xmax: null, data, prevVersion: w.base };
+        }
+      }
+    }
+  }
+
+  return { MVCCDatabase, BPlusTree, parseSQL, lexSQL };
+});
+</script>
+<script>
+'use strict';
+(() => {
+  const $ = selector => document.querySelector(selector);
+  const esc = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+  const paths = {
+    book: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+    reset: 'M3 11a9 9 0 1 1 2 7M3 4v7h7',
+    split: 'M5 4v6q0 3 3 3h8q3 0 3 3v4m-4-4 4 4 4-4M5 20v-4m14-8V4m-4 4 4-4 4 4',
+    ghost: 'M4 21V11a8 8 0 1 1 16 0v10l-4-3-4 3-4-3-4 3ZM9 11v1m6-1v1',
+    shield: 'M12 2 3.5 5.5v6c0 5.5 5 9 8.5 10.5 3.5-1.5 8.5-5 8.5-10.5v-6ZM8 12l3 3 5-6',
+    flag: 'M5 22V4c6-4 8 4 15 0v11c-7 4-9-4-15 0',
+    down: 'm6 9 6 6 6-6', left:'m15 6-6 6 6 6', right:'m9 6 6 6-6 6',
+    forward:'M4 12h16m-7-7 7 7-7 7',
+    terminal:'m5 6 6 6-6 6m8 0h6', history:'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2',
+    play:'M6 4 20 12 6 20Z', pause:'M8 5v14m8-14v14',
+    tree:'M9 3h6v5H9zM2 16h6v5H2zm14 0h6v5h-6zM12 8v4m-7 4v-4h14v4',
+    database:'M4 6a8 3.5 0 1 0 16 0 8 3.5 0 1 0-16 0v12a8 3.5 0 0 0 16 0V6M4 12a8 3.5 0 0 0 16 0',
+    layers:'m2 7 10-5 10 5-10 5zm0 5 10 5 10-5M2 17l10 5 10-5',
+    plus:'M5 12h14M12 5v14', minus:'M5 12h14',
+    fit:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
+    eye:'M2 12Q12-4 22 12 12 28 2 12ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+    hidden:'m3 3 18 18M9 5q7-2 13 7l-3 4m-3 2Q8 22 2 12l3-4m5 2a3 3 0 0 0 4 4',
+    close:'M6 6l12 12M6 18 18 6',
+    ok:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0m6 0 3 3 5-6',
+    error:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0m10-5v6m0 4v-.1'
+  };
+  function icon(name) {
+    return `<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[name]}"/></svg>`;
+  }
+  document.querySelectorAll('[data-i]').forEach(el => { el.outerHTML = icon(el.dataset.i); });
+
+  const levels = ['SERIALIZABLE', 'REPEATABLE READ', 'READ COMMITTED'];
+  const label = level => level.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+  const options = levels.map(level => `<option value="${level}">${label(level)}</option>`).join('');
+  $('#level').innerHTML = options;
+
+  // Each action goes through execute(), including the seed data and replay.
+  const doctors = [
+    'CREATE TABLE doctors (id INT PRIMARY KEY, name TEXT, ward TEXT, on_call INT)',
+    `INSERT INTO doctors VALUES
+      (1, 'Alice Chen', 'Cardiology', 0), (2, 'Ben Patel', 'Neurology', 1),
+      (3, 'Mia Park', 'Pediatrics', 0), (4, 'Leo Silva', 'Oncology', 0),
+      (5, 'Eva Cole', 'Neurology', 0), (6, 'Nora Kim', 'Oncology', 0),
+      (7, 'Sam Lee', 'Pediatrics', 0), (8, 'Zoe Khan', 'Cardiology', 0)`,
+    'UPDATE doctors SET on_call = 1 WHERE id = 1'
+  ];
+  const accounts = [
+    'CREATE TABLE accounts (id INT PRIMARY KEY, owner TEXT, balance INT)',
+    `INSERT INTO accounts VALUES (1, 'Alice', 90), (2, 'Ben', 80), (3, 'Mia', 40),
+     (4, 'Leo', 25), (5, 'Eva', 50), (6, 'Nora', 70), (7, 'Sam', 45), (8, 'Zoe', 65)`,
+    'UPDATE accounts SET balance = 100 WHERE id = 1'
+  ];
+  const onCall = 'SELECT id, name, on_call\nFROM doctors\nWHERE on_call = 1;';
+  const roster = 'SELECT name, ward\nFROM doctors\nWHERE on_call = 1;';
+  const balance = 'SELECT id, owner, balance\nFROM accounts\nWHERE id = 1;';
+  const money = 'SELECT owner, balance\nFROM accounts\nWHERE balance >= 80;';
+  const remove = id => `UPDATE doctors\nSET on_call = 0\nWHERE id = ${id};`;
+  const add = amount => `UPDATE accounts\nSET balance = balance + ${amount}\nWHERE id = 1;`;
+  const presets = [
+    {
+      name:'Write Skew', icon:'split', level:levels[0], seed:doctors, preview:[onCall, roster],
+      intro:'At least one doctor must stay on call. Can Alice and Ben both leave their shift?',
+      steps(level) {
+        return [
+          ['Both sessions start with the same snapshot of the doctors table.', [0,'BEGIN '+level], [1,'BEGIN '+level]],
+          ['Each session sees two doctors on call. Both doctors think it’s safe to leave.', [0,onCall], [1,roster]],
+          ['T1 takes Alice off call. Only T1 can see the new version of row 1.', [0,remove(1)], 1],
+          ['T2 takes Ben off call. The updates touch different keys, so neither blocks the other.', [1,remove(2)], 2],
+          ['T1 commits. T2 has already made its decision using the earlier roster.', [0,'COMMIT'], 1],
+          [level === 'SERIALIZABLE'
+            ? 'Serializable catches the write skew. T2 rolls back because each doctor relied on the other staying on call.'
+            : 'Both commits succeed. No one is on call. Replay at Serializable to protect the shift.', [1,'COMMIT'], 2]
+        ];
+      }
+    },
+    {
+      name:'Phantom Read', icon:'ghost', level:levels[2], seed:accounts, preview:[money, balance],
+      intro:'T1 checks accounts with a balance of at least 80. Will a new matching row appear on the next read?',
+      steps(level) {
+        return [
+          ['T1 starts a transaction. T2 will add an account during it.', [0,'BEGIN '+level]],
+          ['T1 finds two qualifying accounts, Alice and Ben.', [0,money]],
+          ['T2 inserts a new matching row. T1 cannot see the uncommitted account.', [1,'BEGIN '+level], [1,"INSERT INTO accounts\nVALUES (9, 'Kai', 95);"], 9],
+          ['T2 commits the new account. Look at T1’s visibility for key 9.', [1,'COMMIT'], 9],
+          [level === 'READ COMMITTED'
+            ? 'T1 now finds three matches. Kai is the phantom row. Repeatable Read would keep the original two.'
+            : 'T1 still finds two matches. The transaction snapshot keeps Kai out of this read.', [0,money], 9],
+          ['After T1 commits, a fresh read sees all three matching accounts.', [0,'COMMIT'], [0,money], 9]
+        ];
+      }
+    },
+    {
+      name:'Dirty Read Prevention', icon:'shield', level:levels[2], seed:accounts, preview:[balance,money],
+      intro:'T1 adds 50 to Alice’s balance, then rolls back. Watch which version T2 can read.',
+      steps(level) {
+        return [
+          ['Both sessions start while Alice’s committed balance is 100.', [0,'BEGIN '+level], [1,'BEGIN '+level]],
+          ['T1 adds 50. Its new version is pending and the old version is still visible to T2.', [0,add(50)], 1],
+          ['T1 reads its own write of 150. T2 reads 100, so there is no dirty read.', [0,balance], [1,balance]],
+          ['T1 rolls back. The uncommitted version disappears from the chain.', [0,'ROLLBACK']],
+          ['T2 still sees 100. All three isolation levels prevent dirty reads.', [1,'COMMIT'], [1,balance]]
+        ];
+      }
+    },
+    {
+      name:'First-Committer-Wins', icon:'flag', level:levels[1], seed:accounts, preview:[balance, money],
+      intro:'Two transactions update Alice’s account from the same balance. Only the first commit can succeed.',
+      steps(level) {
+        return [
+          ['Both sessions start with a balance of 100 for key 1.', [0,'BEGIN '+level], [1,'BEGIN '+level]],
+          ['T1 adds 10 to the original balance.', [0,add(10)]],
+          ['T2 adds 25 to its own copy. There are two pending versions of key 1.', [1,add(25)]],
+          ['T1 sees 110 and T2 sees 125. Neither reads the other’s pending write.', [0,balance], [1,balance]],
+          ['T2 commits first, even though T1 wrote first. The committed balance is 125.', [1,'COMMIT']],
+          ['T1’s commit fails with a write conflict. Its pending version is discarded and 125 remains.', [0,'COMMIT']]
+        ];
+      }
+    }
+  ];
+
+  $('#tabs').innerHTML = presets.map((p, i) =>
+    `<button data-preset="${i}" title="${i === 0 ? 'Write Skew (SERIALIZABLE catches it!)' : p.name}">${icon(p.icon)}${p.name}</button>`
+  ).join('');
+  $('#consoles').innerHTML = [0,1].map(i => `
+    <section class="card console" data-session="${i}" aria-label="Session T${i+1}">
+      <div class="bar card-head">
+        <div class="title">
+          <span class="token">${icon('terminal')}</span>
+          <h2>Session T${i+1}</h2>
+          <span class="tag"></span>
+        </div>
+        <div class="flex">
+          <label class="select"><select aria-label="T${i+1} isolation for Begin" title="Isolation for the Begin button">${options}</select>${icon('down')}</label>
+          <button class="history icon bare" title="Query history" aria-label="T${i+1} query history">${icon('history')}</button>
+        </div>
+      </div>
+      <div class="dark">
+        <div class="editor">
+          <pre aria-hidden="true" class="nums"></pre>
+          <pre aria-hidden="true" class="syntax"></pre>
+          <textarea aria-label="T${i+1} SQL" wrap="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+        </div>
+        <div class="bar action-row">
+          <div class="flex">
+            <button class="begin">Begin</button><button class="commit">Commit</button><button class="rollback">Rollback</button>
+          </div>
+          <button class="run" title="Run SQL (Ctrl or Command + Enter)">${icon('play')}Run <kbd>${/Mac/.test(navigator.platform) ? '⌘' : 'Ctrl '}↵</kbd></button>
+        </div>
+      </div>
+      <div class="result">
+        <div class="output" aria-live="polite"></div>
+        <div class="bar foot"><span class="summary flex"></span><span class="snapshot"></span></div>
+      </div>
+    </section>`).join('');
+
+  let db, sessions, log, state, preset, steps, position, timer, manual;
+  let tableName, selectedKey, zoom = 1, fitZoom = 1;
+  const panes = Array.from(document.querySelectorAll('.console'));
+
+  function highlighted(sql) {
+    const tokens = /--[^\n]*|\/\*[\s\S]*?\*\/|'(?:''|[^'])*'|"(?:""|[^"])*"|\b[a-z_][\w]*\b|\b\d+(?:\.\d+)?\b/gi;
+    const keyword = /^(SELECT|FROM|WHERE|AND|OR|NOT|IS|LIMIT|ORDER|BY|AS|ASC|DESC|COUNT|SUM|AVG|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|INT|REAL|TEXT|PRIMARY|KEY|BEGIN|COMMIT|ROLLBACK|READ|REPEATABLE|COMMITTED|SERIALIZABLE|NULL)$/i;
+    let out = '', last = 0;
+    for (const m of sql.matchAll(tokens)) {
+      const token = m[0];
+      out += esc(sql.slice(last,m.index));
+      const style = keyword.test(token) ? 'kw' : /^\d/.test(token) ? 'lit'
+        : /^['"]/.test(token) ? 'str' : /^(-|\/)/.test(token) ? 'comment' : '';
+      out += style ? `<span class="${style}">${esc(token)}</span>` : esc(token);
+      last = m.index + token.length;
+    }
+    return out + esc(sql.slice(last)) + '\n';
+  }
+  function syncEditor(pane) {
+    const input = pane.querySelector('textarea'), nums = pane.querySelector('.nums');
+    const code = pane.querySelector('.syntax');
+    code.innerHTML = highlighted(input.value);
+    nums.textContent = input.value.split('\n').map((_,i) => i+1).join('\n') + '\n';
+    code.scrollTop = nums.scrollTop = input.scrollTop;
+    code.scrollLeft = input.scrollLeft;
+  }
+  function setEditor(i, sql) {
+    const input = panes[i].querySelector('textarea');
+    input.value = sql;
+    input.scrollTop = input.scrollLeft = 0;
+    syncEditor(panes[i]);
+  }
+
+  function rowCount(n) { return n + (n === 1 ? ' row' : ' rows'); }
+  function results(rows) {
+    if (!rows.length) return '<div class="notice">No matching rows</div>';
+    const cols = Object.keys(rows[0]);
+    const header = cols.map(name => `<th>${esc(name)}</th>`).join('');
+    const cells = rows.map(row => '<tr>' + cols.map(name =>
+      row[name] === null ? '<td class="null">NULL</td>' : `<td>${esc(row[name])}</td>`
+    ).join('') + '</tr>').join('');
+    return `<table><thead><tr>${header}</tr></thead><tbody>${cells}</tbody></table>`;
+  }
+
+  function run(i, sql, showSQL = true) {
+    const pane = panes[i], output = pane.querySelector('.output');
+    if (showSQL) setEditor(i, sql.endsWith(';') ? sql : sql + ';');
+    let response, failure, info, html;
+    try {
+      response = sessions[i].execute(sql);
+    } catch (error) {
+      failure = error;
+    }
+    if (failure) {
+      const title = failure.code || 'Error';
+      info = 'Failed';
+      const detail = failure.message.replace(title + ': ', '');
+      html = `<div class="notice fail">${icon('error')}<div><strong>${esc(title)}</strong>${esc(detail)}</div></div>`;
+    } else if (Array.isArray(response)) {
+      info = rowCount(response.length);
+      html = results(response);
+    } else {
+      const { command, transactionId, isolation } = response;
+      const messages = {
+        BEGIN: ['Transaction started', 'Running at ' + (isolation && label(isolation)) + ' isolation.'],
+        COMMIT: ['Transaction committed', 'Changes are available to new snapshots.'],
+        ROLLBACK: ['Transaction rolled back', 'Pending changes were discarded.'],
+        CREATE: ['Table created', 'Use the table selector below to inspect its index.']
+      };
+      const pending = sessions[i].tx;
+      const [heading, message] = messages[command] || [
+        rowCount(response.rowCount) + ' affected', pending ? 'Changes are private until commit.' : 'Statement committed.'
+      ];
+      info = command + ' · #' + transactionId;
+      html = `<div class="notice">${icon('ok')}<div><strong>${heading}</strong>${message}</div></div>`;
+    }
+    log[i].push({ sql, info: failure ? failure.code : info });
+    output.innerHTML = html;
+    output.scrollTop = output.scrollLeft = 0;
+    const summary = pane.querySelector('.summary');
+    summary.classList.toggle('fail', Boolean(failure));
+    summary.innerHTML = icon(failure ? 'error' : 'ok') + esc(info);
+    return !failure;
+  }
+
+  function refresh(snapshot = db.inspectState()) {
+    state = snapshot;
+    state.sessions.forEach((s,i) => {
+      const pane = panes[i], active = s.transactionId !== null;
+      pane.querySelector('.tag').classList.toggle('active',active);
+      pane.querySelector('.tag').textContent = active ? 'Active' : 'Idle';
+      pane.querySelector('.snapshot').textContent = active
+        ? `Txn #${s.transactionId}  ·  Snapshot ${s.snapshot}  ·  ${s.writes} write${s.writes === 1 ? '' : 's'}`
+        : 'Auto-commit';
+      pane.querySelector('.begin').disabled = active;
+      pane.querySelector('.commit').disabled = pane.querySelector('.rollback').disabled = !active;
+      pane.querySelector('select').disabled = active;
+      if (active) pane.querySelector('select').value = s.isolation;
+    });
+    const names = Object.keys(state.tables);
+    if (!names.includes(tableName)) tableName = names[0];
+    $('#tableName').innerHTML = names.map(name => `<option>${esc(name)}</option>`).join('');
+    $('#tableName').value = tableName;
+    $('#tableName').title = Object.entries(state.tables[tableName].columns).map(([n,t]) => n + ' ' + t).join(', ');
+    inspect();
+    controls();
+  }
+
+  function controls() {
+    const end = position === steps.length;
+    $('#step').textContent = manual ? 'Manual mode' : `Step ${position} of ${steps.length}`;
+    $('#progress').innerHTML = manual ? '' : steps.map((s,i) =>
+      `<button title="Go to step ${i+1}" aria-label="Go to step ${i+1}" data-step="${i+1}" class="${i < position ? 'done' : ''}"></button>`
+    ).join('');
+    $('#explain').textContent = manual
+      ? 'Both consoles share this database. Restart the preset to reload the sample data.'
+      : position ? steps[position-1][0] : preset.intro;
+    $('#back').disabled = manual || !position;
+    $('#next').innerHTML = manual || end ? icon('reset') + 'Restart' : 'Next step' + icon('forward');
+    $('#play').disabled = manual;
+    $('#play').title = timer ? 'Pause preset' : end ? 'Replay preset' : 'Play preset';
+    $('#play').setAttribute('aria-label',$('#play').title);
+    $('#play').innerHTML = icon(timer ? 'pause' : 'play');
+  }
+
+  function pause() {
+    clearInterval(timer);
+    timer = null;
+  }
+  function advance() {
+    const [, ...actions] = steps[position++];
+    for (const action of actions) {
+      if (Array.isArray(action)) run(...action);
+      else selectedKey = action;
+    }
+    if (position === steps.length) pause();
+  }
+  function load(which = preset, level = $('#level').value, to = 0) {
+    pause();
+    manual = false;
+    preset = which;
+    $('#level').value = level;
+    panes.forEach(pane => { pane.querySelector('select').value = level; });
+    document.querySelectorAll('#tabs button').forEach((button, i) =>
+      button.setAttribute('aria-pressed',String(presets[i] === preset)));
+    db = new MVCCEngine.MVCCDatabase({ order:4 });
+    sessions = [db.createSession(), db.createSession()];
+    log = [[],[]];
+    for (const sql of preset.seed) sessions[0].execute(sql);
+    preset.preview.forEach((sql, i) => run(i,sql));
+    position = 0;
+    zoom = 1;
+    tableName = undefined;
+    selectedKey = 1;
+    steps = preset.steps(level);
+    while (position < to) advance();
+    refresh();
+  }
+  function custom(i, sql) {
+    pause();
+    manual = true;
+    const ok = run(i, sql, false);
+    const snapshot = db.inspectState();
+    if (ok) {
+      const query = MVCCEngine.parseSQL(sql);
+      const target = query.table && Object.keys(snapshot.tables).find(label => {
+        const table = snapshot.tables[label];
+        return table.name === query.table && table.accessible[sessions[i].name];
+      });
+      if (target && target !== tableName) {
+        tableName = target;
+        selectedKey = undefined;
+        zoom = 1;
+      }
+      // Follow the most recent change, even for an implicit commit.
+      if (['insert','delete','update'].includes(query.type)) {
+        const now = snapshot.tables[tableName];
+        const old = new Map((state.tables[tableName]?.chains || []).map(c => [c.key, c.versions]));
+        const changed = now.chains.find(c => JSON.stringify(c.versions) !== JSON.stringify(old.get(c.key)));
+        if (changed) selectedKey = changed.key;
+      }
+    }
+    refresh(snapshot);
+  }
+
+  $('#tabs').onclick = e => {
+    const button = e.target.closest('button');
+    if (button) {
+      const p = presets[Number(button.dataset.preset)];
+      load(p,p.level);
+    }
+  };
+  $('#reset').onclick = () => load();
+  $('#level').onchange = () => load();
+  $('#progress').onclick = e => {
+    const button = e.target.closest('button');
+    if (button) load(preset,$('#level').value, Number(button.dataset.step));
+  };
+  $('#back').onclick = () => load(preset,$('#level').value,position-1);
+  $('#next').onclick = () => {
+    pause();
+    if (manual || position === steps.length) load();
+    else { advance(); refresh(); }
+  };
+  $('#play').onclick = () => {
+    if (timer) { pause(); controls(); return; }
+    if (position === steps.length) load();
+    const tick = () => { advance(); refresh(); };
+    timer = setInterval(tick, 2400);
+    tick();
+  };
+
+  panes.forEach((pane, i) => {
+    const input = pane.querySelector('textarea');
+    input.oninput = () => {
+      if (timer) { pause(); controls(); }
+      syncEditor(pane);
+    };
+    input.onscroll = () => {
+      const code = pane.querySelector('.syntax');
+      code.scrollTop = pane.querySelector('.nums').scrollTop = input.scrollTop;
+      code.scrollLeft = input.scrollLeft;
+    };
+    input.onkeydown = e => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        custom(i,input.value);
+      }
+    };
+    pane.querySelector('.run').onclick = () => custom(i, input.value);
+    pane.querySelector('.begin').onclick = () => custom(i, 'BEGIN ' + pane.querySelector('select').value);
+    pane.querySelector('.commit').onclick = () => custom(i,'COMMIT');
+    pane.querySelector('.rollback').onclick = () => custom(i,'ROLLBACK');
+    pane.querySelector('.history').onclick = () => {
+      dialog('Session T'+(i+1)+' history',
+        '<p>Select a statement to load it into the editor.</p>' +
+        log[i].map(({sql,info}, index) =>
+          `<button class="entry" data-index="${index}"><small>${index+1} · ${esc(info)}</small>${esc(sql)}</button>`
+        ).reverse().join(''));
+      $('#dialogBody').querySelectorAll('.entry').forEach(button => {
+        button.onclick = () => {
+          setEditor(i, log[i][button.dataset.index].sql);
+          $('#modal').close();
+          input.focus();
+        };
+      });
+    };
+  });
+
+  function dialog(title, body) {
+    pause();
+    controls();
+    $('#dialogTitle').textContent = title;
+    $('#dialogBody').innerHTML = body;
+    $('#modal').showModal();
+  }
+  $('#close').onclick = () => $('#modal').close();
+  $('#guide').onclick = () => {
+    const schema = Object.entries(state.tables).map(([name,t]) => {
+      const cols = Object.entries(t.columns).map(([n,type]) => n + ' ' + type + (n === t.primaryKey ? ' PRIMARY KEY' : ''));
+      return name + ' (' + cols.join(', ') + ')';
+    }).join('\n');
+    dialog('SQL guide', `
+      <p>Use Next step or Play to run a preset. Changing the preset or its isolation level reloads the sample database. Run your own SQL to take over at any step.</p>
+      <strong>Current tables</strong><pre>${esc(schema)}</pre>
+      <p>Run one statement at a time with Ctrl or ⌘ + Enter. Choose a level beside a session and click Begin, or use SQL. Outside a transaction, each statement commits automatically at Read Committed.</p>
+      <pre>CREATE TABLE tasks (id INT PRIMARY KEY, name TEXT)
+INSERT INTO tasks VALUES (1, 'Review')
+BEGIN SERIALIZABLE
+UPDATE tasks SET name = 'Done' WHERE id = 1
+SELECT * FROM tasks ORDER BY id LIMIT 5
+COMMIT
+DELETE FROM tasks WHERE id = 1</pre>
+      <p>Use INT, REAL or TEXT columns. Filter with comparisons, AND, OR, NOT and parentheses. COUNT(*), SUM(col) and AVG(col) summarize matching rows.</p>
+      <strong>Reading the index</strong>
+      <p>Select a tree key to inspect its versions, newest first. Each version shows its creator (xmin) and the transaction that closed it (xmax). ∞ means the version is still open. Pending changes can still roll back. The eye badges show what each session can read next.</p>
+      <p>Read Committed refreshes the snapshot for each statement. Repeatable Read and Serializable keep the snapshot from BEGIN. Serializable also checks for conflicts between reads and writes. A failed commit rolls back the transaction.</p>`);
+  };
+
+  // Lay out leaves in index order, then center every branch over its children.
+  // Keep the SVG scrollable at large zoom levels and for large user tables.
+  function drawTree() {
+    const canvas = $('#diagram'), { tree, chains, order } = state.tables[tableName];
+    const width = canvas.clientWidth || 550, height = canvas.clientHeight || 187;
+    const indices = new Map(chains.map((c,i) => [c.key,i]));
+    const leaves = [], nodes = [], edges = [];
+    let cursor = 0, depth = 0;
+    const cell = 43, gap = 45, box = 36;
+    function layout(node, d) {
+      const y = 38 + d*85, w = cell * Math.max(1,node.keys.length);
+      depth = Math.max(depth,d);
+      let x;
+      if (node.leaf) {
+        x = cursor + w/2;
+        cursor += w + gap;
+        leaves.push({x,y,w});
+      } else {
+        const children = node.children.map(child => layout(child,d+1));
+        x = (children[0].x + children[children.length-1].x)/2;
+        children.forEach((child,i) => {
+          const from = x - w/2 + i * cell;
+          edges.push(`<path d="M${from} ${y+16} C${from} ${y+46} ${child.x} ${child.y-46} ${child.x} ${child.y-18}"/>`);
+        });
+      }
+      nodes.push({x,y,w,node});
+      return {x,y};
+    }
+    layout(tree,0);
+    const contentW = cursor-gap, contentH = depth*85+76;
+    // Keep labels legible on large trees. Fit explicitly offers an overview.
+    const fit = Math.min(1.15,width/(contentW+54),height/contentH);
+    const base = Math.max(.85,fit);
+    fitZoom = fit/base;
+    const factor = zoom * base;
+    const svgW = Math.max(width, (contentW+45)*factor);
+    const svgH = Math.max(height,contentH*factor);
+    const offsetX = (svgW - contentW*factor)/2, offsetY = (svgH-contentH*factor)/2;
+    let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${svgW}" height="${svgH}"
+      aria-label="B+Tree with ${chains.length} keys" role="group">
+      <g transform="translate(${offsetX},${offsetY}) scale(${factor})">
+      <g stroke="#8196bb" stroke-width="1.6" fill="none">${edges.join('')}</g>`;
+    for (let i = 1; i < leaves.length; ++i) {
+      const {x,y,w} = leaves[i-1];
+      const left = x+w/2+6;
+      svg += `<path d="M${left} ${y}h${gap-12}" stroke="#91a5c6" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <path d="M${left+gap-18} ${y-4}l5 4-5 4" fill="none" stroke="#91a5c6" stroke-width="1.6" stroke-linejoin="round"/>`;
+    }
+    for (const {x,y,w,node} of nodes) {
+      const leaf = node.leaf;
+      const keys = node.keys.map((key,i) => {
+        const selected = leaf && selectedKey === key;
+        const str = String(key);
+        const display = str.length > 4 ? str.slice(0,3)+'…' : str || "''";
+        const tx = i*cell;
+        return `<g class="key" role="button" tabindex="0" data-key="${indices.get(key)}"
+          aria-label="Inspect key ${esc(key)}" aria-pressed="${selected}">
+          <title>${esc(key)} · Inspect versions</title>
+          ${i ? `<path d="M${tx} 1v34" stroke="${leaf ? '#c6d1e5' : '#647494'}"/>` : ''}
+          <rect x="${tx}" width="${cell}" height="${box}" rx="6" fill="${selected ? '#285de7' : 'transparent'}"/>
+          <text text-anchor="middle" x="${tx+cell/2}" y="23" fill="${selected || !leaf ? 'white' : '#304360'}">${esc(display)}</text>
+        </g>`;
+      }).join('');
+      svg += `<g transform="translate(${x-w/2},${y-box/2})">
+        <rect width="${w}" height="${box}" y="2" rx="7" fill="#e1e7f2"/>
+        <rect width="${w}" height="${box}" rx="7" stroke="${leaf ? '#aabbda' : '#293c60'}" stroke-width="1.3"
+          fill="${leaf ? 'white' : '#2e4164'}"/>
+        ${keys || '<text x="21" y="23" text-anchor="middle" fill="#7888a4">∅</text>'}
+      </g>`;
+    }
+    canvas.innerHTML = svg + '</g></svg>';
+    $('#treeInfo').textContent = `Order ${order}  ·  ${chains.length} key${chains.length === 1 ? '' : 's'}  ·  ${depth+1} level${depth === 0 ? '' : 's'}`;
+    $('#scale').textContent = Math.round(zoom*100) + '%';
+    $('#minus').disabled = zoom <= Math.min(.5,fitZoom);
+    $('#plus').disabled = zoom >= 4;
+  }
+  function versionCard(version) {
+    const {xmin,xmax,data,visibility,status,pendingXmax} = version;
+    const pending = status === 'pending' || (xmax === null && pendingXmax.length > 0);
+    const end = xmax ?? (pendingXmax.length ? pendingXmax.join(', ') : '∞');
+    const eyes = Object.entries(visibility).map(([name,canRead]) => {
+      const desc = (canRead ? 'Visible to ' : 'Hidden from ') + name;
+      return `<span class="flex eye${canRead ? '' : ' hidden'}" title="${desc}" aria-label="${desc}">
+        ${icon(canRead ? 'eye' : 'hidden')}${name}</span>`;
+    }).join('');
+    const fields = Object.entries(data).map(([name,value]) =>
+      esc(name) + ': <b>' + esc(value === null ? 'NULL' : JSON.stringify(value)) + '</b>'
+    ).join(', ');
+    return `<div class="version">
+      <div class="version-body">
+        <div class="bar">
+          <div class="flex life">
+            <span title="Created by transaction ${xmin}">xmin <b>${xmin}</b></span>
+            <span title="${xmax !== null ? 'Closed by transaction '+xmax : pendingXmax.length ? 'Pending close by transaction '+end : 'Open version'}">xmax <b>${end}</b></span>
+            ${pending ? '<span class="pending">Pending</span>' : ''}
+          </div>
+          <div class="visibility flex">${eyes}</div>
+        </div>
+        <div class="data">{ ${fields} }</div>
+      </div>
+    </div>`;
+  }
+  function inspect() {
+    const table = state.tables[tableName];
+    const {chains,primaryKey} = table;
+    let index = chains.findIndex(c => c.key === selectedKey);
+    if (index < 0 && chains.length) index = 0;
+    selectedKey = chains[index]?.key;
+    $('#key').innerHTML = chains.map((c,i) =>
+      `<option value="${i}">${esc(primaryKey || 'rowid')} = ${esc(JSON.stringify(c.key))}</option>`
+    ).join('') || '<option>No keys</option>';
+    $('#key').disabled = !chains.length;
+    if (index >= 0) $('#key').value = String(index);
+    $('#prevKey').disabled = index < 1;
+    $('#nextKey').disabled = index >= chains.length-1;
+    const versions = chains[index]?.versions || [];
+    $('#count').textContent = versions.length + (versions.length === 1 ? ' version' : ' versions');
+    $('#versions').innerHTML = versions.map(versionCard).join('') || '<div class="notice">Insert a row to create its first version.</div>';
+    $('#versions').scrollTop = 0;
+    drawTree();
+    centerSelectedKey();
+  }
+  function choose(index) {
+    const chain = state.tables[tableName].chains[index];
+    if (chain) {
+      selectedKey = chain.key;
+      inspect();
+    }
+  }
+  $('#tableName').onchange = e => {
+    tableName = e.target.value;
+    selectedKey = undefined;
+    zoom = 1;
+    refresh();
+  };
+  $('#key').onchange = e => choose(Number(e.target.value));
+  $('#prevKey').onclick = () => choose(Number($('#key').value)-1);
+  $('#nextKey').onclick = () => choose(Number($('#key').value)+1);
+  $('#diagram').onclick = e => {
+    const item = e.target.closest('[data-key]');
+    if (item) choose(Number(item.dataset.key));
+  };
+  $('#diagram').onkeydown = e => {
+    const item = e.target.closest('[data-key]');
+    if (item && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      choose(Number(item.dataset.key));
+      $('#diagram').querySelector('[aria-pressed=true]')?.focus();
+    }
+  };
+  function setZoom(to) {
+    zoom = Math.max(Math.min(.5,fitZoom),Math.min(4,to));
+    drawTree();
+    centerSelectedKey();
+  }
+  function centerSelectedKey() {
+    const canvas = $('#diagram'), active = canvas.querySelector('[aria-pressed=true]');
+    if (active) {
+      const key = active.getBoundingClientRect(), area = canvas.getBoundingClientRect();
+      canvas.scrollLeft += key.left + key.width/2 - area.left - area.width/2;
+      canvas.scrollTop += key.top + key.height/2 - area.top - area.height/2;
+    }
+  }
+  $('#fit').onclick = () => setZoom(fitZoom);
+  $('#plus').onclick = () => setZoom(Math.max(.5,zoom*1.25));
+  $('#minus').onclick = () => setZoom(zoom/1.25);
+  window.addEventListener('resize',drawTree);
+  load(presets[0],presets[0].level);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1034 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101214">
+<title>Voronoi Lab</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --page:#101214; --panel:#191c20; --border:#30343a; --ink:#f4f6f8;
+    --muted:#a1a8b1; --lime:#c1f585; --aqua:#85e6ed; --orange:#ffb685;
+    --mono:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    --gap:clamp(14px,1.35vw,23px);
+    --pad:clamp(22px,2.5vw,48px);
+    --row:clamp(38px,5.2vh,53px);
+    --inset:clamp(17px,2.3vh,25px);
+    font:15px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
+    background:var(--page); color:var(--ink);
+  }
+  * { box-sizing:border-box }
+  body,h1,h2,p,dl,dd { margin:0 }
+  button,input { font:inherit; color:inherit; -webkit-tap-highlight-color:transparent }
+  button { display:inline-flex; justify-content:center; align-items:center; gap:8px;
+    cursor:pointer; border:0; border-radius:8px; padding:0; background:none;
+    font-size:14px; font-weight:550; transition:background .15s,color .15s,border-color .15s }
+  button:disabled { opacity:.45; cursor:default }
+  button:focus-visible,input:focus-visible { outline:2px solid var(--lime); outline-offset:4px }
+  svg { flex:none; width:18px; height:18px; stroke:currentColor; stroke-width:1.7;
+    fill:none; stroke-linecap:round; stroke-linejoin:round }
+  [hidden] { display:none !important }
+  .app { width:100%; max-width:1920px; min-height:100vh; min-height:100svh;
+    padding:0 var(--pad) var(--pad); margin:auto; display:flex; flex-direction:column }
+  header,.brand,nav,.hints,.controls,.row,.scrub,.section-title,.legend,.legend span,dt {
+    display:flex; align-items:center }
+  header { justify-content:space-between; min-height:clamp(78px,10.3vh,108px); gap:12px }
+  .brand { gap:12px }
+  .logo { width:36px; height:38px; stroke:none; fill:var(--lime) }
+  h1 { font-size:clamp(24px,2vw,30px); font-weight:650; letter-spacing:-.045em }
+  .subtitle { color:var(--muted); font-size:14px; border-left:1px solid #3b3e43;
+    padding-left:18px; margin-left:7px }
+  nav { gap:10px }
+  nav button { height:40px; padding:0 16px; border:1px solid var(--border) }
+  .quiet { color:#c6cbd2; border-color:transparent }
+  nav button:hover:not(:disabled),.close:hover { background:#292d31 }
+  nav .primary { color:#182211; border:0; background:var(--lime); font-weight:650; min-width:136px }
+  nav .primary:hover:not(:disabled) { background:#d2ffa0 }
+  .primary svg { width:16px; height:16px; fill:currentColor; stroke:none }
+  main { flex:1; display:grid; gap:var(--gap); grid-template-columns:minmax(0,1fr) clamp(265px,21.5vw,338px);
+    grid-template-rows:1fr auto }
+  .stage,.controls,.metrics { background:var(--panel); border:1px solid var(--border); border-radius:14px }
+  .stage { display:flex; flex-direction:column; min-width:0; overflow:hidden }
+  .surface { position:relative; isolation:isolate; flex:1; min-height:360px; background:#10161d }
+  canvas { width:100%; height:100%; position:absolute; inset:0; touch-action:none;
+    cursor:crosshair; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
+  .legend { position:absolute; top:16px; left:16px; gap:16px; border-radius:7px; padding:8px 12px;
+    background:#0b1119e6; pointer-events:none; font-size:12px; color:#f5f8fb; font-weight:500 }
+  .legend span { gap:7px }
+  .legend span:before { content:""; width:19px; border-top:2px dashed var(--lime) }
+  .legend span+span:before { border-top:2px solid var(--aqua) }
+  .empty { position:absolute; inset:0; display:grid; place-items:center; color:var(--muted); pointer-events:none }
+  .hints { gap:clamp(14px,2.15vw,38px); color:#b6bcc4; padding:0 20px;
+    min-height:clamp(48px,6vh,60px); font-size:13px; border-top:1px solid var(--border) }
+  .hints span,.hints button { display:inline-flex; align-items:center; gap:8px }
+  .hints svg { color:#939da9; width:17px; height:17px }
+  .hints button { color:inherit; font-size:inherit; margin-left:auto; padding:8px 0 }
+  .hints button:hover:not(:disabled),.hints button:hover:not(:disabled) svg { color:#ffb5a8 }
+  .hints b { font-weight:inherit }
+  .touch { display:none }
+  .controls { flex-direction:column; align-items:stretch; justify-content:space-evenly; padding:0 20px }
+  section { padding:var(--inset) 0 }
+  section + section { border-top:1px solid var(--border) }
+  h2 { font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.115em; color:var(--muted) }
+  .section-title { justify-content:space-between; margin-bottom:12px }
+  .preset-list { display:grid; gap:3px; margin:0 -7px }
+  .preset { gap:13px; justify-content:flex-start; height:var(--row);
+    font-size:15px; padding:0 12px; font-weight:500; color:#e2e6eb; border:1px solid transparent }
+  .preset svg { width:23px; height:23px; color:#a4adb9; fill:currentColor; stroke:none }
+  .preset svg:last-child { width:17px; height:17px; margin-left:auto; fill:none;
+    stroke:currentColor; visibility:hidden }
+  .preset:hover { background:#272b31 }
+  .preset[aria-pressed=true] { color:var(--lime); background:#273224; border-color:#485c37 }
+  .preset[aria-pressed=true] svg { color:inherit; visibility:visible }
+  .row { gap:12px; height:var(--row); color:#e6e9ed; font-weight:500; cursor:pointer; user-select:none }
+  .row > svg { width:21px; height:21px }
+  .sw { margin:0 0 0 auto; appearance:none; position:relative; width:35px; height:20px;
+    border-radius:20px; cursor:pointer; background:#444a52; transition:background .15s }
+  .sw:before { content:""; position:absolute; width:14px; height:14px; border-radius:50%; left:3px; top:3px;
+    background:#c9cfd7; transition:transform .15s }
+  .sw:checked { background:var(--lime) }
+  .sw:checked:before { transform:translateX(15px); background:#192016 }
+  .sw:hover { filter:brightness(1.14) }
+  .palette { gap:0; height:22px; padding:0 4px; border:1px solid #454a50; border-radius:6px }
+  .palette:hover { border-color:#858e9c }
+  .palette i { height:12px; width:9px; background:var(--c) }
+  .palette i:first-child { border-radius:3px 0 0 3px }
+  .palette i:last-child { border-radius:0 3px 3px 0 }
+  .sweep .row { height:26px }
+  .scrub { margin-top:14px; gap:13px }
+  .scrub output { font:13px var(--mono); width:4ch; color:#d9dfe6; text-align:right }
+  #progress { flex:1; min-width:0; width:100%; appearance:none; cursor:pointer;
+    background:linear-gradient(to right,var(--lime) var(--progress,0%),#41474e var(--progress,0%))
+      no-repeat center / 100% 4px; height:22px; margin:0 }
+  #progress::-webkit-slider-thumb { appearance:none; background:var(--lime); width:13px; height:13px;
+    border:0; border-radius:50% }
+  #progress::-moz-range-thumb { background:var(--lime); width:13px; height:13px; border:0; border-radius:50% }
+  .metrics { grid-column:1/-1; padding:clamp(14px,2vh,23px) 0;
+    display:grid; grid-template-columns:repeat(4,1fr) 1.2fr 1.17fr }
+  .metric { padding:0 clamp(16px,2.1vw,40px) }
+  .metric + .metric { border-left:1px solid #33373e }
+  dt { color:#aeb5bf; gap:8px; font-size:13px; font-weight:500 }
+  dt svg { width:16px; height:16px; color:#929eaa }
+  dd { color:#f2f5f8; font:500 clamp(22px,1.75vw,28px)/1.22 var(--mono); letter-spacing:-.045em;
+    margin-top:6px; font-variant-numeric:tabular-nums }
+  dd small { font:500 14px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; color:#aeb5bf; margin-left:5px }
+  dialog { border:1px solid #454b54; border-radius:16px; background:#1b1f24; color:var(--ink);
+    width:min(490px,92vw); padding:26px 30px; box-shadow:0 20px 80px #0008 }
+  dialog::backdrop { background:#05070abe }
+  dialog h2 { color:var(--ink); font-size:23px; letter-spacing:-.03em; text-transform:none }
+  dialog p { color:#c0c6ce; font-size:14px; line-height:1.57; margin:14px 0 0 }
+  dialog strong { color:white }
+  .close { padding:6px; color:#c9d1d9 }
+  @media (max-height:780px) and (min-width:901px) {
+    :root { --row:36px; --inset:14px; --gap:14px }
+    .app { padding-bottom:18px }
+    header { min-height:72px }
+    .section-title { margin-bottom:8px }
+    .scrub { margin-top:10px }
+    .metrics { padding:13px 0 }
+  }
+  @media (max-width:1050px) {
+    .subtitle { display:none }
+    .hints { padding:0 14px; gap:16px; font-size:12px }
+    .hints span,.hints button { gap:5px }
+    .metric { padding:0 16px }
+  }
+  @media (max-width:900px) {
+    :root { --pad:18px; --row:42px; --inset:17px }
+    main { grid-template-columns:1fr; grid-template-rows:auto auto auto }
+    .surface { min-height:clamp(315px,52vh,560px) }
+    .controls { display:grid; grid-template-columns:1fr 1fr; column-gap:36px; padding:0 18px }
+    section + section { border-top:0 }
+    .presets { grid-row:span 2; align-self:center }
+    .sweep { border-top:1px solid var(--border) }
+    .metrics { grid-row:2; padding:13px 0 }
+    dt { font-size:12px; gap:6px }
+    .metric { padding:0 10px }
+    dd { font-size:20px }
+  }
+  @media (max-width:680px) {
+    :root { --pad:12px; --gap:12px }
+    header { min-height:68px }
+    .brand { gap:7px }
+    h1 { font-size:21px }
+    .logo { width:27px; height:31px }
+    nav { gap:5px }
+    nav button { height:35px; font-size:13px; padding:0; gap:5px; width:33px }
+    nav .primary { width:auto; min-width:103px; padding:0 9px }
+    nav button:not(.primary) span { display:none }
+    .hints { gap:10px; min-height:44px; padding:0 12px; justify-content:space-between }
+    .hints span svg { display:none }
+    .hints { gap:6px; font-size:11px; padding-inline:9px }
+    .hints button { margin-left:0 }
+    .metrics { grid-template-columns:repeat(3,1fr); row-gap:17px }
+    .metric { padding:0 0 0 14px }
+    .metric:nth-child(4) { border:0 }
+    dt { font-size:12px }
+    dt svg { display:none }
+    dd { font-size:20px; margin-top:3px }
+    dd small { font-size:12px; margin-left:3px }
+    .controls { display:flex; padding:0 17px }
+    .controls section { width:100% }
+    .presets { border-bottom:1px solid var(--border) }
+    .preset-list { grid-template-columns:1fr 1fr }
+    .preset { font-size:13px; padding:0 7px; gap:7px }
+    .preset svg { width:19px; height:19px }
+    .preset svg:last-child { display:none }
+    .preset:first-child[aria-pressed=true] svg:last-child { display:block; width:14px; height:14px }
+    .row { font-size:14px }
+  }
+  @media (max-width:380px) {
+    .brand { gap:5px }
+    h1 { font-size:18px }
+    nav { gap:3px }
+    nav button { width:30px }
+    nav .primary { min-width:0; font-size:12px; padding:0 7px }
+    .hints { font-size:11px; gap:5px; padding:0 8px }
+    .metric { padding-left:9px }
+    .preset { padding:0 4px; font-size:12px }
+  }
+  @media (pointer:coarse), (max-width:680px) and (hover:none) {
+    .touch { display:inline }
+    .mouse { display:none }
+  }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 36 40" aria-hidden="true">
+        <path d="M17.1 0 1 9.3l11.6 6.2 5.9-3.8zM20 1l1.4 10.7 7 5.2 6.3-5.9zM0 12v16l10.8-3.6.3-6.4zM14 17.9l6.2-3.8 6.3 4.8-3.2 8.3-9.7-2.7zM35.7 14l-6.4 5.8-3.4 8.5 3 5.1 6.8-4zM1.6 30.5 12.2 27l11.1 3 3.1 4.9L18 40z"/>
+      </svg>
+      <h1>Voronoi Lab</h1><span class="subtitle">Fortune’s sweep-line algorithm</span>
+    </div>
+    <nav aria-label="Diagram actions">
+      <button id="guide" class="quiet" aria-label="Guide" title="Open guide">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.3 2.7c-1.2.6-1.3 1.1-1.3 2M12 17h.01"/></svg>
+        <span>Guide</span>
+      </button>
+      <button id="reset" aria-label="Reset" title="Restore the selected preset and default layers">
+        <svg viewBox="0 0 24 24"><path d="M3.6 10a8.5 8.5 0 1 1 1.8 8M3 4v6h6"/></svg><span>Reset</span>
+      </button>
+      <button id="play" class="primary">
+        <svg viewBox="0 0 20 20"><path id="playIcon" d="M4 2.8Q4 1 6 2L18 9Q19.5 10 18 11L6 18Q4 19 4 17.2Z"/></svg>
+        <span>Play sweep</span>
+      </button>
+    </nav>
+  </header>
+  <main>
+    <div class="stage">
+      <div class="surface">
+        <canvas id="diagram" aria-label="Interactive Voronoi diagram" aria-describedby="hints"></canvas>
+        <div id="legend" class="legend" hidden><span>Sweep line</span><span>Beachline</span></div>
+        <div id="empty" class="empty" hidden>Click or tap to place a site</div>
+      </div>
+      <div class="hints" id="hints">
+        <span><svg viewBox="0 0 24 24"><path d="M4 3l5.5 17 2.5-7 7-2.5zM13 14l6 6"/></svg><b class="mouse">Click to add</b><b class="touch">Tap to add</b></span>
+        <span><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg>Drag to move</span>
+        <span><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M5 10h14M12 2v8"/><path d="M13 3q5 0 5 6h-5z" fill="currentColor"/></svg><b class="mouse">Right-click to delete</b><b class="touch">Hold to delete</b></span>
+        <button id="clear" title="Remove all sites"><svg viewBox="0 0 24 24"><path d="M3.5 6h17M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>Clear</button>
+      </div>
+    </div>
+    <aside class="controls" aria-label="Diagram controls">
+      <section class="presets">
+        <div class="section-title"><h2>Presets</h2></div>
+        <div class="preset-list" id="presets"></div>
+      </section>
+      <section>
+        <div class="section-title"><h2>Layers</h2>
+          <button id="palette" class="palette" title="Switch to pastel colors" aria-label="Switch to pastel colors">
+            <i style="--c:#90cfeb"></i><i style="--c:#c0abec"></i><i style="--c:#eeafa2"></i><i style="--c:#9bdbbd"></i>
+          </button>
+        </div>
+        <label class="row"><svg viewBox="0 0 24 24" style="color:#a4ccff"><path d="M12 1.7 21 7v10l-9 5.3L3 17V7zM3 7l8 4.5L21 7m-10 4.5 1 10.8"/></svg>Voronoi cells<input id="cells" class="sw" type="checkbox" role="switch" checked></label>
+        <label class="row"><svg viewBox="0 0 24 24" style="color:var(--lime)"><path d="m3 18 3-12 11-3 4 14-9 4zM6 6l6 15 5-18M3 18 17 3l-5 18"/></svg>Delaunay dual<input id="dual" class="sw" type="checkbox" role="switch" checked></label>
+        <label class="row"><svg viewBox="0 0 24 24" style="color:var(--orange)"><circle cx="12" cy="12" r="9" stroke-dasharray="3.1 3.2"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>Circumcircles<input id="circles" class="sw" type="checkbox" role="switch"></label>
+      </section>
+      <section class="sweep">
+        <label class="row"><svg viewBox="0 0 24 24" style="color:var(--aqua)"><path d="M2 16c1-15 6-15 9 0 3-10 8-10 11 0M2 20h20"/></svg>Sweep line<input id="sweep" class="sw" type="checkbox" role="switch"></label>
+        <div class="scrub"><input id="progress" type="range" min="0" max="1000" value="0" aria-label="Sweep progress">
+          <output id="percent" for="progress">0%</output></div>
+      </section>
+    </aside>
+    <dl class="metrics" aria-label="Live diagram metrics">
+      <div class="metric"><dt><svg viewBox="0 0 20 20" style="color:var(--lime)"><circle cx="10" cy="10" r="7.7"/><circle cx="10" cy="10" r="2.4" fill="currentColor"/></svg>Sites</dt><dd id="siteCount">0</dd></div>
+      <div class="metric"><dt><svg viewBox="0 0 20 20"><path d="M2 4l8 6 8-6m-8 6v8"/><circle cx="10" cy="10" r="2.6" fill="#191c20"/></svg>Vertices</dt><dd id="vertexCount">0</dd></div>
+      <div class="metric"><dt><svg viewBox="0 0 20 20"><circle cx="4" cy="16" r="2.3"/><circle cx="16" cy="4" r="2.3"/><path d="M5.7 14.3l8.6-8.6"/></svg>Edges</dt><dd id="edgeCount">0</dd></div>
+      <div class="metric"><dt><svg viewBox="0 0 20 20"><path d="M10 2 1.8 17h16.4z"/></svg>Triangles</dt><dd id="triangleCount">0</dd></div>
+      <div class="metric"><dt><svg viewBox="0 0 20 20"><path d="M3 7V3h4m6 0h4v4m0 6v4h-4m-6 0H3v-4M7 10h6"/></svg>Area error</dt><dd><span id="areaError">0.0000</span><small>%</small></dd></div>
+      <div class="metric"><dt><svg viewBox="0 0 20 20"><circle cx="10" cy="11" r="7.2"/><path d="M8 1h4m-2 3V1m0 10 3-3M15 5l1.8-1.8"/></svg>Compute time</dt><dd><span id="time">0.00</span><small>ms</small></dd></div>
+    </dl>
+  </main>
+</div>
+<dialog id="help" aria-labelledby="guideTitle">
+  <div class="section-title"><h2 id="guideTitle">Exploring the diagram</h2>
+    <button class="close" aria-label="Close guide"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button></div>
+  <p><strong>Sites.</strong> Click to add a point, drag to move it, or right-click to remove it. On a touchscreen, hold a point to delete it. Select Random 40 again to shuffle the sites.</p>
+  <p><strong>Voronoi cells.</strong> Each shaded region belongs to the nearest site. The swatches switch between dark and pastel palettes.</p>
+  <p><strong>Delaunay dual.</strong> The dashed lines connect sites into triangles. Each triangle’s circumcircle has no sites in its interior. Cocircular sites can admit several valid triangulations.</p>
+  <p><strong>Fortune’s sweep.</strong> Play the sweep or drag the slider. The cyan beachline traces parabolas equidistant from a site and the green sweep line. The diagram above it is fixed. Watch the arcs meet to form vertices.</p>
+  <p><strong>Metrics.</strong> Counts describe the full diagram, including the split edges and corners of the frame. Area error compares the sum of cell areas to the canvas area. Compute time measures the geometry calculation.</p>
+</dialog>
+<script>
+'use strict';
+// Beachline in screen coordinates. The directrix moves toward increasing y.
+// Use the root where the left parabola gives way to the right one. Rationalize
+// that root for increasing x to avoid cancellation at nearly equal heights.
+function beachBreakpoint(a, b, y) {
+  const d = b[1] - a[1], dx = b[0] - a[0];
+  if (!d) return (a[0] + b[0]) * 0.5;
+  const u = y - a[1], v = y - b[1];
+  if (u <= 0) return a[0];
+  if (v <= 0) return b[0];
+  const s = Math.sqrt(u * v * (dx*dx + d*d));
+  return a[0] + (dx > 0 ? u * (dx*dx - v*d) / (u*dx + s) : (u*dx - s) / d);
+}
+
+function buildDiagram(points, width, height) {
+  const start = performance.now(), sites = [], seen = new Set();
+  for (const [x,y] of points) {
+    const key = x + ',' + y;
+    if (!seen.has(key)) {
+      seen.add(key);
+      sites.push([x,y]);
+    }
+  }
+  const scale = 2 ** Math.floor(Math.log2(Math.max(width, height)));
+  const pts = sites.map(([x,y]) => [x/scale, y/scale]);
+  const W = width/scale, H = height/scale, eps = 128 * Number.EPSILON;
+  const events = [], triangles = [], circles = [], dualEdges = [], dualLevels = [];
+  const adjacent = pts.map(() => new Map()), ridges = [];
+  function connect(a,b,center) {
+    let ridge = adjacent[a].get(b);
+    if (!ridge) {
+      ridge = {a,b};
+      adjacent[a].set(b,ridge);
+      adjacent[b].set(a,ridge);
+      ridges.push(ridge);
+      dualEdges.push([a,b]);
+      dualLevels.push(sweep*scale);
+    }
+    // The third site of a positively oriented triangle is to the left of
+    // a -> b, so its circumcenter caps that end of the bisector.
+    if (center) ridge[ridge.a === a ? 'upper' : 'lower'] = center;
+  }
+
+  // Fortune event heap. A site wins an exact tie with a circle bottom.
+  const heap = [];
+  function earlier(a,b) {
+    if (a.y !== b.y) return a.y < b.y;
+    if (a.type !== b.type) return a.type === 'site';
+    return a.x < b.x;
+  }
+  function push(e) {
+    let i = heap.length;
+    while (i) {
+      const p = (i-1) >> 1;
+      if (!earlier(e, heap[p])) break;
+      heap[i] = heap[p];
+      i = p;
+    }
+    heap[i] = e;
+  }
+  function pop() {
+    const first = heap[0], tail = heap.pop();
+    if (heap.length) {
+      let i = 0;
+      while (2*i + 1 < heap.length) {
+        let j = 2*i + 1;
+        if (j+1 < heap.length && earlier(heap[j+1], heap[j])) ++j;
+        if (!earlier(heap[j], tail)) break;
+        heap[i] = heap[j];
+        i = j;
+      }
+      heap[i] = tail;
+    }
+    return first;
+  }
+
+  // Store each arc separately, even when several arcs share a focus.
+  // Any change of neighbours invalidates the arc's pending circle event.
+  const beach = [];
+  const arc = site => ({site, event:null});
+  let sweep = -Infinity;
+  function reschedule(i) {
+    const mid = beach[i];
+    if (!mid) return;
+    mid.event = null;
+    if (!i || i+1 >= beach.length) return;
+    const a = beach[i-1].site, b = mid.site, c = beach[i+1].site;
+    if (a === c) return;
+    // Compute the determinant at an endpoint of the shortest side.
+    // This avoids subtracting almost equal long vectors in a mixed-scale scene.
+    let p = pts[b], q = pts[c], t = pts[a];
+    const dist2 = (a,b) => (a[0]-b[0])**2 + (a[1]-b[1])**2;
+    if (dist2(q,t) < Math.min(dist2(p,q),dist2(p,t))) [p,q,t] = [q,t,p];
+    const [bx,by] = p;
+    const ux = q[0]-bx, uy = q[1]-by;
+    const vx = t[0]-bx, vy = t[1]-by;
+    const uu = ux*ux + uy*uy, vv = vx*vx + vy*vy;
+    const det = ux*vy - uy*vx;
+    // Only converging breakpoints admit a circle event.
+    if (det <= eps * Math.sqrt(Math.max(uu,vv))) return;
+    const dx = (uu*vy - vv*uy)/(2*det), dy = (ux*vv - vx*uu)/(2*det);
+    const r = Math.hypot(dx,dy);
+    const y = by + (dy < 0 ? dx*dx/(r-dy) : dy+r);
+    if (y < sweep - eps * Math.max(1, r)) return;
+    mid.event = {type:'circle', x:bx+dx, cy:by+dy, r, y:Math.max(y,sweep), arc:mid};
+    push(mid.event);
+  }
+
+  pts.forEach(([x,y],site) => push({type:'site', x, y, site}));
+  while (heap.length) {
+    const e = pop();
+    if (e.arc && e.arc.event !== e) continue;
+    sweep = e.y;
+    const frame = {type:e.type, x:e.x*scale, y:e.y*scale};
+    if (e.type === 'site') {
+      const s = frame.site = e.site;
+      if (!beach.length || pts[beach[0].site][1] === sweep) {
+        // The horizontal top row arrives in x order, with no split.
+        if (beach.length) connect(beach[beach.length-1].site,s);
+        beach.push(arc(s));
+      } else {
+        let lo = 0, hi = beach.length-1;
+        while (lo < hi) {
+          const m = (lo + hi) >> 1;
+          if (e.x < beachBreakpoint(pts[beach[m].site], pts[beach[m+1].site], sweep)) hi = m;
+          else lo = m+1;
+        }
+        const old = beach[lo], t = old.site;
+        old.event = null;
+        connect(t,s);
+        beach.splice(lo, 1, arc(t), arc(s), arc(t));
+        reschedule(lo-1);
+        reschedule(lo);
+        reschedule(lo+2);
+        reschedule(lo+3);
+      }
+    } else {
+      // At a common circumcenter, simultaneous collapses triangulate the
+      // cocircular face one ear at a time without adding a positive-length ridge.
+      const i = beach.indexOf(e.arc);
+      const a = beach[i-1].site, b = e.arc.site, c = beach[i+1].site;
+      const center = [e.x,e.cy];
+      connect(a,b,center);
+      connect(b,c,center);
+      connect(c,a,center);
+      triangles.push([a,b,c]);
+      frame.cy = e.cy*scale;
+      frame.r = e.r*scale;
+      circles.push({x:frame.x, y:frame.cy, r:frame.r, level:frame.y});
+      beach.splice(i,1);
+      reschedule(i-1);
+      reschedule(i);
+    }
+    frame.order = beach.map(a => a.site);
+    events.push(frame);
+  }
+
+  // A finite ridge joins two circle centers. A hull ridge has one open
+  // end, and a collinear ridge has two. Clip these parametric intervals
+  // directly against the two viewport slabs.
+  const bags = pts.map(() => new Set());
+  function addRidge({a,b,lower,upper}) {
+    const p = pts[a], q = pts[b];
+    const mx = (p[0]+q[0])/2, my = (p[1]+q[1])/2;
+    const dx = p[1]-q[1], dy = q[0]-p[0];
+    const at = v => Math.abs(dx) > Math.abs(dy) ? (v[0]-mx)/dx : (v[1]-my)/dy;
+    const start = lower ? at(lower) : -Infinity;
+    const end = upper ? at(upper) : Infinity;
+    let lo = start, hi = end;
+    if (dx) {
+      const u = -mx/dx, v = (W-mx)/dx;
+      lo = Math.max(lo, Math.min(u,v));
+      hi = Math.min(hi, Math.max(u,v));
+    } else if (mx < 0 || mx > W) return;
+    if (dy) {
+      const u = -my/dy, v = (H-my)/dy;
+      lo = Math.max(lo, Math.min(u,v));
+      hi = Math.min(hi, Math.max(u,v));
+    } else if (my < 0 || my > H) return;
+    if (hi <= lo) return;
+    const i = vertex(lo === start ? lower : [mx+lo*dx,my+lo*dy]);
+    const j = vertex(hi === end ? upper : [mx+hi*dx,my+hi*dy]);
+    bags[a].add(i).add(j);
+    bags[b].add(i).add(j);
+  }
+
+  // Adjacent cells use the same endpoints, including at a cocircular event.
+  const vertices = [], bins = new Map(), tol = 5e-13;
+  function vertex([x,y]) {
+    x = x <= tol ? 0 : x >= W-tol ? W : x;
+    y = y <= tol ? 0 : y >= H-tol ? H : y;
+    const u = Math.floor(x/tol), v = Math.floor(y/tol);
+    for (let i = u-1; i <= u+1; ++i) {
+      for (let j = v-1; j <= v+1; ++j) {
+        const id = bins.get(i+','+j);
+        if (id !== undefined) {
+          const p = vertices[id];
+          if (Math.abs(p[0]/scale-x) <= tol && Math.abs(p[1]/scale-y) <= tol) return id;
+        }
+      }
+    }
+    const id = vertices.length;
+    vertices.push([x*scale,y*scale]);
+    bins.set(u+','+v, id);
+    return id;
+  }
+  for (const ridge of ridges) addRidge(ridge);
+  if (pts.length) {
+    for (const corner of [[0,0],[W,0],[W,H],[0,H]]) {
+      let best = 0;
+      for (let i = 1; i < pts.length; i++) {
+        const p = pts[best], q = pts[i];
+        const dx = corner[0] - (p[0]+q[0])/2, dy = corner[1] - (p[1]+q[1])/2;
+        if (dx*(q[0]-p[0]) + dy*(q[1]-p[1]) > 0) best = i;
+      }
+      bags[best].add(vertex(corner));
+    }
+  }
+  const edges = [], interiorEdges = [], edgeMap = new Map();
+  let area = 0;
+  const cells = bags.map(bag => {
+    const ids = [...bag];
+    if (ids.length < 3) return [];
+    let cx = 0, cy = 0;
+    for (const id of ids) {
+      cx += vertices[id][0]/ids.length;
+      cy += vertices[id][1]/ids.length;
+    }
+    const angle = i => Math.atan2(vertices[i][1]-cy, vertices[i][0]-cx);
+    ids.sort((a,b) => angle(a)-angle(b));
+    for (let j = 0; j < ids.length; ++j) {
+      const a = ids[j], b = ids[(j+1) % ids.length];
+      const key = a < b ? a+','+b : b+','+a;
+      const p = vertices[a], q = vertices[b];
+      if (edgeMap.has(key)) interiorEdges.push(edgeMap.get(key));
+      else {
+        const edge = [p,q];
+        edges.push(edge);
+        edgeMap.set(key, edge);
+      }
+      area += p[0]*q[1] - p[1]*q[0];
+    }
+    return ids.map(id => vertices[id]);
+  });
+  const areaError = Math.abs(area/(2*width*height) - 1);
+  return {sites, cells, vertices, edges, interiorEdges, triangles, dualEdges, dualLevels, circles,
+          events, width, height, areaError, timeMs:performance.now()-start};
+}
+
+// Replay the most recent valid event order against the continuous directrix.
+function beachlineAt(diagram, sweepY) {
+  const {sites, events, width} = diagram;
+  let lo = 0, hi = events.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (events[mid].y <= sweepY) lo = mid+1;
+    else hi = mid;
+  }
+  if (!lo) return [];
+  const {order} = events[lo-1], arcs = [];
+  let x0 = 0;
+  for (let i = 0; i < order.length && x0 < width; ++i) {
+    const site = order[i], p = sites[site];
+    const x1 = i+1 === order.length ? width :
+      Math.max(x0, Math.min(width, beachBreakpoint(p,sites[order[i+1]],sweepY)));
+    if (x1 > x0 && p[1] < sweepY) arcs.push({site,x0,x1});
+    x0 = x1;
+  }
+  return arcs;
+}
+
+// Lab controls and model. Geometry uses CSS pixels, including on HiDPI displays.
+const byId = id => document.getElementById(id);
+const canvas = byId('diagram'), ctx = canvas.getContext('2d');
+const layers = ['cells','dual','circles','sweep'].map(byId);
+const [cellLayer, dualLayer, circleLayer, sweepLayer] = layers;
+const slider = byId('progress'), play = byId('play');
+const TAU = Math.PI*2, duration = 11000;
+const clamp = (x, lo, hi) => Math.max(lo, Math.min(x,hi));
+let width = 0, height = 0, dpr = 1;
+let points = [], diagram, paletteIndex = 0, colors = [];
+let preset = 0, edited = false, seed = 2558;
+let hovered = -1, drag = null, longPress = null;
+let progress = 0, started = 0, playing = false, sweepEnd = 0;
+let frame = 0, dirty = true;
+
+function randomSource(key) {
+  return () => {
+    key = (Math.imul(key,1664525) + 1013904223) >>> 0;
+    return key / 4294967296;
+  };
+}
+
+function layout(kind,w,h,seed) {
+  const out = [], side = Math.min(w,h);
+  if (kind === 0) {
+    // A small separation keeps the initial diagram easy to edit.
+    const rand = randomSource(seed);
+    const spacing = Math.min(Math.sqrt(w*h/40)*0.49,side*0.15);
+    for (let tries = 0; out.length < 40; ++tries) {
+      const x = (0.035 + rand()*0.93)*w, y = (0.055 + rand()*0.89)*h;
+      if (tries > 500 || out.every(([u,v]) => (x-u)**2+(y-v)**2 > spacing**2)) out.push([x,y]);
+    }
+  } else if (kind === 1 || kind === 4) {
+    const count = kind === 1 ? 12 : 64;
+    for (let i = 0; i < count; i++) {
+      const angle = kind === 1 ? i*TAU/count : i*Math.PI*(3-Math.sqrt(5));
+      const r = kind === 1 ? side*0.38 : side*0.465*Math.sqrt(i/count);
+      out.push([w/2+r*Math.cos(angle),h/2+r*Math.sin(angle)]);
+    }
+  } else if (kind === 2) {
+    for (let row=0; row<5; row++) {
+      for (let col=0; col<5; col++) out.push([(col+.5)*w/5,(row+.5)*h/5]);
+    }
+  } else {
+    for (let i=0; i<=14; i++) out.push([w*(.08+.84*i/14),h*(.73-.46*i/14)]);
+  }
+  return out;
+}
+
+const names = ['Random 40','Cocircular 12-gon','Grid 5x5','Collinear Stress','Golden Spiral'];
+const icons = [
+  [[4,7],[11,4],[18,5],[9,12],[19,13],[4,17],[14,19]],
+  Array.from({length:10},(_,i) => [12+9*Math.cos(TAU*i/10),12+9*Math.sin(TAU*i/10)]),
+  Array.from({length:9},(_,i) => [5+7*(i%3),5+7*Math.floor(i/3)]),
+  [[3,18],[7.5,15],[12,12],[16.5,9],[21,6]],
+  Array.from({length:14},(_,i) => [12+(1+i*.7)*Math.cos(.7*i),12+(1+i*.7)*Math.sin(.7*i)])
+];
+const presetButtons = names.map((name,i) => {
+  const button = document.createElement('button');
+  button.className = 'preset';
+  const dots = icons[i].map(([x,y]) => '<circle cx="'+x+'" cy="'+y+'" r="'+(i===4?1.25:1.65)+'"/>');
+  const mark = i ? 'M5 12l5 5 9-10' :
+    'M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2c2.4 0 4-2 5.5-4.3M14 8c1.5-1.5 2.6-2 5-2h2m-3-3 3 3-3 3';
+  button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">'+dots.join('')+'</svg>'+name+
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+mark+'"/></svg>';
+  if (!i) button.title = 'Generate another random layout';
+  button.onclick = () => {
+    preset = i;
+    if (i === 0) seed = Math.floor(Math.random()*4294967296);
+    restoreLayout();
+  };
+  byId('presets').appendChild(button);
+  return button;
+});
+
+const palettes = [
+  ['#355e7a','#605383','#326867','#425185','#764f6b','#39536a','#4d7277','#494872','#45628d','#396052'],
+  ['#a2d3f1','#cbb3ee','#94d8c9','#9baceb','#eeafbc','#a4c5da','#9cdedb','#b9b3e9','#aabef1','#adddb4']
+];
+function assignColors() {
+  // Keep colors attached to sites when the dual changes during a drag.
+  const used = diagram.sites.map(() => new Set());
+  const neighbors = diagram.sites.map(() => []);
+  for (const [a,b] of diagram.dualEdges) {
+    neighbors[a].push(b);
+    neighbors[b].push(a);
+  }
+  const n = palettes[0].length;
+  for (let i=0; i<used.length; i++) {
+    if (colors[i] === undefined) {
+      let choice = (i*7 + Math.floor(i/7)*3)%n;
+      for (let j=0; j<n && used[i].has(choice); j++) choice = (choice+3)%n;
+      colors[i] = choice;
+    }
+    for (const j of neighbors[i]) used[j].add(colors[i]);
+  }
+}
+
+function invalidate(rebuild = false) {
+  dirty ||= rebuild;
+  if (!frame) frame = requestAnimationFrame(render);
+}
+
+function restoreLayout() {
+  setPlaying(false);
+  setProgress(0);
+  sweepLayer.checked = false;
+  hovered = -1;
+  points = layout(preset, width, height, seed);
+  edited = false;
+  colors = [];
+  invalidate(true);
+}
+
+function resize() {
+  const rect = canvas.getBoundingClientRect();
+  const w = rect.width, h = rect.height, scale = window.devicePixelRatio || 1;
+  if (!w || !h || (w === width && h === height && scale === dpr)) return;
+  points = edited ? points.map(([x,y]) => [x*w/width,y*h/height]) : layout(preset,w,h,seed);
+  width=w; height=h; dpr=scale;
+  canvas.width=Math.round(w*dpr);
+  canvas.height=Math.round(h*dpr);
+  ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
+  invalidate(true);
+}
+
+function recompute() {
+  dirty = false;
+  diagram = buildDiagram(points,width,height);
+  assignColors();
+  const {sites, cells, vertices, edges, triangles, areaError, timeMs} = diagram;
+  // At vertex v the last relevant value of the directrix is v.y+distance(v,site).
+  // The maximum of this convex function over a cell occurs at a vertex.
+  sweepEnd = height;
+  cells.forEach((poly,i) => {
+    for (const [x,y] of poly) {
+      sweepEnd = Math.max(sweepEnd,y+Math.hypot(x-sites[i][0],y-sites[i][1]));
+    }
+  });
+  const metrics = {siteCount:sites.length, vertexCount:vertices.length, edgeCount:edges.length,
+    triangleCount:triangles.length, areaError:(areaError*100).toFixed(4), time:timeMs.toFixed(2)};
+  for (const [id,value] of Object.entries(metrics)) byId(id).textContent = value;
+  byId('empty').hidden = !!sites.length;
+  byId('clear').disabled = play.disabled = slider.disabled = sweepLayer.disabled = !sites.length;
+  presetButtons.forEach((b,i) => b.setAttribute('aria-pressed',String(!edited && preset === i)));
+}
+
+// Render paths at the current pixel ratio. A shared ridge is stroked once.
+function polygon(poly) {
+  const path = new Path2D();
+  for (const [x,y] of poly) path.lineTo(x,y);
+  path.closePath();
+  return path;
+}
+
+function segment(a,b) {
+  ctx.moveTo(a[0],a[1]);
+  ctx.lineTo(b[0],b[1]);
+}
+
+function drawLayers(directrix = Infinity) {
+  const {sites,cells,interiorEdges,dualEdges,circles} = diagram;
+  const pastel = paletteIndex && cellLayer.checked;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  if (cellLayer.checked) {
+    const palette = palettes[paletteIndex];
+    cells.forEach((cell,i) => {
+      const path = polygon(cell);
+      ctx.fillStyle = palette[colors[i]];
+      ctx.fill(path);
+      if (i === hovered) {
+        ctx.fillStyle = '#ffffff25';
+        ctx.fill(path);
+      }
+    });
+    const light = ctx.createLinearGradient(0,0,width*.35,height);
+    light.addColorStop(0,'#ffffff0e');
+    light.addColorStop(1,pastel ? '#15507d0d' : '#0a0c232d');
+    ctx.fillStyle = light;
+    ctx.fillRect(0,0,width,height);
+    ctx.beginPath();
+    for (const [p,q] of interiorEdges) segment(p,q);
+    ctx.lineWidth = 1.35;
+    ctx.strokeStyle = pastel ? '#fcffff' : '#d9edffe8';
+    ctx.stroke();
+  }
+  if (dualLayer.checked) {
+    ctx.beginPath();
+    for (let i=0; i<dualEdges.length && diagram.dualLevels[i]<=directrix; ++i) {
+      const [a,b] = dualEdges[i];
+      segment(sites[a],sites[b]);
+    }
+    ctx.lineWidth=1.1;
+    ctx.setLineDash([5,5]);
+    ctx.strokeStyle=pastel ? '#293645a3' : '#d7fda98c';
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  if (circleLayer.checked) {
+    ctx.lineWidth=1.35;
+    ctx.strokeStyle=pastel ? '#9e3d22bd' : '#ffbd84c9';
+    ctx.beginPath();
+    const seen = new Set();
+    for (const {x,y,r,level} of circles) {
+      if (level>directrix) break;
+      const key = [x,y,r].map(v => v.toFixed(6)).join();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      // Very large circumcircles can result from an almost straight triangle.
+      if (r < 1e6) {
+        ctx.moveTo(x+r,y);
+        ctx.arc(x,y,r,0,TAU);
+      } else {
+        // At this scale only short arcs are visible. Keep Canvas coordinates
+        // local by sampling just the angular extent of the viewport.
+        const theta = Math.atan2(height/2-y,width/2-x);
+        const halfSpan = Math.hypot(width,height)/r;
+        for (let j=-8; j<=8; j++) {
+          const angle = theta + j*halfSpan/8;
+          const px = x+r*Math.cos(angle), py = y+r*Math.sin(angle);
+          if (j===-8) ctx.moveTo(px,py);
+          else ctx.lineTo(px,py);
+        }
+      }
+    }
+    ctx.stroke();
+  }
+}
+
+function beachPaths(y) {
+  const boundary = new Path2D(), fixed = new Path2D(), breaks = [];
+  for (const {site,x0,x1} of beachlineAt(diagram,y)) {
+    const [fx,fy] = diagram.sites[site], distance = y-fy;
+    // Clip before evaluating the parabola, even arbitrarily near a site event.
+    const reach = Math.sqrt((y+fy)*distance);
+    const a = Math.max(x0,fx-reach), b = Math.min(x1,fx+reach);
+    if (b <= a) continue;
+    const value = x => (y+fy)/2 - (x-fx)**2/(2*distance);
+    const ya = value(a), yb = value(b), m = (a+b)/2;
+    const control = 2*value(m) - (ya+yb)/2;
+    boundary.moveTo(a,ya);
+    boundary.quadraticCurveTo(m,control,b,yb);
+    fixed.moveTo(a,0);
+    fixed.lineTo(a,ya);
+    fixed.quadraticCurveTo(m,control,b,yb);
+    fixed.lineTo(b,0);
+    fixed.closePath();
+    if (b===x1 && yb>0 && b<width) breaks.push([b,yb]);
+  }
+  return {boundary,fixed,breaks};
+}
+
+function drawSweep(y) {
+  const {boundary,fixed,breaks} = beachPaths(y);
+  // The final subdivision is valid everywhere behind the beachline.
+  ctx.save();
+  ctx.clip(fixed);
+  drawLayers(y);
+  ctx.restore();
+  ctx.save();
+  ctx.strokeStyle='#091725b0';
+  ctx.lineWidth=5;
+  ctx.stroke(boundary);
+  ctx.strokeStyle='#90faff';
+  ctx.lineWidth=2.4;
+  ctx.stroke(boundary);
+  ctx.fillStyle='#96fcff';
+  ctx.beginPath();
+  for (const [x,v] of breaks) {
+    ctx.moveTo(x+3.4,v);
+    ctx.arc(x,v,3.4,0,TAU);
+  }
+  ctx.fill();
+  if (y<=height) {
+    ctx.setLineDash([10,5]);
+    ctx.strokeStyle='#c1f585';
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.moveTo(0,y); ctx.lineTo(width,y);
+    ctx.stroke();
+    ctx.fillStyle='#c1f585';
+    ctx.fillRect(0,y-4,5,8);
+    ctx.fillRect(width-5,y-4,5,8);
+  }
+  ctx.restore();
+}
+
+function drawSites(directrix) {
+  const r = width < 500 ? 4 : 4.7;
+  diagram.sites.forEach(([x,y],i) => {
+    const future = y > directrix;
+    if (hovered === i) {
+      ctx.beginPath();
+      ctx.arc(x,y,r+6,0,TAU);
+      ctx.lineWidth=1.7;
+      ctx.strokeStyle='#d9ffad';
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(x,y,hovered===i ? r+1 : r,0,TAU);
+    ctx.fillStyle=future ? '#151e28' : '#caff8f';
+    ctx.strokeStyle=future ? '#9aa9b9' : '#101922';
+    ctx.lineWidth=future ? 1.5 : 2.1;
+    ctx.fill();
+    ctx.stroke();
+  });
+}
+
+function render(now) {
+  frame = 0;
+  if (dirty) recompute();
+  if (playing) {
+    setProgress(Math.max(0,(now-started)/duration));
+    if (progress >= 1) setPlaying(false);
+    else invalidate();
+  }
+  const sweeping = sweepLayer.checked && progress < 1 && diagram.sites.length > 0;
+  byId('legend').hidden = !sweeping;
+  const y = sweeping ? progress*sweepEnd : Infinity;
+  ctx.fillStyle='#121923';
+  ctx.fillRect(0,0,width,height);
+  if (sweeping || !cellLayer.checked || !diagram.sites.length) {
+    ctx.fillStyle='#303947';
+    for (let i=12; i<width; i+=23) for (let j=12; j<height; j+=23) ctx.fillRect(i,j,1.2,1.2);
+  }
+  if (diagram.sites.length) {
+    if (sweeping) drawSweep(y);
+    else drawLayers();
+    drawSites(y);
+  }
+}
+
+function setProgress(fraction) {
+  progress=clamp(fraction,0,1);
+  const percent = Math.round(progress*100)+'%';
+  slider.value = Math.round(progress*1000);
+  slider.style.setProperty('--progress',(progress*100)+'%');
+  slider.setAttribute('aria-valuetext',percent);
+  byId('percent').value = percent;
+}
+
+const playIcon = byId('playIcon').getAttribute('d');
+function setPlaying(state) {
+  playing=state;
+  play.querySelector('span').textContent=playing ? 'Pause sweep':'Play sweep';
+  byId('playIcon').setAttribute('d',playing ? 'M4 3h4v14H4zM12 3h4v14h-4z' : playIcon);
+  if (playing) {
+    if (!sweepLayer.checked || progress>=1) setProgress(0);
+    sweepLayer.checked=true;
+    started=performance.now()-duration*progress;
+    invalidate();
+  }
+}
+play.onclick=() => setPlaying(!playing);
+slider.oninput=() => {
+  setPlaying(false);
+  sweepLayer.checked=true;
+  setProgress(slider.valueAsNumber/1000);
+  invalidate();
+};
+sweepLayer.onchange=() => {
+  setPlaying(false);
+  if (sweepLayer.checked && (progress===0 || progress===1)) setProgress(0.46);
+  if (!sweepLayer.checked) setProgress(0);
+  invalidate();
+};
+for (const layer of [cellLayer,dualLayer,circleLayer]) layer.onchange=() => invalidate();
+function setPalette(index) {
+  paletteIndex=index;
+  const label = 'Switch to '+(index ? 'dark' : 'pastel')+' colors';
+  byId('palette').title=label;
+  byId('palette').setAttribute('aria-label',label);
+  byId('palette').querySelectorAll('i').forEach((swatch,i) => {
+    swatch.style.setProperty('--c',palettes[1-index][[0,1,4,2][i]]);
+  });
+  cellLayer.checked=true;
+  invalidate();
+}
+byId('palette').onclick=() => setPalette(1-paletteIndex);
+byId('reset').onclick=() => {
+  setPalette(0);
+  dualLayer.checked=true;
+  circleLayer.checked=false;
+  restoreLayout();
+};
+byId('guide').onclick=() => {
+  setPlaying(false);
+  byId('help').showModal();
+};
+byId('help').querySelector('button').onclick=() => byId('help').close();
+byId('help').onclick=event => {
+  if (event.target!==byId('help')) return;
+  const r = event.target.getBoundingClientRect();
+  if (event.clientX<r.left || event.clientX>r.right || event.clientY<r.top || event.clientY>r.bottom)
+    byId('help').close();
+};
+
+// Pointer capture lets a drag continue outside the canvas. At most one
+// geometry rebuild is scheduled per animation frame, even for a fast pen.
+function localPoint(e) {
+  const rect=canvas.getBoundingClientRect();
+  return [clamp(e.clientX-rect.left,0,width),clamp(e.clientY-rect.top,0,height)];
+}
+function hit([x,y], touch) {
+  let index=-1, best=touch ? 21 : 13;
+  points.forEach(([u,v],i) => {
+    const dist=Math.hypot(u-x,v-y);
+    if (dist < best) { best=dist; index=i; }
+  });
+  return index;
+}
+function highlight(index) {
+  if (hovered===index) return;
+  hovered=index;
+  canvas.style.cursor=index<0 ? 'crosshair' : 'grab';
+  invalidate();
+}
+function removeSites(index,count) {
+  points.splice(index,count);
+  colors.splice(index,count);
+  highlight(-1);
+  edited=true;
+  if (!points.length) {
+    setPlaying(false);
+    sweepLayer.checked=false;
+    setProgress(0);
+  }
+  invalidate(true);
+}
+byId('clear').onclick=() => removeSites(0,points.length);
+canvas.addEventListener('contextmenu', e => {
+  e.preventDefault();
+  if (drag || e.pointerType==='touch') return;
+  const i=hit(localPoint(e),false);
+  if (i>=0) removeSites(i,1);
+});
+canvas.addEventListener('pointerdown', e => {
+  if (e.button!==0 || drag) return;
+  const touch=e.pointerType==='touch', p=localPoint(e);
+  let i=hit(p,touch), added=i<0;
+  if (added) {
+    i=points.push(p)-1;
+    edited=true;
+    invalidate(true);
+  }
+  canvas.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,i,p,offset:[points[i][0]-p[0],points[i][1]-p[1]]};
+  highlight(i);
+  canvas.style.cursor='grabbing';
+  if (touch && !added) {
+    longPress=setTimeout(() => {
+      drag=null;
+      removeSites(i,1);
+    },550);
+  }
+});
+canvas.addEventListener('pointermove', e => {
+  const p=localPoint(e);
+  if (!drag) {
+    if (e.pointerType!=='touch') highlight(hit(p,false));
+    return;
+  }
+  if (drag.id!==e.pointerId) return;
+  const {i,offset}=drag;
+  if (Math.hypot(p[0]-drag.p[0],p[1]-drag.p[1])>4) clearTimeout(longPress);
+  points[i]=[clamp(p[0]+offset[0],0,width),clamp(p[1]+offset[1],0,height)];
+  edited=true;
+  invalidate(true);
+});
+function finishDrag(e) {
+  if (!drag || drag.id!==e.pointerId) return;
+  clearTimeout(longPress);
+  const i=drag.i, [x,y]=points[i];
+  drag=null;
+  if (points.some(([u,v],j) => j!==i && u===x && v===y)) removeSites(i,1);
+  highlight(e.pointerType==='touch' ? -1 : hit(localPoint(e),false));
+  canvas.style.cursor=hovered<0 ? 'crosshair' : 'grab';
+}
+for (const event of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(event,finishDrag);
+canvas.addEventListener('pointerleave',() => { if (!drag) highlight(-1); });
+new ResizeObserver(resize).observe(canvas);
+window.addEventListener('resize',resize);
+resize();
+setProgress(0);
+</script>
+</body>
+</html>
