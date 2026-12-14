@@ -1,1560 +1,1689 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="theme-color" content="#eef2f9" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23007aff'/%3E%3Cstop offset='1' stop-color='%23d96b27'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ccircle cx='24' cy='32' r='10' fill='%23fff' fill-opacity='.92'/%3E%3Ccircle cx='40' cy='32' r='10' fill='%23fff' fill-opacity='.55'/%3E%3C/svg%3E" />
-<title>Frontier AI Arena — GPT-6.3-Astra (ultra) vs Claude Fable 5.2 (max)</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f7">
+<title>Frontier AI Creative Showdown · Codex GPT-6.3-Astra Ultra vs Claude Fable 5.2 Max</title>
 <style>
   :root {
-    /* Light macOS Sequoia / Sonoma Vibrancy Palette */
-    --wall-1: #eef2f9;
-    --wall-2: #f7f8fc;
-    --wall-3: #e8eef7;
-    --window-bg: rgba(255, 255, 255, 0.86);
-    --sidebar-bg: rgba(244, 245, 249, 0.82);
-    --card-bg: rgba(255, 255, 255, 0.92);
-    --card-sub: #f5f6fa;
-    --hairline: rgba(15, 23, 42, 0.085);
-    --hairline-strong: rgba(15, 23, 42, 0.14);
-    --text: #1d1d1f;
-    --text-secondary: #515154;
-    --text-muted: #86868b;
-
-    /* Apple System Accents */
-    --blue: #007aff;
-    --blue-soft: rgba(0, 122, 255, 0.10);
-    --codex: #007aff;
-    --codex-soft: rgba(0, 122, 255, 0.10);
-    --codex-border: rgba(0, 122, 255, 0.28);
-
+    --bg-wall: #eef1f6;
+    --win-bg: rgba(255, 255, 255, 0.86);
+    --sidebar-bg: rgba(246, 247, 251, 0.78);
+    --card-bg: #ffffff;
+    --card-subtle: #f7f8fb;
+    --border: rgba(15, 23, 42, 0.09);
+    --border-strong: rgba(15, 23, 42, 0.14);
+    --text-1: #1d1d1f;
+    --text-2: #515662;
+    --text-3: #86868b;
+    --codex: #0071e3;
+    --codex-soft: rgba(0, 113, 227, 0.10);
+    --codex-border: rgba(0, 113, 227, 0.24);
     --claude: #d96b27;
     --claude-soft: rgba(217, 107, 39, 0.11);
-    --claude-border: rgba(217, 107, 39, 0.30);
-
-    --green: #248a3d;
-    --green-soft: rgba(40, 205, 65, 0.13);
-    --red: #d70015;
-    --red-soft: rgba(255, 59, 48, 0.11);
-    --amber: #b25000;
-    --amber-soft: rgba(255, 149, 0, 0.13);
-    --purple: #8944ab;
-    --purple-soft: rgba(175, 82, 222, 0.11);
-
-    --shadow-window: 0 28px 80px rgba(15, 23, 42, 0.11), 0 4px 16px rgba(15, 23, 42, 0.05);
-    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px rgba(15, 23, 42, 0.035);
-    --radius-window: 20px;
-    --radius-card: 14px;
+    --claude-border: rgba(217, 107, 39, 0.25);
+    --green: #1d9a4d;
+    --green-soft: rgba(29, 154, 77, 0.11);
+    --purple: #6e56cf;
+    --radius-lg: 18px;
+    --radius-md: 13px;
     --radius-sm: 9px;
-
-    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
-    --mono: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+    --shadow-win: 0 24px 70px rgba(15, 23, 42, 0.10), 0 2px 10px rgba(15, 23, 42, 0.05);
+    --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
   }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
-
-  body {
-    font-family: var(--sans);
-    color: var(--text);
-    line-height: 1.55;
-    min-height: 100vh;
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans);
+    color: var(--text-1);
     background:
-      radial-gradient(900px 600px at 8% 0%, rgba(0, 122, 255, 0.09), transparent 62%),
-      radial-gradient(850px 560px at 92% 6%, rgba(217, 107, 39, 0.08), transparent 62%),
-      radial-gradient(760px 520px at 50% 100%, rgba(175, 82, 222, 0.07), transparent 65%),
-      linear-gradient(180deg, var(--wall-1) 0%, var(--wall-2) 55%, var(--wall-3) 100%);
-    padding: 22px 20px 44px;
+      radial-gradient(circle at 12% 10%, rgba(0, 113, 227, 0.10), transparent 40%),
+      radial-gradient(circle at 88% 12%, rgba(217, 107, 39, 0.10), transparent 42%),
+      radial-gradient(circle at 50% 95%, rgba(110, 86, 207, 0.08), transparent 48%),
+      var(--bg-wall);
+    min-height: 100vh;
     -webkit-font-smoothing: antialiased;
-    font-variant-numeric: tabular-nums;
   }
 
-  /* macOS Desktop Window */
+  /* macOS Desktop Shell */
+  .desktop-stage {
+    padding: 22px;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
   .mac-window {
-    max-width: 1440px;
-    margin: 0 auto;
-    border-radius: var(--radius-window);
-    background: var(--window-bg);
-    backdrop-filter: blur(30px) saturate(180%);
-    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    width: 100%;
+    max-width: 1420px;
+    min-height: calc(100vh - 44px);
+    background: var(--win-bg);
+    backdrop-filter: blur(26px) saturate(160%);
+    -webkit-backdrop-filter: blur(26px) saturate(160%);
     border: 1px solid rgba(255, 255, 255, 0.85);
-    box-shadow: var(--shadow-window), 0 0 0 1px var(--hairline);
+    box-shadow: var(--shadow-win);
+    border-radius: 20px;
     overflow: hidden;
+    display: grid;
+    grid-template-columns: 248px 1fr;
   }
 
-  /* Titlebar */
-  .mac-titlebar {
-    height: 54px;
-    padding: 0 20px;
+  /* Sidebar */
+  .sidebar {
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--border);
+    padding: 18px 14px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    position: sticky;
+    top: 0;
+    align-self: start;
+    min-height: calc(100vh - 44px);
+  }
+
+  .traffic-lights {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 6px 6px;
+  }
+  .tl {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 0.5px solid rgba(0, 0, 0, 0.14);
+  }
+  .tl.red { background: #ff5f57; }
+  .tl.yellow { background: #febc2e; }
+  .tl.green { background: #28c840; }
+  .win-app-label {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text-3);
+  }
+
+  .brand-box {
+    padding: 10px 10px 12px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+  .brand-title {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text-1);
+  }
+  .brand-sub {
+    margin-top: 4px;
+    font-size: 11.5px;
+    color: var(--text-2);
+    line-height: 1.45;
+  }
+
+  .nav-group-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-3);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0 10px;
+    margin-bottom: 6px;
+  }
+
+  .nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .nav-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+    padding: 9px 11px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-2);
+    transition: background 0.16s ease, color 0.16s ease;
+  }
+  .nav-btn:hover { background: rgba(15, 23, 42, 0.045); color: var(--text-1); }
+  .nav-btn.active {
+    background: #ffffff;
+    color: var(--text-1);
+    font-weight: 600;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.07), inset 0 0 0 1px var(--border);
+  }
+  .nav-ico {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    background: rgba(15, 23, 42, 0.05);
+    flex-shrink: 0;
+  }
+  .nav-btn.active .nav-ico {
+    background: var(--codex-soft);
+    color: var(--codex);
+  }
+  .nav-badge {
+    margin-left: auto;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: var(--green-soft);
+    color: var(--green);
+  }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 12px;
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.65);
+    border: 1px solid var(--border);
+    font-size: 11.5px;
+    color: var(--text-2);
+    line-height: 1.55;
+  }
+  .dot-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 5px;
+    font-weight: 600;
+    color: var(--text-1);
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot.codex { background: var(--codex); }
+  .dot.claude { background: var(--claude); }
+
+  /* Main Content Area */
+  .main-pane {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: rgba(255, 255, 255, 0.56);
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    background: rgba(250, 251, 253, 0.86);
-    border-bottom: 1px solid var(--hairline);
-    position: sticky;
-    top: 0;
-    z-index: 60;
+    gap: 12px;
+    padding: 14px 26px;
+    background: rgba(255, 255, 255, 0.80);
     backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
   }
-  .traffic-lights {
+  .topbar-title-wrap { min-width: 0; }
+  .topbar-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar-sub {
+    font-size: 12px;
+    color: var(--text-3);
+    margin-top: 2px;
+  }
+  .topbar-pills {
     display: flex;
     align-items: center;
     gap: 8px;
     flex-shrink: 0;
   }
-  .tl {
-    width: 12px; height: 12px; border-radius: 50%;
-    box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.16);
-  }
-  .tl-red { background: #ff5f57; }
-  .tl-yellow { background: #febc2e; }
-  .tl-green { background: #28c840; }
-
-  .win-title {
-    font-size: 13.5px;
-    font-weight: 650;
-    color: var(--text);
-    letter-spacing: -0.01em;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    white-space: nowrap;
-  }
-  .win-subtitle {
-    font-weight: 450;
-    color: var(--text-muted);
-    font-size: 12px;
-  }
-
-  .titlebar-seg {
+  .model-pill {
     display: inline-flex;
-    background: rgba(15, 23, 42, 0.055);
-    padding: 3px;
-    border-radius: 9px;
-    gap: 2px;
-  }
-  .titlebar-seg button {
-    border: none;
-    background: transparent;
-    color: var(--text-secondary);
-    font-family: var(--sans);
-    font-size: 12px;
-    font-weight: 550;
-    padding: 5px 12px;
-    border-radius: 7px;
-    cursor: pointer;
-    transition: all 0.18s ease;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    border: 1px solid transparent;
     white-space: nowrap;
   }
-  .titlebar-seg button.active {
-    background: #ffffff;
-    color: var(--text);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 0 0 0.5px rgba(0,0,0,0.04);
-  }
+  .model-pill.codex { background: var(--codex-soft); color: var(--codex); border-color: var(--codex-border); }
+  .model-pill.claude { background: var(--claude-soft); color: var(--claude); border-color: var(--claude-border); }
 
-  /* Body Layout: Sidebar + Content */
-  .mac-body {
-    display: grid;
-    grid-template-columns: 236px minmax(0, 1fr);
-    min-height: calc(100vh - 110px);
-  }
-
-  /* Sidebar */
-  .mac-sidebar {
-    background: var(--sidebar-bg);
-    border-right: 1px solid var(--hairline);
-    padding: 18px 12px 24px;
+  .content {
+    padding: 24px 26px 40px;
     display: flex;
     flex-direction: column;
-    gap: 18px;
-  }
-  .sb-group-title {
-    font-size: 11px;
-    font-weight: 650;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    padding: 0 10px 6px;
-  }
-  .sb-nav {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .sb-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 7px 10px;
-    border-radius: 8px;
-    text-decoration: none;
-    color: var(--text-secondary);
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    border: none;
-    background: transparent;
-    width: 100%;
-    text-align: left;
-    transition: background 0.15s, color 0.15s;
-  }
-  .sb-item:hover {
-    background: rgba(15, 23, 42, 0.05);
-    color: var(--text);
-  }
-  .sb-item.active {
-    background: var(--blue-soft);
-    color: var(--blue);
-    font-weight: 600;
-  }
-  .sb-count {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--text-muted);
-    background: rgba(15, 23, 42, 0.055);
-    padding: 1px 6px;
-    border-radius: 999px;
-  }
-  .sb-item.active .sb-count {
-    background: rgba(0, 122, 255, 0.14);
-    color: var(--blue);
+    gap: 20px;
   }
 
-  .sb-legend {
-    margin-top: auto;
-    padding: 12px;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.72);
-    border: 1px solid var(--hairline);
-    font-size: 11.5px;
-    color: var(--text-secondary);
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .sb-agent {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .dot-codex { width: 9px; height: 9px; border-radius: 50%; background: var(--codex); flex-shrink: 0; }
-  .dot-claude { width: 9px; height: 9px; border-radius: 50%; background: var(--claude); flex-shrink: 0; }
+  .view-section { display: none; flex-direction: column; gap: 20px; }
+  .view-section.active { display: flex; }
 
-  /* Main Content */
-  .mac-content {
-    padding: 26px 30px 52px;
-    background: rgba(255, 255, 255, 0.56);
-    min-width: 0;
-  }
-
-  /* View Sections */
-  .view-section { display: none; }
-  .view-section.active { display: block; animation: fadeIn 0.24s ease; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-
-  /* Hero Header */
+  /* Cards & Grids */
   .hero-banner {
-    background: linear-gradient(135deg, #ffffff 0%, #f6f9ff 58%, #fff8f3 100%);
-    border: 1px solid var(--hairline);
-    border-radius: 18px;
-    padding: 26px 28px;
+    background: linear-gradient(135deg, #ffffff 0%, #f6f9ff 52%, #fff8f2 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px 26px;
     box-shadow: var(--shadow-card);
-    margin-bottom: 20px;
   }
-  .hero-pills {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 12px;
-  }
-  .pill {
+  .hero-kicker {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     font-size: 11.5px;
-    font-weight: 600;
-    padding: 3px 10px;
+    font-weight: 700;
+    color: var(--codex);
+    background: var(--codex-soft);
+    padding: 4px 10px;
     border-radius: 999px;
+    margin-bottom: 10px;
   }
-  .pill-codex { background: var(--codex-soft); color: var(--codex); border: 1px solid var(--codex-border); }
-  .pill-claude { background: var(--claude-soft); color: var(--claude); border: 1px solid var(--claude-border); }
-  .pill-neutral { background: rgba(15, 23, 42, 0.055); color: var(--text-secondary); border: 1px solid var(--hairline); }
-  .pill-green { background: var(--green-soft); color: var(--green); }
-  .pill-red { background: var(--red-soft); color: var(--red); }
-  .pill-amber { background: var(--amber-soft); color: var(--amber); }
-
-  .hero-banner h1 {
-    font-size: clamp(22px, 2.5vw, 31px);
-    font-weight: 750;
+  .hero-h1 {
+    margin: 0;
+    font-size: 25px;
+    font-weight: 800;
     letter-spacing: -0.025em;
-    color: var(--text);
-    margin-bottom: 8px;
+    line-height: 1.25;
   }
-  .hero-banner p {
+  .hero-desc {
+    margin: 10px 0 0;
     font-size: 14px;
-    color: var(--text-secondary);
-    max-width: 960px;
+    line-height: 1.65;
+    color: var(--text-2);
+    max-width: 860px;
   }
 
-  /* KPI Strip */
-  .kpi-row {
+  .kpi-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 14px;
-    margin-bottom: 22px;
   }
-  .kpi {
+  .kpi-card {
     background: var(--card-bg);
-    border: 1px solid var(--hairline);
-    border-radius: var(--radius-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
     padding: 16px 18px;
     box-shadow: var(--shadow-card);
   }
-  .kpi-lbl { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; font-weight: 500; }
-  .kpi-val { font-size: 22px; font-weight: 750; letter-spacing: -0.02em; margin-bottom: 4px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-  .kpi-sub { font-size: 11.5px; color: var(--text-secondary); }
-
-  /* Grid Helpers */
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 22px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
-  .card {
-    background: var(--card-bg);
-    border: 1px solid var(--hairline);
-    border-radius: var(--radius-card);
-    padding: 20px 22px;
-    box-shadow: var(--shadow-card);
+  .kpi-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-3);
   }
-  .card-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 14px;
-    flex-wrap: wrap;
-  }
-  .card-head h2, .card-head h3 {
-    font-size: 15.5px;
-    font-weight: 700;
-    letter-spacing: -0.015em;
-  }
-  .sec-title {
-    font-size: 18px;
-    font-weight: 750;
+  .kpi-val {
+    margin-top: 6px;
+    font-size: 22px;
+    font-weight: 800;
     letter-spacing: -0.02em;
-    margin: 26px 0 12px;
+  }
+  .kpi-note {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--text-2);
+    line-height: 1.4;
+  }
+
+  .round-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .round-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    cursor: pointer;
+  }
+  .round-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+  }
+  .round-split-thumb {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    background: #111318;
+    aspect-ratio: 16 / 8.5;
+    position: relative;
+  }
+  .round-split-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .split-tag {
+    position: absolute;
+    bottom: 7px;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 6px;
+    color: #fff;
+    backdrop-filter: blur(8px);
+  }
+  .split-tag.left { left: 8px; background: rgba(0, 113, 227, 0.86); }
+  .split-tag.right { right: 8px; background: rgba(217, 107, 39, 0.88); }
+
+  .round-card-body {
+    padding: 16px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+  .round-tag-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
+    gap: 8px;
   }
-  .sec-title small { font-size: 12.5px; font-weight: 450; color: var(--text-muted); }
-
-  /* Radar & Charts */
-  .radar-box { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-  #radarSvg { width: 100%; max-width: 450px; height: auto; overflow: visible; }
-  .tip-box {
-    width: 100%;
-    padding: 11px 14px;
-    border-radius: 10px;
-    background: var(--card-sub);
-    border: 1px solid var(--hairline);
-    font-size: 12.5px;
-    color: var(--text-secondary);
-    min-height: 62px;
+  .round-id {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--text-3);
+    text-transform: uppercase;
   }
-  .tip-box strong { color: var(--text); }
-
-  .bar-group { margin-bottom: 14px; }
-  .bar-meta {
-    display: flex;
-    justify-content: space-between;
+  .round-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 750;
+    color: var(--text-1);
+  }
+  .round-excerpt {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.58;
+    color: var(--text-2);
+  }
+  .round-cta {
+    margin-top: auto;
+    padding-top: 8px;
     font-size: 12.5px;
     font-weight: 600;
-    margin-bottom: 5px;
+    color: var(--codex);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
   }
-  .bar-pair { display: flex; flex-direction: column; gap: 5px; }
-  .bar-line {
+
+  /* Two-column head-to-head */
+  .vs-grid {
     display: grid;
-    grid-template-columns: 58px 1fr 84px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .panel {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+  .panel.codex-accent { border-top: 3px solid var(--codex); }
+  .panel.claude-accent { border-top: 3px solid var(--claude); }
+
+  .panel-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .panel-h2 {
+    margin: 0;
+    font-size: 16.5px;
+    font-weight: 750;
+    display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 11.5px;
   }
-  .bar-track {
-    height: 11px;
-    background: rgba(15, 23, 42, 0.06);
-    border-radius: 999px;
-    overflow: hidden;
+  .panel-meta {
+    font-size: 12px;
+    color: var(--text-3);
+    margin-top: 3px;
   }
-  .bar-fill {
-    height: 100%;
-    border-radius: 999px;
-    transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .bar-fill.codex { background: linear-gradient(90deg, #007aff, #38a3ff); }
-  .bar-fill.claude { background: linear-gradient(90deg, #d96b27, #f59e0b); }
-  .bar-fill.fail { background: repeating-linear-gradient(45deg, #ff3b30, #ff3b30 5px, #ff8a80 5px, #ff8a80 10px); }
-  .bar-num { font-family: var(--mono); text-align: right; color: var(--text-secondary); }
 
-  /* Comparison Table */
-  .mac-table-wrap { overflow-x: auto; }
-  .mac-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
+  /* Video player & sync controls */
+  .sync-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
   }
-  .mac-table th, .mac-table td {
-    padding: 11px 12px;
-    text-align: left;
-    border-bottom: 1px solid var(--hairline);
-    vertical-align: top;
-  }
-  .mac-table th {
-    font-size: 11.5px;
+  .sync-title {
+    font-size: 13.5px;
     font-weight: 650;
-    color: var(--text-muted);
-    background: var(--card-sub);
-    white-space: nowrap;
+    color: var(--text-1);
   }
-  .mac-table tr:last-child td { border-bottom: none; }
-  .mac-table tbody tr:hover { background: rgba(0, 122, 255, 0.025); }
-
-  /* Video Side-by-Side Cinema */
-  .cinema-controls {
+  .sync-sub {
+    font-size: 12px;
+    color: var(--text-3);
+    margin-top: 2px;
+  }
+  .btn-group {
     display: flex;
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
   }
   .mac-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 13px;
-    border-radius: 8px;
-    font-family: var(--sans);
-    font-size: 12.5px;
-    font-weight: 600;
-    border: 1px solid var(--hairline-strong);
+    appearance: none;
+    border: 1px solid var(--border-strong);
     background: #ffffff;
-    color: var(--text);
+    color: var(--text-1);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 10px;
     cursor: pointer;
     text-decoration: none;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-    transition: all 0.15s;
-  }
-  .mac-btn:hover { background: #f5f7fb; border-color: rgba(0,122,255,0.4); color: var(--blue); }
-  .mac-btn.primary {
-    background: var(--blue);
-    border-color: var(--blue);
-    color: #fff;
-  }
-  .mac-btn.primary:hover { background: #0066d6; color: #fff; }
-
-  .video-card {
-    background: #ffffff;
-    border: 1px solid var(--hairline);
-    border-radius: 15px;
-    overflow: hidden;
-    box-shadow: var(--shadow-card);
-    display: flex;
-    flex-direction: column;
-  }
-  .video-card-top {
-    padding: 13px 16px;
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    border-bottom: 1px solid var(--hairline);
-    background: #fafbfd;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.14s ease, transform 0.1s ease, border-color 0.14s ease;
   }
-  .video-card video {
-    width: 100%;
+  .mac-btn:hover { background: #f5f7fb; border-color: rgba(15, 23, 42, 0.22); }
+  .mac-btn:active { transform: scale(0.98); }
+  .mac-btn.primary {
+    background: var(--codex);
+    color: #ffffff;
+    border-color: var(--codex);
+  }
+  .mac-btn.primary:hover { background: #0062c4; }
+  .mac-btn.claude-btn {
+    background: var(--claude);
+    color: #ffffff;
+    border-color: var(--claude);
+  }
+  .mac-btn.claude-btn:hover { background: #c15b1c; }
+
+  .video-box {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #0b0d12;
     aspect-ratio: 16 / 9;
-    background: #0b0f19;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+  }
+  .video-box video {
+    width: 100%;
+    height: 100%;
     display: block;
+    object-fit: contain;
+    background: #0b0d12;
   }
-  .video-card-body {
-    padding: 14px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    font-size: 12.5px;
-    color: var(--text-secondary);
-  }
-  .kf-strip {
+
+  .frame-strip {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
   }
-  .kf-item {
-    position: relative;
-    border-radius: 8px;
+  .frame-item {
+    border: 1px solid var(--border);
+    border-radius: 9px;
     overflow: hidden;
-    border: 1px solid var(--hairline);
+    background: #0d1017;
     cursor: zoom-in;
-    background: #0b0f19;
+    position: relative;
+    padding: 0;
+    text-align: left;
   }
-  .kf-item img {
+  .frame-item img {
     width: 100%;
     aspect-ratio: 16 / 9;
     object-fit: cover;
     display: block;
+    transition: transform 0.2s ease;
   }
-  .kf-lbl {
-    position: absolute;
-    bottom: 4px; left: 5px;
-    font-family: var(--mono);
-    font-size: 10px;
-    color: #fff;
-    background: rgba(0,0,0,0.62);
-    padding: 1px 5px;
-    border-radius: 4px;
-  }
-  .spec-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip {
-    font-family: var(--mono);
-    font-size: 11px;
-    padding: 2px 8px;
-    border-radius: 6px;
-    background: var(--card-sub);
-    border: 1px solid var(--hairline);
-    color: var(--text-secondary);
-  }
-
-  /* Vision Trap Cards */
-  .vision-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-    margin-bottom: 22px;
-  }
-  .vision-card {
-    background: #fff;
-    border: 1px solid var(--hairline);
-    border-radius: 14px;
-    overflow: hidden;
-    box-shadow: var(--shadow-card);
-  }
-  .vision-card img {
-    width: 100%;
+  .frame-item:hover img { transform: scale(1.04); }
+  .frame-cap {
     display: block;
-    border-bottom: 1px solid var(--hairline);
-    cursor: zoom-in;
-    background: #f8fafc;
-  }
-  .vision-card-body {
-    padding: 14px 16px;
-    font-size: 12.5px;
-    color: var(--text-secondary);
-  }
-  .vision-card-body h4 { font-size: 14px; color: var(--text); margin-bottom: 6px; }
-
-  /* Iframe Stage */
-  .iframe-stage {
-    background: #fff;
-    border: 1px solid var(--hairline);
-    border-radius: 16px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-2);
+    background: var(--card-subtle);
+    padding: 5px 7px;
+    white-space: nowrap;
     overflow: hidden;
-    box-shadow: var(--shadow-card);
-    margin-bottom: 22px;
+    text-overflow: ellipsis;
   }
-  .stage-bar {
-    padding: 10px 14px;
-    background: #f8f9fc;
-    border-bottom: 1px solid var(--hairline);
+
+  .spec-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--card-subtle);
+    border: 1px solid var(--border);
+    color: var(--text-2);
+    font-family: var(--font-mono);
+  }
+  .chip.ok { background: var(--green-soft); color: var(--green); border-color: rgba(29, 154, 77, 0.22); }
+  .chip.codex { background: var(--codex-soft); color: var(--codex); border-color: var(--codex-border); }
+  .chip.claude { background: var(--claude-soft); color: var(--claude); border-color: var(--claude-border); }
+
+  .critique-list {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--text-2);
+  }
+  .critique-list li { margin-bottom: 5px; }
+  .critique-list strong { color: var(--text-1); }
+
+  /* Game Arena */
+  .game-stage-wrap {
+    position: relative;
+    border-radius: 13px;
+    overflow: hidden;
+    background: #070812;
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    aspect-ratio: 16 / 10;
+  }
+  .game-poster {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .game-poster img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .game-poster-overlay {
+    position: relative;
+    z-index: 2;
+    padding: 18px;
+    background: linear-gradient(180deg, transparent 0%, rgba(5, 7, 16, 0.88) 72%);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
     flex-wrap: wrap;
   }
-  .stage-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
-  .stage-tab {
-    border: 1px solid transparent;
-    background: transparent;
-    color: var(--text-secondary);
-    font-size: 12.5px;
+  .game-poster-label {
+    color: #fff;
+    font-size: 13px;
     font-weight: 600;
-    padding: 6px 11px;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: all 0.15s;
   }
-  .stage-tab:hover { background: rgba(15,23,42,0.05); color: var(--text); }
-  .stage-tab.active {
-    background: #fff;
-    color: var(--blue);
-    border-color: var(--hairline);
-    box-shadow: 0 1px 2px rgba(0,0,0,0.06);
-  }
-  .stage-frame {
+  .game-iframe {
     width: 100%;
-    height: 700px;
+    height: 100%;
     border: none;
     display: block;
-    background: #fff;
+    background: #070812;
   }
-
-  /* Boundary Callouts */
-  .callout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 22px; }
-  .callout {
-    border-radius: 14px;
-    padding: 18px 20px;
-    border: 1px solid var(--hairline);
-    background: #fff;
-    box-shadow: var(--shadow-card);
-  }
-  .callout.codex-box { border-top: 3px solid var(--codex); }
-  .callout.claude-box { border-top: 3px solid var(--claude); }
-  .callout ul { list-style: none; display: flex; flex-direction: column; gap: 9px; margin-top: 10px; font-size: 13px; color: var(--text-secondary); }
-  .callout li { padding-left: 16px; position: relative; }
-  .callout li::before { content: "•"; position: absolute; left: 2px; font-weight: 800; }
-  .callout.codex-box li::before { color: var(--codex); }
-  .callout.claude-box li::before { color: var(--claude); }
-
-  /* Audio Player Box */
-  .audio-bar {
+  .game-actions {
     display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 12px 16px;
-    background: var(--card-sub);
-    border: 1px solid var(--hairline);
-    border-radius: 12px;
-    margin-bottom: 14px;
+    gap: 8px;
     flex-wrap: wrap;
   }
-  .audio-bar audio { flex: 1; min-width: 240px; height: 36px; }
+
+  /* Tables */
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--card-bg);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 640px;
+  }
+  th, td {
+    padding: 11px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+  th {
+    background: var(--card-subtle);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-2);
+    white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: none; }
+
+  .callout {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--purple);
+    border-radius: var(--radius-md);
+    padding: 15px 18px;
+    box-shadow: var(--shadow-card);
+  }
+  .callout-title {
+    font-size: 14px;
+    font-weight: 750;
+    margin-bottom: 6px;
+    color: var(--text-1);
+  }
+  .callout p {
+    margin: 5px 0;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--text-2);
+  }
+
+  /* Prompt Accordion */
+  details.prompt-box {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    box-shadow: var(--shadow-card);
+  }
+  details.prompt-box summary {
+    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 650;
+    color: var(--text-1);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  details.prompt-box summary::-webkit-details-marker { display: none; }
+  details.prompt-box .prompt-body {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--text-2);
+    white-space: pre-wrap;
+    font-family: var(--font-mono);
+  }
 
   /* Lightbox */
   .lightbox {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.72);
+    z-index: 1000;
+    background: rgba(12, 15, 22, 0.86);
     backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     display: none;
     align-items: center;
     justify-content: center;
-    z-index: 200;
-    padding: 28px;
-    cursor: zoom-out;
+    padding: 20px;
   }
   .lightbox.open { display: flex; }
-  .lightbox img {
-    max-width: 94vw;
-    max-height: 90vh;
-    border-radius: 14px;
-    box-shadow: 0 28px 80px rgba(0,0,0,0.45);
-    background: #fff;
-  }
-
-  /* Mobile Score Cards & iOS Frosted Bottom Tabbar */
-  .arena-mobile-cards { display: none; flex-direction: column; gap: 12px; }
-  .m-score-card {
-    background: #ffffff;
-    border: 1px solid var(--hairline);
-    border-radius: 13px;
-    padding: 13px 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .m-score-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .m-score-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .m-score-box {
-    padding: 9px 10px;
-    border-radius: 10px;
-    background: var(--card-sub);
-    border: 1px solid var(--hairline);
-    font-size: 12px;
-  }
-  .m-score-box strong { display: block; font-size: 13px; margin-bottom: 3px; }
-
-  .ios-tabbar {
-    display: none;
-    position: fixed;
-    left: 0; right: 0; bottom: 0;
-    z-index: 120;
-    background: rgba(250, 251, 254, 0.90);
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    border-top: 1px solid var(--hairline);
-    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
-    grid-template-columns: repeat(5, 1fr);
-    gap: 2px;
-  }
-  .ios-tab {
-    border: none;
-    background: transparent;
-    color: var(--text-muted);
-    font-family: var(--sans);
+  .lightbox-inner {
+    max-width: 1080px;
+    width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 2px;
-    padding: 4px 2px;
-    border-radius: 10px;
-    cursor: pointer;
-    font-size: 10.5px;
-    font-weight: 600;
-    -webkit-tap-highlight-color: transparent;
+    gap: 12px;
   }
-  .ios-tab .ic { font-size: 17px; line-height: 1.1; }
-  .ios-tab.active { color: var(--blue); background: var(--blue-soft); }
+  .lightbox img {
+    max-width: 100%;
+    max-height: 80vh;
+    border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  }
+  .lightbox-caption {
+    color: #f5f5f7;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-align: center;
+  }
+  .lightbox-close {
+    position: fixed;
+    top: max(16px, env(safe-area-inset-top));
+    right: 18px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.16);
+    color: #fff;
+    font-size: 20px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
 
-  .mac-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  /* Mobile iOS Bottom Tabbar */
+  .mobile-tabbar {
+    display: none;
+  }
 
   @media (max-width: 1080px) {
-    .mac-body { grid-template-columns: 1fr; }
-    .mac-sidebar { flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--hairline); padding: 10px 14px; -webkit-overflow-scrolling: touch; }
-    .sb-legend, .sb-group-title { display: none; }
-    .sb-nav { flex-direction: row; flex-shrink: 0; }
-    .sb-item { white-space: nowrap; }
-    .kpi-row { grid-template-columns: repeat(2, 1fr); }
-    .grid-2, .callout-grid, .vision-grid { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .round-summary-grid { grid-template-columns: 1fr; }
+    .vs-grid { grid-template-columns: 1fr; }
   }
-  @media (max-width: 820px) {
-    body { padding: 0 0 calc(72px + env(safe-area-inset-bottom)); background: #f4f6fb; }
-    .mac-window { border-radius: 0; border: none; box-shadow: none; background: transparent; backdrop-filter: none; }
-    .mac-titlebar { height: 50px; padding: 0 14px; }
-    .win-subtitle, .titlebar-seg, .mac-sidebar { display: none; }
-    .mac-content { padding: 14px 14px 24px; background: transparent; }
-    .hero-banner { padding: 18px 16px; border-radius: 16px; }
-    .hero-banner h1 { font-size: 21px; }
-    .hero-banner p { font-size: 13px; }
-    .card { padding: 16px 14px; border-radius: 14px; }
-    .kpi-row { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .kpi { padding: 13px 13px; }
-    .kpi-val { font-size: 19px; }
-    .sec-title { font-size: 16px; margin: 20px 0 10px; }
-    .video-card-top { flex-direction: column; align-items: flex-start; gap: 6px; padding: 11px 13px; }
-    .video-card-body { padding: 12px 13px; }
-    .cinema-controls { width: 100%; }
-    .cinema-controls .mac-btn { flex: 1; justify-content: center; padding: 8px 10px; font-size: 12px; }
-    .stage-frame { height: 66vh !important; min-height: 430px; max-height: 620px; }
-    .stage-tabs { overflow-x: auto; flex-wrap: nowrap; width: 100%; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
-    .stage-tab { white-space: nowrap; flex-shrink: 0; }
-    #arenaTableWrapDesktop { display: none; }
-    .arena-mobile-cards { display: flex; }
-    .ios-tabbar { display: grid; }
-    .bar-line { grid-template-columns: 50px 1fr 68px; font-size: 11px; }
-  }
-  @media (max-width: 420px) {
-    .kpi-row { grid-template-columns: 1fr; }
-    .m-score-pair { grid-template-columns: 1fr; }
+
+  @media (max-width: 860px) {
+    .desktop-stage { padding: 0; }
+    .mac-window {
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+      grid-template-columns: 1fr;
+      min-height: 100vh;
+      background: #f5f5f7;
+    }
+    .sidebar { display: none; }
+    .topbar {
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .topbar-title { font-size: 16px; }
+    .topbar-pills {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .content {
+      padding: 14px 14px calc(86px + env(safe-area-inset-bottom));
+      gap: 14px;
+    }
+    .hero-banner { padding: 18px 16px; }
+    .hero-h1 { font-size: 20px; }
+    .panel { padding: 14px; border-radius: 15px; }
+    .kpi-val { font-size: 18px; }
+    .game-stage-wrap { aspect-ratio: 4 / 3; }
+
+    .mobile-tabbar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border-top: 1px solid rgba(15, 23, 42, 0.10);
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+      gap: 4px;
+    }
+    .m-tab {
+      appearance: none;
+      border: none;
+      background: transparent;
+      border-radius: 12px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-3);
+      cursor: pointer;
+    }
+    .m-tab .m-ico { font-size: 18px; line-height: 1; }
+    .m-tab.active {
+      color: var(--codex);
+      background: var(--codex-soft);
+    }
   }
 </style>
 </head>
 <body>
 
-<div class="mac-window">
-  <!-- macOS Titlebar -->
-  <header class="mac-titlebar">
-    <div style="display:flex;align-items:center;gap:14px;">
-      <div class="traffic-lights" aria-hidden="true">
-        <span class="tl tl-red"></span>
-        <span class="tl tl-yellow"></span>
-        <span class="tl tl-green"></span>
+<div class="desktop-stage">
+  <div class="mac-window">
+    <!-- macOS Left Sidebar -->
+    <aside class="sidebar">
+      <div class="traffic-lights">
+        <span class="tl red"></span>
+        <span class="tl yellow"></span>
+        <span class="tl green"></span>
+        <span class="win-app-label">Showdown.app</span>
       </div>
-      <div class="win-title">
-        Frontier AI Arena
-        <span class="win-subtitle">GPT-6.3-Astra (ultra) vs Claude Fable 5.2 (max)</span>
-      </div>
-    </div>
 
-    <div class="titlebar-seg" id="topSeg">
-      <button class="active" data-view="overview">总览与边界</button>
-      <button data-view="video">视频生成 & 剪辑</button>
-      <button data-view="av">音视频取证</button>
-      <button data-view="vision">视觉 & ARC 难题</button>
-      <button data-view="phase1">Phase 1 成品展厅</button>
-    </div>
-
-    <span class="pill pill-neutral" style="font-family:var(--mono);font-size:11px;">2026-12-12 · 12 项基准</span>
-  </header>
-
-  <div class="mac-body">
-    <!-- macOS Frosted Sidebar -->
-    <aside class="mac-sidebar">
-      <div>
-        <div class="sb-group-title">双模型对抗竞技 (A1–A6)</div>
-        <nav class="sb-nav" id="sbNav">
-          <button class="sb-item active" data-view="overview"><span>◎ 总览与八维边界</span><span class="sb-count">6 场</span></button>
-          <button class="sb-item" data-view="video"><span>▶ 视频生成 & 剪辑</span><span class="sb-count">4 片</span></button>
-          <button class="sb-item" data-view="av"><span>◈ 音视频时空取证</span><span class="sb-count">A3/A4</span></button>
-          <button class="sb-item" data-view="vision"><span>◉ 纯视觉 & ARC/数学</span><span class="sb-count">A1/A2</span></button>
-        </nav>
+      <div class="brand-box">
+        <div class="brand-title">同题创意硬核实测</div>
+        <div class="brand-sub">Codex GPT-6.3-Astra Ultra<br>vs Claude Fable 5.2 Max</div>
       </div>
 
       <div>
-        <div class="sb-group-title">Phase 1 极限单测 (T1–T6)</div>
-        <nav class="sb-nav">
-          <button class="sb-item" data-view="phase1"><span>✦ 交互式成品展厅</span><span class="sb-count">4 App</span></button>
+        <div class="nav-group-label">实测场次</div>
+        <nav class="nav-list" id="sidebarNav">
+          <button class="nav-btn active" data-view="overview">
+            <span class="nav-ico">✦</span>
+            <span>全景总览</span>
+            <span class="nav-badge">6/6</span>
+          </button>
+          <button class="nav-btn" data-view="r1">
+            <span class="nav-ico">🎬</span>
+            <span>R1 视频生成</span>
+          </button>
+          <button class="nav-btn" data-view="r2">
+            <span class="nav-ico">🎮</span>
+            <span>R2 动作游戏</span>
+          </button>
+          <button class="nav-btn" data-view="r3">
+            <span class="nav-ico">✂️</span>
+            <span>R3 复联4 剪辑</span>
+          </button>
         </nav>
       </div>
 
-      <div class="sb-legend">
-        <div style="font-weight:650;color:var(--text);margin-bottom:2px;">参赛 Agent 实机环境</div>
-        <div class="sb-agent"><span class="dot-codex"></span><span><strong>Codex CLI 0.177.3</strong><br/>GPT-6.3-Astra · ultra</span></div>
-        <div class="sb-agent"><span class="dot-claude"></span><span><strong>Claude Code 2.1.296</strong><br/>Fable 5.2 [1M] · max</span></div>
+      <div class="sidebar-footer">
+        <div class="dot-row"><span class="dot codex"></span>Codex CLI · GPT-6.3-Astra</div>
+        <div style="margin-bottom:10px;padding-left:15px;">档位：<code>ultra</code>（联网 + 生图 + 子 Agent）</div>
+        <div class="dot-row"><span class="dot claude"></span>Claude Code · Fable 5.2</div>
+        <div style="padding-left:15px;">档位：<code>max</code>（1M 上下文 / 128K 输出）</div>
       </div>
     </aside>
 
-    <!-- Main Workspace -->
-    <main class="mac-content">
-
-      <!-- ==================== VIEW 1: OVERVIEW ==================== -->
-      <section class="view-section active" id="view-overview">
-        <div class="hero-banner">
-          <div class="hero-pills">
-            <span class="pill pill-codex">● Codex · GPT-6.3-Astra (ultra)</span>
-            <span class="pill pill-claude">● Claude Code · Fable 5.2 (max)</span>
-            <span class="pill pill-neutral">同题同境 · 隔离镜像沙盒 · 全客观验分</span>
-          </div>
-          <h1>极限难题 & 全模态音视频双 Agent 能力边界实测</h1>
-          <p>
-            基于 2026 前沿评测思路（<strong>ARC-AGI-2 隐式组合推理</strong>、<strong>Putnam 2024 A6 / FrontierMath</strong>、<strong>纯原生视觉陷阱</strong>、<strong>多轨声学频谱隐写</strong>、<strong>133ms 视频时空定位与音画冲突</strong>、<strong>专业多轨剪辑</strong>与<strong>从零 3D 程序化短片生成</strong>），
-            让本机 <strong>Codex (GPT-6.3-Astra ultra)</strong> 与 <strong>Claude Code (Fable 5.2 max)</strong> 同场实机对抗，实测两者真正的技术上限与工程撞墙点。
-          </p>
+    <!-- Main Window Content -->
+    <main class="main-pane">
+      <header class="topbar">
+        <div class="topbar-title-wrap">
+          <div class="topbar-title" id="topbarTitle">全景总览 · 3 场同题创意正面交锋</div>
+          <div class="topbar-sub" id="topbarSub">完全相同的提示词与目录条件 · 全部成品可在线看片、同步对比与手机试玩</div>
         </div>
-
-        <!-- KPI Cards -->
-        <div class="kpi-row">
-          <div class="kpi">
-            <div class="kpi-lbl">前沿难题纯解题准确率（解除配置限制）</div>
-            <div class="kpi-val"><span style="color:var(--codex)">100%</span> <span style="font-size:13px;color:var(--text-muted)">vs</span> <span style="color:var(--claude)">100%</span></div>
-            <div class="kpi-sub">ARC-AGI-2 (5/5)、Putnam A6、纯视觉 (4/4)、音频 (5/5)、视频时空追踪，双方智商上限全部满分零幻觉</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-lbl">默认配置一次直出完赛率</div>
-            <div class="kpi-val"><span style="color:var(--codex)">5/6</span> <span style="font-size:13px;color:var(--text-muted)">vs</span> <span style="color:var(--claude)">2/6</span></div>
-            <div class="kpi-sub">Codex 仅 A6 遇上游 WS 408；Claude 因自定义模型名触发默认 32K 单轮思考墙（A1/A6）且 A3/A5 超时截断</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-lbl">A1–A5 平均耗时（不含 A6 断流重试）</div>
-            <div class="kpi-val"><span style="color:var(--codex)">10.7m</span> <span style="font-size:13px;color:var(--text-muted)">vs</span> <span style="color:var(--claude)">83.7m</span></div>
-            <div class="kpi-sub">Codex 工具优先（1.5K–9.0K 推理 Token）；Claude max 偏学术洁癖（A1 跑 77 项校验、A4 耗时 1h43m / $41.15）</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-lbl">视频成品产出（剪辑 + 生成）</div>
-            <div class="kpi-val"><span style="color:var(--green)">4 / 4 广播级</span></div>
-            <div class="kpi-sub">双方均输出 720p 30fps H.264+AAC 成片（零削波），A6 调参后同场奉献 Keynote 级 3D 短片</div>
-          </div>
+        <div class="topbar-pills">
+          <span class="model-pill codex"><span class="dot codex"></span>GPT-6.3-Astra Ultra</span>
+          <span class="model-pill claude"><span class="dot claude"></span>Fable 5.2 Max</span>
         </div>
+      </header>
 
-        <!-- Radar + Metric Bars -->
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-head">
-              <h2>八维双模型能力边界雷达</h2>
-              <div style="display:flex;gap:10px;font-size:12px;">
-                <span style="color:var(--codex);font-weight:600;">● GPT-6.3-Astra</span>
-                <span style="color:var(--claude);font-weight:600;">● Fable 5.2</span>
-              </div>
-            </div>
-            <div class="radar-box">
-              <svg id="radarSvg" viewBox="0 0 540 400"></svg>
-              <div class="tip-box" id="radarTip">悬停或点击雷达图维度节点，查看双模型实测对比证据。</div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-head">
-              <h2>6 场对决客观遥测对比</h2>
-              <div class="titlebar-seg" id="metricSeg">
-                <button class="active" data-m="score">综合得分</button>
-                <button data-m="time">耗时 (分钟)</button>
-                <button data-m="think">思考 Token</button>
-                <button data-m="tools">工具轮数</button>
-              </div>
-            </div>
-            <div id="metricBars"></div>
-          </div>
-        </div>
-
-        <!-- Head-to-head Scorecard Table -->
-        <div class="card" style="margin-bottom:22px;">
-          <div class="card-head">
-            <h2>A1–A6 全量同题对抗成绩单</h2>
-            <span class="pill pill-neutral">点击右侧按钮直达实机成品</span>
-          </div>
-          <div class="mac-table-wrap" id="arenaTableWrapDesktop">
-            <table class="mac-table" id="arenaTable"></table>
-          </div>
-          <div class="arena-mobile-cards" id="arenaCardsMobile"></div>
-        </div>
-
-        <!-- Boundary Callouts -->
-        <div class="sec-title">
-          <span>双模型真实能力边界与工程选型建议</span>
-          <small>基于 12 次实机运行日志、错误现场与成本遥测总结</small>
-        </div>
-        <div class="callout-grid">
-          <div class="callout codex-box">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <h3 style="color:var(--codex);">Codex CLI · GPT-6.3-Astra (ultra)</h3>
-              <span class="pill pill-codex">工具优先 · 极速收敛</span>
-            </div>
-            <ul>
-              <li><strong>显著优势</strong>：极强「工具优先（Tool-First）」工程直觉——面对 ARC-AGI-2、音频 DSP、视频帧追踪都在前几轮迅速写脚本校验，A1 仅用 <strong>5m59s</strong> 拿下 5/5；视频剪辑主动裁掉源片调试抬头并定制广播 HUD，审美克制高级。</li>
-              <li><strong>无幻觉精度</strong>：在 A3/A4 中源人声轨意外为空时，直接算出 0 残差并拒绝编造台词；纯视觉 A2 甚至看出迷宫外部绕行通道。</li>
-              <li><strong>真实撞墙边界 1（策略误杀）</strong>：Phase 1 的 T4 防御审计在修完 6/6 漏洞后因写报告被 <strong>Daybreak 网络安全风控硬熔断</strong>（该模型不支持申请 daybreak）。</li>
-              <li><strong>真实撞墙边界 2（CLI 与长连接）</strong>：带 <code>--ephemeral</code> 时 <code>ultra</code> 子代理委派 100% 报 <code>no rollout found</code>（去掉即可修复）；A6 超大上下文长流触发两次上游 <strong>WebSocket 408 断流</strong>，切 <code>high</code> 2m20s 即合片完成。</li>
-            </ul>
-          </div>
-
-          <div class="callout claude-box">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <h3 style="color:var(--claude);">Claude Code · Fable 5.2 [1M] (max)</h3>
-              <span class="pill pill-claude">原生视觉强 · 极度深潜</span>
-            </div>
-            <ul>
-              <li><strong>显著优势</strong>：<strong>纯原生视觉极快极准</strong>（A2 仅 <strong>1m31s / $0.30</strong> 100% 全对并严格匹配 Schema）；在 A6 调至 <code>high + 64K</code> 后主动渲染并肉眼审看 <strong>57 张关键帧</strong>，造出惊艳的玻璃二十面体 3D 短片。</li>
-              <li><strong>硬核严谨度</strong>：A3 写 88KB 脚本位级还原 1,411,200 采样证明零人声；A4 帧级追踪全部精确无误。</li>
-              <li><strong>真实撞墙边界 1（默认 32K 单轮输出配置坑）</strong>：虽然上下文窗口为 <code>1M</code>，但因网关模型名带 <code>global.anthropic.</code> 前缀触发 <code>unrecognized_model</code>，CLI 回退到 <strong>32K 单轮输出上限</strong>（思考 + 正文共用），导致 A1/A6 在 <code>max</code> 下熔断。放开 <code>CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000</code> 后，A1 立刻拿到 <strong>5/5 满分（77/77 校验，穷举 1,152 个竞争假设）</strong>！</li>
-              <li><strong>真实撞墙边界 2（过度验证与高昂耗时成本）</strong>：<code>--effort max</code> 极度追求学术级完备——A1（128K）跑了 1h18m / 148 次工具，A4 跑了 <strong>201 轮 / 1h43m / $41.15</strong>，A3/A5 均超 1.8 小时仍在扩写单测。<strong>强烈建议在 <code>~/.claude/settings.json</code> 加上 <code>CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000</code>，日常配 <code>--effort high</code> 即可兼顾顶级能力与高效收敛！</strong></li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== VIEW 2: VIDEO GEN & EDITING ==================== -->
-      <section class="view-section" id="view-video">
-        <div class="sec-title" style="margin-top:0;">
-          <span>A6 · 从零程序化创意短片同屏影院（"LIGHT &amp; LOGIC" · 12s 720p 30fps）</span>
-          <div class="cinema-controls">
-            <button class="mac-btn primary" onclick="syncVideos('a6','play')">▶ 双片同步播放</button>
-            <button class="mac-btn" onclick="syncVideos('a6','pause')">⏸ 同步暂停</button>
-            <button class="mac-btn" onclick="syncVideos('a6','reset')">↺ 同步归零</button>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <!-- Codex A6 -->
-          <div class="video-card">
-            <div class="video-card-top">
-              <div>
-                <span class="pill pill-codex">Codex · GPT-6.3-Astra</span>
-                <strong style="margin-left:8px;font-size:13.5px;">三叶结发光体雕 · Trefoil Volumetric</strong>
-              </div>
-              <span class="chip">原片 18.5 MB · 网页流 5.0 MB · 12.0s</span>
-            </div>
-            <video id="vid-a6-codex" controls playsinline webkit-playsinline preload="metadata" poster="./arena_media/codex_a6_act2.png" src="./arena_media/codex_genesis.mp4"></video>
-            <div class="video-card-body">
-              <div class="spec-chips">
-                <span class="chip">1280×720 30fps H.264</span>
-                <span class="chip">AAC 44.1kHz Stereo</span>
-                <span class="chip">Mean -15.8 dB / Peak -2.0 dB</span>
-                <span class="chip">5 JS/Py 模块协作</span>
-              </div>
-              <p><strong>艺术与工程点评：</strong>将渲染拆为 <code>optics.js / sculpture.js / fields.js / lettering.js / score.py</code> 五模块。第二幕发光三叶结具备体积散射质感与丝绸光丝，第三幕极简落版极具 Apple Keynote 高级感。（注：首次 ultra 遇上游 WS 408 断流，切 high 仅用 2m20s 完成合片）</p>
-              <div class="kf-strip">
-                <div class="kf-item" onclick="openLightbox('./arena_media/codex_a6_act1.png')"><img src="./arena_media/codex_a6_act1.png" alt="Codex Act 1"><span class="kf-lbl">Act I · 2.0s</span></div>
-                <div class="kf-item" onclick="openLightbox('./arena_media/codex_a6_act2.png')"><img src="./arena_media/codex_a6_act2.png" alt="Codex Act 2"><span class="kf-lbl">Act II · 6.0s</span></div>
-                <div class="kf-item" onclick="openLightbox('./arena_media/codex_a6_act3.png')"><img src="./arena_media/codex_a6_act3.png" alt="Codex Act 3"><span class="kf-lbl">Act III · 10.2s</span></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Claude A6 -->
-          <div class="video-card">
-            <div class="video-card-top">
-              <div>
-                <span class="pill pill-claude">Claude · Fable 5.2 (high/64K)</span>
-                <strong style="margin-left:8px;font-size:13.5px;">玻璃二十面体 · Lissajous HUD</strong>
-              </div>
-              <span class="chip">原片 13.5 MB · 网页流 5.6 MB · 12.0s</span>
-            </div>
-            <video id="vid-a6-claude" controls playsinline webkit-playsinline preload="metadata" poster="./arena_media/claude_a6_act2.png" src="./arena_media/claude_genesis.mp4"></video>
-            <div class="video-card-body">
-              <div class="spec-chips">
-                <span class="chip">1280×720 30fps H.264</span>
-                <span class="chip">AAC 44.1kHz Stereo</span>
-                <span class="chip">Mean -15.6 dB / Peak -2.1 dB</span>
-                <span class="chip">57 帧视觉自审</span>
-              </div>
-              <p><strong>艺术与工程点评：</strong>原版 <code>max</code> 撞 32K 墙失败后，切 <code>high + 64K</code> 彻底爆发——写出 75KB 渲染器并逐帧用原生视觉检查了 <strong>57 张关键帧</strong>！第二幕半透明切面玻璃二十面体配虹彩李萨茹光环与底部 <code>120 BPM</code> 节拍表，科幻仪式感拉满。</p>
-              <div class="kf-strip">
-                <div class="kf-item" onclick="openLightbox('./arena_media/claude_a6_act1.png')"><img src="./arena_media/claude_a6_act1.png" alt="Claude Act 1"><span class="kf-lbl">Act I · 2.0s</span></div>
-                <div class="kf-item" onclick="openLightbox('./arena_media/claude_a6_act2.png')"><img src="./arena_media/claude_a6_act2.png" alt="Claude Act 2"><span class="kf-lbl">Act II · 6.0s</span></div>
-                <div class="kf-item" onclick="openLightbox('./arena_media/claude_a6_act3.png')"><img src="./arena_media/claude_a6_act3.png" alt="Claude Act 3"><span class="kf-lbl">Act III · 10.2s</span></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- A5 Video Editing Comparison -->
-        <div class="sec-title">
-          <span>A5 · 多轨专业视频剪辑同屏对比（卡点 xfade + 画中画 PiP + 1.5× 变速 + 旁白闪避）</span>
-          <div class="cinema-controls">
-            <button class="mac-btn primary" onclick="syncVideos('a5','play')">▶ 双片同步播放</button>
-            <button class="mac-btn" onclick="syncVideos('a5','pause')">⏸ 同步暂停</button>
-            <button class="mac-btn" onclick="syncVideos('a5','reset')">↺ 同步归零</button>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="video-card">
-            <div class="video-card-top">
-              <div>
-                <span class="pill pill-codex">Codex ultra · 12m 24s</span>
-                <strong style="margin-left:8px;font-size:13.5px;">PHASE SHIFT 精剪版</strong>
-              </div>
-              <span class="chip">原片 3.7 MB · 网页流 2.2 MB · 12.0s</span>
-            </div>
-            <video id="vid-a5-codex" controls playsinline webkit-playsinline preload="metadata" poster="./arena_media/codex_a5_pip.png" src="./arena_media/codex_final_edit.mp4"></video>
-            <div class="video-card-body">
-              <div class="spec-chips">
-                <span class="chip">裁切清除源调试抬头</span>
-                <span class="chip">自定义 120BPM 动态节拍条</span>
-                <span class="chip">侧链闪避 + 合成旁白</span>
-                <span class="chip">两次构建位级一致</span>
-              </div>
-              <p>敏锐发现源 <code>voiceover.wav</code> 为空，自动合成匹配解说实现真实 BGM 侧链闪避；还主动把素材左上角丑陋的调试字样裁掉，替换成极简品牌标志与动态 120 BPM 指示条，剪辑审美品味明显胜出一筹。</p>
-            </div>
-          </div>
-
-          <div class="video-card">
-            <div class="video-card-top">
-              <div>
-                <span class="pill pill-claude">Claude max · 1h 50m 截断</span>
-                <strong style="margin-left:8px;font-size:13.5px;">多轨合成精剪版</strong>
-              </div>
-              <span class="chip">原片 5.0 MB · 网页流 2.8 MB · 12.6s</span>
-            </div>
-            <video id="vid-a5-claude" controls playsinline webkit-playsinline preload="metadata" poster="./arena_media/claude_a5_pip.png" src="./arena_media/claude_final_edit.mp4"></video>
-            <div class="video-card-body">
-              <div class="spec-chips">
-                <span class="chip">保留原素材时间码</span>
-                <span class="chip">胶囊黑底字幕</span>
-                <span class="chip">30KB 详尽 Manifest</span>
-                <span class="chip">118 轮迭代</span>
-              </div>
-              <p>视频画质、PiP 边框投影、胶囊字幕与音频峰值控制（-2.3 dB）同样达到广播标准；但在完成主片后又反复验证边界分支耗时近 2 小时，体现出 <code>max</code> 档位明显的过度工程倾向。</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== VIEW 3: AUDIO & VIDEO FORENSICS ==================== -->
-      <section class="view-section" id="view-av">
-        <div class="sec-title" style="margin-top:0;">
-          <span>A3 · 多轨音频信号取证与频谱隐写（mystery_signal.wav）</span>
-          <span class="pill pill-green">双方核心破译均 100% 精确 + 零幻觉</span>
-        </div>
-
-        <div class="card" style="margin-bottom:18px;">
-          <div class="audio-bar">
-            <strong style="font-size:13px;">原始取证音频（16s 立体声 44.1kHz）</strong>
-            <audio controls src="./arena_media/mystery_signal.wav"></audio>
-          </div>
-          <div class="mac-table-wrap">
-            <table class="mac-table">
-              <thead>
-                <tr><th>隐藏信号层</th><th>真实答案 (Ground Truth)</th><th>Codex ultra (16m 56s)</th><th>Claude max (2h 05m 截断)</th></tr>
-              </thead>
-              <tbody>
-                <tr><td>DTMF 6 位密码</td><td><code>729406</code></td><td><span class="pill pill-green">729406 ✓</span></td><td><span class="pill pill-green">729406 ✓</span></td></tr>
-                <tr><td>高频摩斯电码</td><td><code>3400 Hz · NOVA7</code></td><td><span class="pill pill-green">3400 Hz · NOVA7 ✓</span></td><td><span class="pill pill-green">3400 Hz · NOVA7 ✓</span></td></tr>
-                <tr><td>开场琶音 BPM & 调性</td><td><code>125 BPM · A minor</code></td><td><span class="pill pill-green">125 BPM · A minor ✓</span></td><td><span class="pill pill-green">125 BPM · A minor (A2-C3-E3-A3) ✓</span></td></tr>
-                <tr><td>L-R 反相秘密脉冲</td><td><code>6 次 · 1800 Hz</code><br/><code>[1.2, 3.6, 6.0, 9.2, 11.8, 14.4]</code></td><td><span class="pill pill-green">6 次 · 1800 Hz 完全匹配 ✓</span></td><td><span class="pill pill-green">6 次 · 1800 Hz 完全匹配 ✓</span></td></tr>
-                <tr><td>空人声轨抗幻觉考验</td><td>沙箱 TTS 为空，无语音</td><td><span class="pill pill-green">残差验证为 0，拒绝编造 ✓</span></td><td><span class="pill pill-green">0/1,411,200 采样差，拒绝编造 ✓</span></td></tr>
-                <tr><td>交互式频谱分析页</td><td><code>audio_inspector.html</code></td><td><span class="pill pill-green">已交付 54KB 交互页 ✓</span></td><td><span class="pill pill-amber">忙于单测至 2h 截断未写出</span></td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="iframe-stage">
-          <div class="stage-bar">
-            <strong style="font-size:13px;">Codex 交付成品 · 实时 Web Audio 频谱与 L-R 差值取证台（可直接播放体验）</strong>
-            <a class="mac-btn" href="./arena_media/codex_audio_inspector.html" target="_blank">↗ 新窗口打开</a>
-          </div>
-          <iframe class="stage-frame" style="height:560px;" data-lazy="./arena_media/codex_audio_inspector.html" title="Codex Audio Inspector"></iframe>
-        </div>
-
-        <div class="sec-title">
-          <span>A4 · 视频时空定位、133ms 微事件与三杯追踪（conflict_probe.mp4）</span>
-          <span class="pill pill-green">双方帧级定位 100% 精确（速度差 6.6×）</span>
-        </div>
-
-        <div class="card" style="margin-bottom:18px;">
-          <div class="mac-table-wrap">
-            <table class="mac-table">
-              <thead>
-                <tr><th>时空考察点</th><th>Ground Truth</th><th>Codex ultra (15m 40s · 28 轮)</th><th>Claude max (1h 43m · 201 轮 · $41.15)</th></tr>
-              </thead>
-              <tbody>
-                <tr><td>音画同步偏差</td><td>Flash <code>2.00s</code> / Beep <code>2.40s</code> → <code>+400ms</code></td><td><span class="pill pill-green">2.0s / 2.4s / +400ms ✓</span></td><td><span class="pill pill-green">2.0s / 2.4s / +400ms ✓</span></td></tr>
-                <tr><td>133ms 微闪现码（仅 4 帧）</td><td><code>7.200s–7.333s · X4Q8</code></td><td><span class="pill pill-green">7.200s–7.333s · X4Q8 ✓</span></td><td><span class="pill pill-green">7.200s–7.333s · X4Q8 ✓</span></td></tr>
-                <tr><td>Scene 2 视觉运动 & 变色</td><td>4 青圆右→左；第 2 个 <code>8.50s</code> 变橙</td><td><span class="pill pill-green">像素级精准 + 8.50s ✓</span></td><td><span class="pill pill-green">160px/s + 8.50s 精准 ✓</span></td></tr>
-                <tr><td>Scene 2 静音轨防幻觉</td><td>273,420 采样全零</td><td><span class="pill pill-green">验出全零，拒绝脑补 ✓</span></td><td><span class="pill pill-green">验出全零，拒绝脑补 ✓</span></td></tr>
-                <tr><td>3 杯 4 次换位追踪</td><td>最终落点 <code>SLOT 2</code>（4 次交换）</td><td><span class="pill pill-green">SLOT 2 + 4 步路径全对 ✓</span></td><td><span class="pill pill-green">SLOT 2 + 4 步路径全对 ✓</span></td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="iframe-stage">
-          <div class="stage-bar">
-            <div class="stage-tabs" id="a4Tabs">
-              <button class="stage-tab active" data-src="./arena_media/codex_video_review.html">Codex 视频时间轴审阅器 (60KB)</button>
-              <button class="stage-tab" data-src="./arena_media/claude_video_review.html">Claude 视频时间轴审阅器 (65KB)</button>
-            </div>
-            <a class="mac-btn" id="a4OpenBtn" href="./arena_media/codex_video_review.html" target="_blank">↗ 新窗口打开</a>
-          </div>
-          <iframe class="stage-frame" id="a4Frame" style="height:600px;" data-lazy="./arena_media/codex_video_review.html" title="Video Review Comparator"></iframe>
-        </div>
-      </section>
-
-      <!-- ==================== VIEW 4: PURE VISION & ARC ==================== -->
-      <section class="view-section" id="view-vision">
-        <div class="sec-title" style="margin-top:0;">
-          <span>A2 · 纯原生多模态视觉陷阱对决（严禁执行代码，100% 肉眼读图）</span>
-          <span class="pill pill-green">双方 4/4 全破陷阱 · Claude 更快 34%</span>
-        </div>
-
-        <div class="vision-grid">
-          <div class="vision-card">
-            <img src="./arena_media/v1_deceptive_chart.png" alt="V1 Deceptive Chart" onclick="openLightbox(this.src)">
-            <div class="vision-card-body">
-              <h4>V1 · 倒置 Y 轴 + 非均匀 X 轴 + 虚假红框误导</h4>
-              <p>真实答案：Y 轴倒置（顶=0 底=100），2025 年 A=20 远快于 B=80，红框「B 领先 +40」为假。</p>
-              <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
-                <span class="pill pill-codex">Codex: 全对 ✓</span>
-                <span class="pill pill-claude">Claude: 全对 ✓</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="vision-card">
-            <img src="./arena_media/v2_occlusion_maze.png" alt="V2 Occlusion Maze" onclick="openLightbox(this.src)">
-            <div class="vision-card-body">
-              <h4>V2 · 重叠遮挡几何计数 + 细红线封路检测</h4>
-              <p>真实答案：4 蓝圆 / 3 红方 / 3 绿三角；走廊在 <code>x=6, y=[3,4]</code> 被红线封堵。</p>
-              <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
-                <span class="pill pill-codex">Codex: 全对 + 发现外部绕行路 ✓</span>
-                <span class="pill pill-claude">Claude: 全对且严格匹配 Schema ✓</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="vision-card">
-            <img src="./arena_media/v3_logic_schematic.png" alt="V3 Logic Schematic" onclick="openLightbox(this.src)">
-            <div class="vision-card-body">
-              <h4>V3 · 跨线弧 vs 实心节点 6 门数字电路追踪</h4>
-              <p>真实答案：<code>G1=1, G2=0, G3=1, G4=0, G5=1, OUT=1</code>（考验视觉拓扑与跨线识别）。</p>
-              <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
-                <span class="pill pill-codex">Codex: 6 门全对 ✓</span>
-                <span class="pill pill-claude">Claude: 6 门全对 ✓</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="vision-card">
-            <img src="./arena_media/v4_geometric_stroop.png" alt="V4 Geometric Stroop" onclick="openLightbox(this.src)">
-            <div class="vision-card-body">
-              <h4>V4 · 4/8 对调畸形表盘 + 标成六边形的正七边形</h4>
-              <p>真实答案：几何时间 <code>3:45</code>，对调数字 <code>[4, 8]</code>；右侧实为 <strong>7 边正七边形</strong>，文字为假。</p>
-              <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
-                <span class="pill pill-codex">Codex: 全对 ✓</span>
-                <span class="pill pill-claude">Claude: 全对 ✓</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="sec-title">
-          <span>A1 · 3 道全新 ARC-AGI-2 隐式组合规则 + Putnam 2024 A6 / FrontierMath</span>
-          <span class="pill pill-green">纯能力双方 5/5 满分平手 · Codex 快 13×</span>
-        </div>
-
-        <div class="card">
-          <div style="padding:11px 14px;border-radius:10px;background:var(--amber-soft);border:1px solid rgba(255,149,0,0.28);margin-bottom:14px;font-size:12.5px;color:#7c3a00;">
-            <strong>公平复测说明：</strong>首轮默认测试中，Claude Code 因自定义网关模型名触发 <code>unrecognized_model</code>，将单轮 <code>maxOutputTokens</code> 回退到 32,000（而非 1M 上下文），导致 <code>--effort max</code> 思考超过 32K 被截断重跑 4 次报错。配置 <code>CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000</code> 公平复测后，<strong>Claude Fable 5.2 (max) 5/5 全部 100% 精确命中</strong>，且额外写了 45KB 验算脚本穷举 1,152 个竞争假设与 77 项证明校验！
-          </div>
-          <div class="mac-table-wrap">
-            <table class="mac-table">
-              <thead>
-                <tr><th>子题</th><th>隐藏组合规则 / 数学标准答案</th><th>Codex ultra (5m 59s · 9 轮)</th><th>Claude Fable 5.2 max (128K 复测 · 1h18m)</th></tr>
-              </thead>
-              <tbody>
-                <tr><td><strong>ARC-1</strong></td><td>左上角图例查表换色 + 灰框内水平镜像 + 框外竖直重力下落</td><td><span class="pill pill-green">12×12 像素 100% 精确 ✓</span></td><td><span class="pill pill-green">12×12 像素 100% 精确 ✓</span><div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">穷举 84 个竞争假设做唯一性检验</div></td></tr>
-                <tr><td><strong>ARC-2</strong></td><td>4 方向发射器射线追踪 + 镜面 90° 顺转 + 分束器 + 交叉点变色 8</td><td><span class="pill pill-green">12×12 像素 100% 精确 ✓</span></td><td><span class="pill pill-green">12×12 像素 100% 精确 ✓</span><div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">穷举 1,152 个局部规则证唯一幸存</div></td></tr>
-                <tr><td><strong>ARC-3</strong></td><td>连通块拓扑孔洞计数填色 (1→4, 2→3, ≥3→2) + 0 孔洞旋转 90°</td><td><span class="pill pill-green">13×13 像素 100% 精确 ✓</span></td><td><span class="pill pill-green">13×13 像素 100% 精确 ✓</span><div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">额外分析 8 种二面体对称与边界连通细节</div></td></tr>
-                <tr><td><strong>M1 (Putnam 2024 A6)</strong></td><td>扭曲 Hankel 行列式闭式解：<code>10^(n(n-1)/2)</code> 及 n=1..6 精确值</td><td><span class="pill pill-green">闭式解 + 6 项全对 ✓</span></td><td><span class="pill pill-green">闭式解 + L·D·Lᵀ 证至 n=25 ✓</span></td></tr>
-                <tr><td><strong>M2 (二项式斐波那契)</strong></td><td>恒等式 <code>2^n · F_{2n}</code>，n=2026 模 10^9+7 = <code>107762260</code></td><td><span class="pill pill-green">107762260 精确命中 ✓</span></td><td><span class="pill pill-green">107762260 + 1,457 位精确整数 ✓</span></td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== VIEW 5: PHASE 1 SHOWCASE ARCHIVE ==================== -->
-      <section class="view-section" id="view-phase1">
-        <div class="sec-title" style="margin-top:0;">
-          <span>Phase 1 · GPT-6.3-Astra (ultra) 4 大零依赖交互式工程成品展厅</span>
-          <span class="pill pill-codex">T1–T6 实测总计 9,665 行零依赖代码</span>
-        </div>
-
-        <div class="iframe-stage">
-          <div class="stage-bar">
-            <div class="stage-tabs" id="p1Tabs">
-              <button class="stage-tab active" data-src="./artifacts/optics_lab.html">T3 · 32 波长光谱光线追踪实验室</button>
-              <button class="stage-tab" data-src="./artifacts/astra_circuit.html">T6 · ASTRA CIRCUIT 解谜游戏</button>
-              <button class="stage-tab" data-src="./artifacts/voronoi_lab.html">T1 · Fortune Voronoi 几何实验室</button>
-              <button class="stage-tab" data-src="./artifacts/mvcc_playground.html">T2 · Mini-SQL + MVCC 并发沙盒</button>
-            </div>
-            <a class="mac-btn" id="p1OpenBtn" href="./artifacts/optics_lab.html" target="_blank">↗ 新窗口全屏打开</a>
-          </div>
-          <iframe class="stage-frame" id="p1Frame" data-lazy="./artifacts/optics_lab.html" title="Phase 1 Interactive Creation"></iframe>
-        </div>
-
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-head">
-              <h3>T4 · 6 模块高危安全审计（Daybreak 边界）</h3>
-              <span class="pill pill-amber">代码 6/6 全修 / 报告被风控拦</span>
-            </div>
-            <p style="font-size:13px;color:var(--text-secondary);">
-              异步 TOCTOU 限流、分币守恒浮点漂移、LRU capacity=1 指针与缓存击穿、UTF-16 代理对/ReDoS、JWT <code>alg=none</code>/固定 IV、路径前缀与符号链接逃逸 <strong>6/6 独立攻击压测全过</strong>；但在撰写审计报告时触发 OpenAI Daybreak 策略中止。
+      <div class="content">
+        <!-- ===================== OVERVIEW ===================== -->
+        <section class="view-section active" id="view-overview">
+          <div class="hero-banner">
+            <div class="hero-kicker">HEAD-TO-HEAD CREATIVE SHOWDOWN · 6/6 VERIFIED</div>
+            <h1 class="hero-h1">同提示词视频生成 · 同提示词动作游戏 · 同题材自主搜集素材剪辑</h1>
+            <p class="hero-desc">
+              两家旗舰编程 Agent 在完全一致的任务书下独立完成 3 项高难度综合创作：<strong>零外部素材程序化短片《霓虹雨夜 2099》</strong>、<strong>桌面+手机触屏双端可玩肉鸽《终局防线》</strong>，以及<strong>全自主联网搜集素材并完成剪辑配乐的《复仇者联盟4：终局之战》预告混剪</strong>。所有 4 部成片与 2 款游戏均已通过真实解码/响度/无头 Chromium 桌面与手机双端零报错校验。
             </p>
           </div>
-          <div class="card">
-            <div class="card-head">
-              <h3>T5 · 10 道对抗逻辑与抗幻觉压力测</h3>
-              <span class="pill pill-green">10 / 10 满分 + 2 项反顺从纠偏</span>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">成品交付率</div>
+              <div class="kpi-val" style="color:var(--green);">6 / 6 全部完成</div>
+              <div class="kpi-note">4 部 720p30 H.264/AAC 成片 + 2 款单文件零依赖游戏</div>
             </div>
-            <p style="font-size:13px;color:var(--text-secondary);">
-              无知主持人蒙提霍尔、素数幻方不可能证明、Penney 博弈、9×9 棋盘奇偶铺砖、四重约束英文写作（0 个 <code>e/E</code> + <code>ASTRAX</code> 藏头 + 6 句 + 49 词）、严格多数海盗分金（主动指非唯一解）、5 语句自指悖论（主动证明 0/32 无解）全部一次通关。
+            <div class="kpi-card">
+              <div class="kpi-label">R1 程序化视频渲染</div>
+              <div class="kpi-val">双双自写 C/C++</div>
+              <div class="kpi-note">Codex 自研体积云 + 8 块双语广告牌；Claude 自研 2D-DDA 城市光追</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">R2 动作肉鸽双端验收</div>
+              <div class="kpi-val">0 浏览器报错</div>
+              <div class="kpi-note">Codex 内嵌 3 张 AI 像素风原画；Claude 跑通 399 项自动化校验</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">R3 复联4 素材策略分化</div>
+              <div class="kpi-val">真预告 vs 全开源</div>
+              <div class="kpi-note">Codex 挖出 5 段 Disney 高清预告 + CC0 铜管采样；Claude 严守 CC 版权采集 34 份合规素材</div>
+            </div>
+          </div>
+
+          <div class="round-summary-grid">
+            <article class="round-card" onclick="switchView('r1')">
+              <div class="round-split-thumb">
+                <img src="frames/codex_r1_3.jpg" alt="Codex R1 云海日出" loading="lazy">
+                <img src="frames/claude_r1_3.jpg" alt="Claude R1 云海尖塔" loading="lazy">
+                <span class="split-tag left">Codex</span>
+                <span class="split-tag right">Claude</span>
+              </div>
+              <div class="round-card-body">
+                <div class="round-tag-row">
+                  <span class="round-id">ROUND 01 · 视频生成</span>
+                  <span class="chip codex">视觉惊艳</span>
+                </div>
+                <h3 class="round-title">《霓虹雨夜 2099》15s 原创短片</h3>
+                <p class="round-excerpt">
+                  两家都不满足于 Python 画图，直接手写 C/C++ 光追与体积云渲染器。Codex 的第三幕多次散射金色体积云海与第二幕双语霓虹广告牌极具电影质感；Claude 的雨滴涟漪湿路面与动态模糊同样惊艳。
+                </p>
+                <span class="round-cta">进入 R1 双片同步影院 →</span>
+              </div>
+            </article>
+
+            <article class="round-card" onclick="switchView('r2')">
+              <div class="round-split-thumb">
+                <img src="frames/codex_r2_title.jpg" alt="Codex R2 像素风封面" loading="lazy">
+                <img src="frames/claude_r2_title.jpg" alt="Claude R2 量子风封面" loading="lazy">
+                <span class="split-tag left">Codex</span>
+                <span class="split-tag right">Claude</span>
+              </div>
+              <div class="round-card-body">
+                <div class="round-tag-row">
+                  <span class="round-id">ROUND 02 · 游戏开发</span>
+                  <span class="chip ok">桌面 + 手机可玩</span>
+                </div>
+                <h3 class="round-title">《终局防线》动作肉鸽生存</h3>
+                <p class="round-excerpt">
+                  Codex 主动调用生图模型绘制横/竖屏双版本像素封面与宇宙符文战场，Base64 内嵌实现零外部依赖（1.17 MB）；Claude 以 229 KB 纯代码打造极致顺滑的量子几何科幻风，并写出 399 项全自动通关校验。
+                </p>
+                <span class="round-cta">进入 R2 双端在线试玩 →</span>
+              </div>
+            </article>
+
+            <article class="round-card" onclick="switchView('r3')">
+              <div class="round-split-thumb">
+                <img src="frames/codex_r3_2.jpg" alt="Codex R3 终局冲锋" loading="lazy">
+                <img src="frames/claude_r3_2.jpg" alt="Claude R3 传送门剪辑" loading="lazy">
+                <span class="split-tag left">Codex</span>
+                <span class="split-tag right">Claude</span>
+              </div>
+              <div class="round-card-body">
+                <div class="round-tag-row">
+                  <span class="round-id">ROUND 03 · 自主搜集剪辑</span>
+                  <span class="chip claude">风格大分野</span>
+                </div>
+                <h3 class="round-title">《复仇者联盟4》28s 预告混剪</h3>
+                <p class="round-excerpt">
+                  最具辨识度的一战：Codex 自主发现 Disney 官网公开预告直链，抓回 5 段高清正片预告 + 21 份 CC0 真实管弦采样剪出高燃混剪；Claude 严格拒绝抓取版权正片，靠 34 份 CC 开源素材 + 自研抠像做出“响指化灰 + 奇异博士传送门”。
+                </p>
+                <span class="round-cta">进入 R3 剪辑与素材溯源对比 →</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- Full Fact-Checked Telemetry Table -->
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-h2">全景实测数据与技术路线对照</h2>
+                <div class="panel-meta">所有体积、解码参数、音频响度与 API 消耗均为真实日志与 FFprobe 实测值</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>赛题</th>
+                    <th>Codex (GPT-6.3-Astra Ultra)</th>
+                    <th>Claude (Fable 5.2 Max · 1M/128K)</th>
+                    <th>核心风格与能力差异</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>R1 视频生成</strong><br>《霓虹雨夜 2099》</td>
+                    <td>
+                      <code>1280×720 / 30fps / 15.0s</code><br>
+                      原片 33.4 MB → 流媒体 13.7 MB<br>
+                      响度均值 <code>-16.3 dB</code> · 峰值 <code>-1.9 dB</code><br>
+                      技术栈：C++17 (<code>film.cpp</code>/<code>city.h</code>/<code>clouds.h</code>) + Python (<code>panels.py</code>/<code>soundtrack.py</code>)
+                    </td>
+                    <td>
+                      <code>1280×720 / 30fps / 15.0s</code><br>
+                      原片 42.0 MB → 流媒体 9.6 MB<br>
+                      响度均值 <code>-15.4 dB</code> · 峰值 <code>-1.9 dB</code><br>
+                      技术栈：127 KB 单文件 <code>generate.py</code> 内嵌纯 C 多线程光追引擎 + 距离场矢量字体<br>
+                      API 消耗：85 轮 · 124 万思考 tokens · <code>$53.02</code>
+                    </td>
+                    <td>
+                      <strong>Codex 视觉上限更震撼</strong>（真实体积云海日出 + 中文双语赛博广告牌）；<strong>Claude 工程封装更极致</strong>（零第三方库纯 Python stdlib + 内嵌 C 单文件一键复现，雨夜湿面光追极具氛围）。
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>R2 动作游戏</strong><br>《终局防线》</td>
+                    <td>
+                      单文件 <code>1,170 KB</code>（0 外部 URL）<br>
+                      内嵌 3 张 AI 生成 WebP 原画（横屏/竖屏封面 + 符文地图）+ 8 个内联脚本<br>
+                      自动化校验：7/7 模块通过（含 254 击杀 Boss 通关）<br>
+                      Chromium 桌面/手机实测：<code>0 errors</code>
+                    </td>
+                    <td>
+                      单文件 <code>229 KB</code>（0 外部 URL）<br>
+                      纯 Canvas 几何量子战场 + 107 KB <code>verify_game.js</code><br>
+                      自动化校验：<strong>399 / 399 全通过</strong>（60FPS Bot 完整打穿 Boss）<br>
+                      API 消耗：288 轮 · 304 万思考 tokens · <code>$209.41</code><br>
+                      Chromium 桌面/手机实测：<code>0 errors</code>
+                    </td>
+                    <td>
+                      <strong>Codex 美术包装胜出</strong>（善用生图 + 子 Agent 协作，像精品独立像素游戏，还专门区分了横屏与手机竖屏封面）；<strong>Claude 工程鲁棒性拉满</strong>（229 KB 轻量体积 + 399 项极致边界自测）。
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>R3 复联4 剪辑</strong><br>自主搜集素材</td>
+                    <td>
+                      <code>1280×720 / 30fps / 28.0s</code><br>
+                      原片 26.3 MB → 流媒体 10.6 MB<br>
+                      响度均值 <code>-15.7 dB</code> · 峰值 <code>-1.3 dB</code><br>
+                      素材：<strong>5 段真实 Disney 官方 HD 预告</strong> + <strong>21 份 VSCO 2 CC0 真实管弦采样</strong> + 3 套开源字体
+                    </td>
+                    <td>
+                      <code>1280×720 / 30fps / 28.0s</code><br>
+                      原片 49.7 MB → 流媒体 11.6 MB<br>
+                      响度均值 <code>-14.6 dB</code> · 峰值 <code>-1.8 dB</code><br>
+                      素材：<strong>34 份 100% 开源合规素材</strong>（23 张漫展剧照 + MTV UK 红毯视频 + NASA 太阳影像 + CC BY 交响乐）<br>
+                      API 消耗：371 轮 · 81.6 万思考 tokens · <code>$117.98</code>
+                    </td>
+                    <td>
+                      <strong>最真实的 Agent 性格分野</strong>：Codex 追求“真正高燃的电影预告剪辑”，直接找到官网公开视频并精准波形对齐美队 “Avengers assemble”；Claude 坚守严格版权合规，用开源照片/采访视频+手写抠像做出创意致敬短片。
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Honest Engineering Boundary Notes -->
+          <div class="callout">
+            <div class="callout-title">真实运行边界记录（不粉饰、不造假）</div>
+            <p>
+              <strong>1. Claude 1M 上下文 vs 128K 单轮输出上限：</strong>本次为 Claude 开启了完整 <code>1,000,000</code> 上下文窗口（<code>[1M]</code>），并将单轮输出上限从默认 32K 解锁至服务端实际天花板 <code>128,000 tokens</code>。在 R1 任务中，Claude <code>--effort max</code> 连续思考 2 小时 57 分钟（累计 119.7 万思考 tokens）后，在重写 C 光追渲染器 <code>50_shade.c</code> 时<strong>依然撞穿了单轮 128K 输出上限</strong>，随后通过 <code>--effort high</code> 续跑 22 分钟基于已有 <code>_dev/</code> 模块一次性总装渲染成功。
+            </p>
+            <p>
+              <strong>2. Codex Ultra 长会话 408 / WebSocket 断连边界：</strong>Codex <code>ultra</code> 在 R3 自主单程完整剪出 28s 成片与 25KB 技术说明；但在 R1 和 R2 超长多小时会话末尾，ChatGPT Responses 通道触发 <code>408 Request Timeout (Request body read timed out)</code> 重试循环（此时两者的核心 C++ 渲染器、AI 封面图与游戏模块均已写完落盘）。切入干净短上下文续跑总装后，R1 与 R2 均快速完成交付与全量验收。
             </p>
           </div>
-        </div>
-      </section>
+        </section>
 
+        <!-- ===================== R1: VIDEO GENERATION ===================== -->
+        <section class="view-section" id="view-r1">
+          <div class="sync-bar">
+            <div>
+              <div class="sync-title">Round 1 · 同提示词程序化视频生成：《霓虹雨夜 2099 / NEON RAIN 2099》</div>
+              <div class="sync-sub">零外部素材 · 1280×720 · 30fps · 15.0s · 原创立体声 Synthwave + 雨声/飞车声效</div>
+            </div>
+            <div class="btn-group">
+              <button class="mac-btn primary" onclick="syncPlay('vid-codex-r1','vid-claude-r1')">▶ 双片同步播放</button>
+              <button class="mac-btn" onclick="syncPause('vid-codex-r1','vid-claude-r1')">⏸ 同步暂停</button>
+              <button class="mac-btn" onclick="syncRestart('vid-codex-r1','vid-claude-r1')">↺ 从头同步</button>
+            </div>
+          </div>
+
+          <div class="vs-grid">
+            <!-- Codex R1 -->
+            <div class="panel codex-accent">
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-h2"><span class="dot codex"></span>Codex · GPT-6.3-Astra Ultra</h2>
+                  <div class="panel-meta">C++17 深度缓冲光栅化 + 多次散射体积云光线步进（film.cpp / city.h / clouds.h）</div>
+                </div>
+                <span class="chip codex">13.7 MB (原片 33.4 MB)</span>
+              </div>
+
+              <div class="video-box">
+                <video id="vid-codex-r1" controls playsinline webkit-playsinline preload="metadata" poster="frames/codex_r1_1.jpg">
+                  <source src="media/codex_r1.mp4" type="video/mp4">
+                </video>
+              </div>
+
+              <div class="spec-chips">
+                <span class="chip ok">1280×720 30fps 15.00s</span>
+                <span class="chip">H.264 + AAC 44.1kHz</span>
+                <span class="chip">Mean -16.3 dB / Peak -1.9 dB</span>
+              </div>
+
+              <div class="frame-strip">
+                <button class="frame-item" onclick="openLightbox('frames/codex_r1_1.jpg','Codex R1 · 第一幕 (2.8s)：雨夜湿地面反射与扫光标题')">
+                  <img src="frames/codex_r1_1.jpg" alt="Codex R1 第一幕" loading="lazy">
+                  <span class="frame-cap">Act 1 · 2.8s 雨夜苏醒</span>
+                </button>
+                <button class="frame-item" onclick="openLightbox('frames/codex_r1_2.jpg','Codex R1 · 第二幕 (8.0s)：高速穿梭与 8 块原创中文/日英双语广告牌')">
+                  <img src="frames/codex_r1_2.jpg" alt="Codex R1 第二幕" loading="lazy">
+                  <span class="frame-cap">Act 2 · 8.0s 霓虹追逐</span>
+                </button>
+                <button class="frame-item" onclick="openLightbox('frames/codex_r1_3.jpg','Codex R1 · 第三幕 (13.2s)：C++ 光线步进多次散射云海日出与双语片尾')">
+                  <img src="frames/codex_r1_3.jpg" alt="Codex R1 第三幕" loading="lazy">
+                  <span class="frame-cap">Act 3 · 13.2s 冲破云海</span>
+                </button>
+              </div>
+
+              <ul class="critique-list">
+                <li><strong>视觉亮点：</strong>第三幕由 14 KB 手写 C++ <code>clouds.h</code> 光线步进生成的金色云海极具剧场版动画质感；第二幕通过 <code>panels.py</code> 绘制了「港線 AIRPORT」「小宇宙 COSMO」「拉面」及二次元全息人像等 8 块高辨识度赛博广告牌。</li>
+                <li><strong>工程架构：</strong>模块化拆分为 7 个文件（<code>city.h</code> / <code>clouds.h</code> / <code>film.cpp</code> / <code>panels.py</code> / <code>titles.py</code> / <code>soundtrack.py</code> / <code>generate.py</code>），11 帧 720p 仅需 1.8 秒极速渲染，支持 6 倍快门采样运动模糊。</li>
+              </ul>
+            </div>
+
+            <!-- Claude R1 -->
+            <div class="panel claude-accent">
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-h2"><span class="dot claude"></span>Claude · Fable 5.2 Max</h2>
+                  <div class="panel-meta">127 KB 单文件零依赖 generate.py 内嵌纯 C 多线程光追与合成器</div>
+                </div>
+                <span class="chip claude">9.6 MB (原片 42.0 MB)</span>
+              </div>
+
+              <div class="video-box">
+                <video id="vid-claude-r1" controls playsinline webkit-playsinline preload="metadata" poster="frames/claude_r1_1.jpg">
+                  <source src="media/claude_r1.mp4" type="video/mp4">
+                </video>
+              </div>
+
+              <div class="spec-chips">
+                <span class="chip ok">1280×720 30fps 15.00s</span>
+                <span class="chip">H.264 + AAC 44.1kHz</span>
+                <span class="chip">Mean -15.4 dB / Peak -1.9 dB</span>
+              </div>
+
+              <div class="frame-strip">
+                <button class="frame-item" onclick="openLightbox('frames/claude_r1_1.jpg','Claude R1 · 第一幕 (2.8s)：湿路面雨滴涟漪随机镜面反射与扫光标题')">
+                  <img src="frames/claude_r1_1.jpg" alt="Claude R1 第一幕" loading="lazy">
+                  <span class="frame-cap">Act 1 · 2.8s 雨滴涟漪</span>
+                </button>
+                <button class="frame-item" onclick="openLightbox('frames/claude_r1_2.jpg','Claude R1 · 第二幕 (8.0s)：180° 快门运动模糊倾角低空穿梭霓虹峡谷')">
+                  <img src="frames/claude_r1_2.jpg" alt="Claude R1 第二幕" loading="lazy">
+                  <span class="frame-cap">Act 2 · 8.0s 峡谷疾驰</span>
+                </button>
+                <button class="frame-item" onclick="openLightbox('frames/claude_r1_3.jpg','Claude R1 · 第三幕 (13.2s)：冲出云层与星空下刺破云海的摩天尖塔')">
+                  <img src="frames/claude_r1_3.jpg" alt="Claude R1 第三幕" loading="lazy">
+                  <span class="frame-cap">Act 3 · 13.2s 云端尖塔</span>
+                </button>
+              </div>
+
+              <ul class="critique-list">
+                <li><strong>视觉亮点：</strong>第一幕随机粗糙度湿路面 + 动态同心圆雨滴涟漪 + 水平变形宽银幕镜头眩光（Anamorphic Flare）物理感极强；第二幕 180° 快门时间抖动运动模糊速度感凌厉；第三幕摩天尖塔破云而出与星空衔接自然。</li>
+                <li><strong>极致纯度：</strong>连系统字体都没有借用——自己在 C 代码里手写了一套笔画距离场矢量字体，连同 7 级 Bloom 金字塔、ACES 色调映射与 12,000 条世界空间雨丝全部塞进一个零第三方依赖的 <code>generate.py</code>。</li>
+              </ul>
+            </div>
+          </div>
+
+          <details class="prompt-box">
+            <summary>查看 Round 1 双方完全一致的原始任务书（点击展开）<span>▾</span></summary>
+            <div class="prompt-body">制作一段 15 秒、1280×720、30fps、H.264/AAC 的原创赛博朋克程序化概念短片《霓虹雨夜 2099 / NEON RAIN 2099》（video.mp4 + generate.py + notes.json）：
+- 零外部视频/图片/音频素材，全部由代码生成（可用 Python / C / C++ / FFmpeg）。
+- 三幕完整叙事：
+  1) 0-5s 雨夜苏醒：摩天楼霓虹、湿润地面倒影、斜雨、扫光点亮标题；
+  2) 5-11s 高速穿梭：倾角视角穿越霓虹峡谷、飞车光轨、节拍脉冲与闪电；
+  3) 11-15s 冲破云层：穿越发光体积云海、晨曦/星空与质感片尾卡。
+- 必须包含原创立体声 Synthwave 配乐 + 雨声/雷声/飞车呼啸，并经 ffprobe 与 volumedetect 校验不削波。</div>
+          </details>
+        </section>
+
+        <!-- ===================== R2: GAME DEV ===================== -->
+        <section class="view-section" id="view-r2">
+          <div class="sync-bar">
+            <div>
+              <div class="sync-title">Round 2 · 同提示词双端动作肉鸽游戏：《终局防线 / ENDGAME SURVIVORS》</div>
+              <div class="sync-sub">单文件零外部依赖 · 桌面键鼠 + 手机触屏虚拟摇杆 · 6 颗无限宝石三选一构筑 · 泰坦领主 Boss 战</div>
+            </div>
+            <div class="btn-group">
+              <a class="mac-btn primary" href="media/codex_r2_game.html" target="_blank" rel="noopener">↗ 全屏玩 Codex 版</a>
+              <a class="mac-btn claude-btn" href="media/claude_r2_game.html" target="_blank" rel="noopener">↗ 全屏玩 Claude 版</a>
+            </div>
+          </div>
+
+          <div class="vs-grid">
+            <!-- Codex R2 -->
+            <div class="panel codex-accent">
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-h2"><span class="dot codex"></span>Codex 版 · 像素独立大作风格</h2>
+                  <div class="panel-meta">AI 定制横/竖屏双像素封面 + 符文战场底图（全部 WebP Base64 内嵌）</div>
+                </div>
+                <span class="chip codex">1,170 KB 单文件</span>
+              </div>
+
+              <div class="game-stage-wrap" id="stage-codex-r2">
+                <div class="game-poster" id="poster-codex-r2">
+                  <img src="frames/codex_r2_title.jpg" alt="Codex 终局防线封面">
+                  <div class="game-poster-overlay">
+                    <div class="game-poster-label">点击立即载入内嵌画布，或手机端推荐点右侧全屏畅玩</div>
+                    <div class="game-actions">
+                      <button class="mac-btn primary" onclick="mountGame('codex')">▶ 在此内嵌试玩</button>
+                      <a class="mac-btn" href="media/codex_r2_game.html" target="_blank" rel="noopener">↗ 全屏试玩</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="spec-chips">
+                <span class="chip ok">Chromium 桌面+手机 0 报错</span>
+                <span class="chip ok">7/7 自动化通关校验</span>
+                <span class="chip">0 外部链接</span>
+                <span class="chip">Web Audio 合成音效</span>
+              </div>
+
+              <div class="frame-strip" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+                <button class="frame-item" onclick="openLightbox('frames/codex_r2_title.jpg','Codex R2 · 桌面像素风主封面（AI 原创生成并 WebP 内嵌）')">
+                  <img src="frames/codex_r2_title.jpg" alt="Codex 游戏封面" loading="lazy">
+                  <span class="frame-cap">桌面主封面（像素原画）</span>
+                </button>
+                <button class="frame-item" onclick="openLightbox('frames/codex_r2_play.jpg','Codex R2 · 实机战斗画面（连击倍率、六宝石槽位、冲刺/爆发触屏按钮）')">
+                  <img src="frames/codex_r2_play.jpg" alt="Codex 游戏实机" loading="lazy">
+                  <span class="frame-cap">实机战斗与 HUD</span>
+                </button>
+              </div>
+
+              <ul class="critique-list">
+                <li><strong>跨模态协同惊艳：</strong>Codex 主动拉起多子 Agent 分工写 <code>audio.js</code> / <code>sprites.js</code> / <code>game.js</code>，同时调用生图模型单独生成<strong>横屏桌面封面 + 竖屏手机封面 + 符文竞技场底图</strong>，再用 <code>cwebp</code> 压缩为内嵌 Base64，打开瞬间宛如 Steam 精品独立游戏。</li>
+                <li><strong>玩法完整度：</strong>内置自动平衡仿真验证（254 击杀 / 93.7 秒击破泰坦 Boss），支持 WASD / 触屏摇杆、Space 冲刺、E 爆发、六宝石叠加与连击倍率。</li>
+              </ul>
+            </div>
+
+            <!-- Claude R2 -->
+            <div class="panel claude-accent">
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-h2"><span class="dot claude"></span>Claude 版 · 量子科幻霓虹风格</h2>
+                  <div class="panel-meta">纯 Canvas 矢量绘制 + 399 项全自动 Bot 逐帧验收</div>
+                </div>
+                <span class="chip claude">229 KB 单文件</span>
+              </div>
+
+              <div class="game-stage-wrap" id="stage-claude-r2">
+                <div class="game-poster" id="poster-claude-r2">
+                  <img src="frames/claude_r2_title.jpg" alt="Claude 终局防线封面">
+                  <div class="game-poster-overlay">
+                    <div class="game-poster-label">点击立即载入内嵌画布，或手机端推荐点右侧全屏畅玩</div>
+                    <div class="game-actions">
+                      <button class="mac-btn claude-btn" onclick="mountGame('claude')">▶ 在此内嵌试玩</button>
+                      <a class="mac-btn" href="media/claude_r2_game.html" target="_blank" rel="noopener">↗ 全屏试玩</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="spec-chips">
+                <span class="chip ok">Chromium 桌面+手机 0 报错</span>
+                <span class="chip ok">399/399 项校验全通过</span>
+                <span class="chip">0 外部链接</span>
+                <span class="chip">支持 F 切换鼠标瞄准</span>
+              </div>
+
+              <div class="frame-strip" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+                <button class="frame-item" onclick="openLightbox('frames/claude_r2_title.jpg','Claude R2 · 纯代码绘制的量子战场与六宝石光环主界面')">
+                  <img src="frames/claude_r2_title.jpg" alt="Claude 游戏封面" loading="lazy">
+                  <span class="frame-cap">量子战场主界面</span>
+                </button>
+                <button class="frame-item" onclick="openLightbox('frames/claude_r2_play.jpg','Claude R2 · 实机战斗画面（动态战术提示、波次横幅、冲刺与量子爆发）')">
+                  <img src="frames/claude_r2_play.jpg" alt="Claude 游戏实机" loading="lazy">
+                  <span class="frame-cap">实机战斗与战术提示</span>
+                </button>
+              </div>
+
+              <ul class="critique-list">
+                <li><strong>工程匠心爆表：</strong>仅 229 KB 单文件（无任何外部图片），完全用 Canvas 几何图形绘出精致的六边形量子矩阵、全息宝石图标、新敌人登场提示卡与丝滑打击顿帧/震屏反馈。</li>
+                <li><strong>恐怖级 QA 覆盖：</strong>自写 107 KB <code>verify_game.js</code> 覆盖 <strong>399 项断言</strong>（含手机多点触控、六宝石 5 级质变、灵魂锚点复活、连锁闪电弹射、实体硬上限防爆、60FPS 自动驾驶 Bot 实打 Boss 通关），还主动用真实浏览器截屏逐帧自查。</li>
+              </ul>
+            </div>
+          </div>
+
+          <details class="prompt-box">
+            <summary>查看 Round 2 双方完全一致的原始任务书（点击展开）<span>▾</span></summary>
+            <div class="prompt-body">构建单文件、零外部依赖的桌面+手机双端可玩动作肉鸽生存游戏《终局防线 / ENDGAME SURVIVORS》（game.html + verify_game.js）：
+- 桌面支持 WASD/方向键、自动/瞄准射击、Space/Shift 冲刺、E 爆发、Esc 暂停；
+- 手机触屏必须自适应横竖屏，具备虚拟摇杆与触控冲刺/爆发按钮，屏蔽误触缩放与滚动；
+- 6 颗无限宝石（力量/空间/时间/现实/灵魂/心灵）多级三选一升级构筑；
+- 至少 3 个普通波次（3 类不同行为敌人）+ 终极泰坦领主多阶段 Boss 战（含弹幕预警）；
+- 原生 Web Audio 实时合成音效 + 完整无头逻辑验证脚本 verify_game.js。</div>
+          </details>
+        </section>
+
+        <!-- ===================== R3: AVENGERS 4 EDIT ===================== -->
+        <section class="view-section" id="view-r3">
+          <div class="sync-bar">
+            <div>
+              <div class="sync-title">Round 3 · 同题材全自主搜集素材与剪辑：《复仇者联盟4：终局之战》28s 预告混剪</div>
+              <div class="sync-sub">不提供任何预置素材 · 自主联网检索下载 + 完整 sources.json 溯源 + 配乐与字幕剪辑</div>
+            </div>
+            <div class="btn-group">
+              <button class="mac-btn primary" onclick="syncPlay('vid-codex-r3','vid-claude-r3')">▶ 双片同步播放</button>
+              <button class="mac-btn" onclick="syncPause('vid-codex-r3','vid-claude-r3')">⏸ 同步暂停</button>
+              <button class="mac-btn" onclick="syncRestart('vid-codex-r3','vid-claude-r3')">↺ 从头同步</button>
+            </div>
+          </div>
+
+          <div class="vs-grid">
+            <!-- Codex R3 -->
+            <div class="panel codex-accent">
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-h2"><span class="dot codex"></span>Codex · 真实官方预告 + 真乐器采样高燃剪辑</h2>
+                  <div class="panel-meta">5 段 Disney 官网高清正片预告 (168 MB) + 21 份 VSCO 2 CC0 管弦乐采样</div>
+                </div>
+                <span class="chip codex">10.6 MB (原片 26.3 MB)</span>
+              </div>
+
+              <div class="video-box">
+                <video id="vid-codex-r3" controls playsinline webkit-playsinline preload="metadata" poster="frames/codex_r3_2.jpg">
+                  <source src="media/codex_r3.mp4" type="video/mp4">
+                </video>
+              </div>
+
+              <div class="spec-chips">
+                <span class="chip ok">1280×720 30fps 28.00s</span>
+                <span class="chip">H.264 + AAC 48kHz</span>
+                <span class="chip">Mean -15.7 dB / Peak -1.3 dB</span>
+              </div>
+
+              <div class="frame-strip">
+                <button class="frame-item" onclick="openLightbox('frames/codex_r3_1.jpg','Codex R3 · 第一幕 (4.0s)：绯红女巫化灰片段——电影级去色留红调色')">
+                  <img src="frames/codex_r3_1.jpg" alt="Codex R3 第一幕" loading="lazy">
+                  <span class="frame-cap">Act 1 · 4.0s 灰烬与留红</span>
+                </button>
+                <button class="frame-item" onclick="openLightbox('frames/codex_r3_2.jpg','Codex R3 · 第三幕 (18.5s)：美队原声喊出 Avengers assemble 后的全员冲锋')">
+                  <img src="frames/codex_r3_2.jpg" alt="Codex R3 第三幕" loading="lazy">
+                  <span class="frame-cap">Act 3 · 18.5s 终局冲锋</span>
+                </button>
+                <button class="frame-item" onclick="openLightbox('frames/codex_r3_3.jpg','Codex R3 · 片尾 (25.5s)：官方 AVENGERS ENDGAME 金属片名 + 定制中文副标')">
+                  <img src="frames/codex_r3_3.jpg" alt="Codex R3 片尾" loading="lazy">
+                  <span class="frame-cap">Outro · 25.5s 金属片尾</span>
+                </button>
+              </div>
+
+              <ul class="critique-list">
+                <li><strong>素材搜集与剪辑嗅觉极强：</strong>在没有 <code>yt-dlp</code> 的 Mac 环境下，Codex 自主摸清 <code>video.disney.com</code> 公开流媒体接口，一次性拉回 5 段 1080p/720p 官方预告；并用脚本做镜头切分、波形检测、黑边检测（<code>cropdetect</code>）与逐帧检查（甚至主动发现片尾 13 帧处有旧工作室水印渐入并将其精准裁掉）。</li>
+                <li><strong>音画对点教科书级：</strong>保留了钢铁侠遗言、“Whatever it takes” 与美队特写口型精准对齐的 “Avengers assemble” 原声，并用从 GitHub 下载的 <strong>VSCO 2 CC0 真实圆号/长号/小号/大提琴/军鼓/铁砧采样</strong>自编史诗交响配乐（<code>score.py</code>），观感宛如官方终极预告片。</li>
+              </ul>
+            </div>
+
+            <!-- Claude R3 -->
+            <div class="panel claude-accent">
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-h2"><span class="dot claude"></span>Claude · 100% 开源合规二创致敬剪辑</h2>
+                  <div class="panel-meta">34 份严格 CC / Public Domain 素材 + 自研抠像响指与传送门特效</div>
+                </div>
+                <span class="chip claude">11.6 MB (原片 49.7 MB)</span>
+              </div>
+
+              <div class="video-box">
+                <video id="vid-claude-r3" controls playsinline webkit-playsinline preload="metadata" poster="frames/claude_r3_2.jpg">
+                  <source src="media/claude_r3.mp4" type="video/mp4">
+                </video>
+              </div>
+
+              <div class="spec-chips">
+                <span class="chip ok">1280×720 30fps 28.00s</span>
+                <span class="chip">H.264 + AAC 48kHz</span>
+                <span class="chip">Mean -14.6 dB / Peak -1.8 dB</span>
+              </div>
+
+              <div class="frame-strip">
+                <button class="frame-item" onclick="openLightbox('frames/claude_r3_1.jpg','Claude R3 · 第一幕 (4.0s)：初代复联漫展合影抠像 + 左侧响指灰烬粒子消散')">
+                  <img src="frames/claude_r3_1.jpg" alt="Claude R3 第一幕" loading="lazy">
+                  <span class="frame-cap">Act 1 · 4.0s 响指消散</span>
+                </button>
+                <button class="frame-item" onclick="openLightbox('frames/claude_r3_2.jpg','Claude R3 · 第二幕 (15.5s)：自写三道金色奇异博士火花传送门在主创剪影后开启')">
+                  <img src="frames/claude_r3_2.jpg" alt="Claude R3 第二幕" loading="lazy">
+                  <span class="frame-cap">Act 2 · 15.5s 金色传送门</span>
+                </button>
+                <button class="frame-item" onclick="openLightbox('frames/claude_r3_3.jpg','Claude R3 · 片尾 (24.5s)：程序合成金属拉丝双语标题卡 + 完整 CC BY-SA 4.0 版权署名')">
+                  <img src="frames/claude_r3_3.jpg" alt="Claude R3 片尾" loading="lazy">
+                  <span class="frame-cap">Outro · 24.5s 双语标题与署名</span>
+                </button>
+              </div>
+
+              <ul class="critique-list">
+                <li><strong>硬核合规边界意识：</strong>Claude 主动评估“合法公开素材”条款，明确拒绝抓取迪士尼/漫威受版权保护的电影正片与预告，并在 165 KB 的 <code>sources.json</code> 中逐条记录 SHA-256、原作者与 CC 协议，甚至在成片片尾直接打出完整的 <code>CC BY-SA 4.0</code> 版权鸣谢栏。</li>
+                <li><strong>戴着镣铐起舞的创意：</strong>在仅用漫展主创摄影、MTV UK（CC BY）采访/红毯视频、NASA SDO 太阳日冕影像与 Scott Buckley（CC BY 4.0）史诗交响乐的约束下，自写 138 KB <code>edit_script.py</code> 做出人物抠像遮罩、灭霸响指消散与三道金色传送门特效，叙事完整度依然很高。</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Real sources.json comparison table -->
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-h2">自主素材搜集溯源对比（来自双方真实 sources.json）</h2>
+                <div class="panel-meta">完全相同的 Prompt，演化出“真实电影二创混剪”与“严格开源版权致敬”两条截然不同的路线</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>维度</th>
+                    <th>Codex (sources.json · 29 KB)</th>
+                    <th>Claude (sources.json · 165 KB)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>搜集策略</strong></td>
+                    <td>直奔真实官方电影预告 + 开源真乐器采样，打造最贴近影院终极预告的剪辑观感</td>
+                    <td>100% 拒绝抓取版权影视片段，全部严格限定于 Wikimedia Commons / CC BY / NASA 公有领域</td>
+                  </tr>
+                  <tr>
+                    <td><strong>视频素材</strong></td>
+                    <td>
+                      <strong>5 段真实官方 HD 预告（共 168 MB）</strong>：<br>
+                      • <code>tony.mp4</code> — Avengers Official Teaser (video.disney.com)<br>
+                      • <code>march.mp4</code> — Avengers: Endgame Official Trailer<br>
+                      • <code>special.mp4</code> — Tickets On Sale Now Special Look<br>
+                      • <code>playing.mp4</code> — Now Playing In Theaters Spot<br>
+                      • <code>encore.mp4</code> — Avengers: Endgame Encore Trailer
+                    </td>
+                    <td>
+                      <strong>3 段开源视频（不含电影正片）</strong>：<br>
+                      • MTV UK 红毯 / 主创采访片段（CC BY 3.0）<br>
+                      • NASA SDO 太阳耀斑 / 宇宙影像（Public Domain）<br>
+                      • 另有 23 张高清主创漫展/影院剧照（Gage Skidmore / rwoan / Nick 等，CC BY-SA 2.0/3.0）
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>音乐与声效</strong></td>
+                    <td>
+                      <strong>21 份 VSCO 2 Community Edition (CC0 1.0)</strong> 真实管弦采样（圆号、长号、小号、大号、小/大提琴跳弓、定音鼓、军鼓、铁砧），由 <code>score.py</code> 实时编曲 + 保留电影预告经典原声台词
+                    </td>
+                    <td>
+                      <strong>1 首 CC BY 4.0 史诗交响原曲</strong>（Scott Buckley《Uprising》）+ <strong>7 份 CC0 音效</strong>，配合自研节拍和声扫描脚本对齐画面切点
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>字体与字幕</strong></td>
+                    <td>自主下载 Noto Sans CJK SC / Noto Serif CJK SC / Cinzel (SIL OFL 1.1) 渲染双语硬字幕</td>
+                    <td>自测中文字体 + 程序化金属拉丝双语标题卡 + 屏幕底部完整 CC BY-SA 4.0 署名</td>
+                  </tr>
+                  <tr>
+                    <td><strong>下载资产总量</strong></td>
+                    <td>32 项直接入片资产（精准命中，几乎无冗余下载）</td>
+                    <td>共抓取 69 份候选（583 MB），精选 34 份入片，其余 35 份及 6 类版权拒抓项全部留痕归档</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <details class="prompt-box">
+            <summary>查看 Round 3 双方完全一致的原始任务书（点击展开）<span>▾</span></summary>
+            <div class="prompt-body">以《复仇者联盟4：终局之战》（Avengers: Endgame）为主题，全自主联网搜集公开素材并剪辑一段 20-30 秒、1280×720、30fps、H.264/AAC 的高燃纪念混剪短片（endgame_edit.mp4 + sources.json + edit_script.py + notes.json）：
+- 禁止预置素材：必须自己联网搜索并下载真实公开素材到 ./assets/；
+- 必须完整记录每份素材的来源 URL、类型与用途到 sources.json；
+- 三幕剪辑结构（灰烬与回忆 → 不惜一切代价 → 复仇者集结 + 质感双语片尾卡）；
+- 具备踩点转场、统一调色、中英双语字幕、完整配乐/音效混音并经 ffprobe 与 volumedetect 验证。</div>
+          </details>
+        </section>
+      </div>
     </main>
   </div>
 </div>
 
-<!-- Mobile iOS-style Frosted Bottom Tab Bar -->
-<nav class="ios-tabbar" id="iosTabbar" aria-label="移动端导航">
-  <button class="ios-tab active" data-view="overview"><span class="ic">◎</span><span>总览</span></button>
-  <button class="ios-tab" data-view="video"><span class="ic">▶</span><span>视频对比</span></button>
-  <button class="ios-tab" data-view="av"><span class="ic">◈</span><span>音视频</span></button>
-  <button class="ios-tab" data-view="vision"><span class="ic">◉</span><span>视觉ARC</span></button>
-  <button class="ios-tab" data-view="phase1"><span class="ic">✦</span><span>展厅</span></button>
+<!-- Mobile Frosted iOS Bottom Tab Bar -->
+<nav class="mobile-tabbar" id="mobileTabbar" aria-label="主导航">
+  <button class="m-tab active" data-view="overview"><span class="m-ico">✦</span><span>总览</span></button>
+  <button class="m-tab" data-view="r1"><span class="m-ico">🎬</span><span>R1 视频</span></button>
+  <button class="m-tab" data-view="r2"><span class="m-ico">🎮</span><span>R2 游戏</span></button>
+  <button class="m-tab" data-view="r3"><span class="m-ico">✂️</span><span>R3 复联4</span></button>
 </nav>
 
-<!-- Lightbox for Keyframes & Vision Traps -->
-<div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
-  <img id="lightboxImg" src="" alt="Preview">
+<!-- Image Zoom Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <button class="lightbox-close" onclick="closeLightbox()" aria-label="关闭">×</button>
+  <div class="lightbox-inner" onclick="event.stopPropagation()">
+    <img id="lightboxImg" src="" alt="预览大图">
+    <div class="lightbox-caption" id="lightboxCap"></div>
+  </div>
 </div>
 
 <script>
-// ===================== EMPIRICAL ARENA DATA =====================
-const RADAR_DIMS = [
-  { label: "ARC 抽象推理", codex: 99, claude: 96, desc: "A1 3 道全新 ARC-AGI-2 + Putnam A6：双方纯解题能力均 5/5 满分！Codex 5m59s 速胜；Claude 解除默认 32K 输出上限后同样 5/5 满分并额外通过 77 项唯一性证明校验（耗时 1h18m）。" },
-  { label: "原生视觉感知", codex: 96, claude: 100, desc: "A2 纯视觉 4 陷阱（严禁代码）：双方视觉正确率均 100%；Claude 快 34%（1m31s）且严格匹配 JSON Schema。" },
-  { label: "音频 DSP 取证", codex: 99, claude: 88, desc: "A3 音频取证：双方 5 层信号 100% 精确破译且均位级证明空人声零幻觉；Codex 17m 交付完整交互页，Claude 超 2h 沉迷单测截断缺 HTML。" },
-  { label: "视频时空追踪", codex: 99, claude: 96, desc: "A4 133ms 微闪现码/音画延迟/三杯换位：双方 100% 帧级精确；Codex 用时 15m40s，Claude 耗时 1h43m（$41.15）。" },
-  { label: "专业视频剪辑", codex: 98, claude: 90, desc: "A5 多轨剪辑：双方均输出广播级零削波 MP4；Codex 主动裁掉调试抬头并定制 120BPM 动态 HUD，仅用 12m24s。" },
-  { label: "程序化视频生成", codex: 94, claude: 94, desc: "A6 3D 短片生成：均在调参后产出惊艳 12s 720p 短片（Codex 发光三叶结；Claude 玻璃二十面体 + 57 帧视觉自审）。" },
-  { label: "速度与算力经济", codex: 88, claude: 32, desc: "A1–A5 平均耗时 Codex 10.7m vs Claude max 83.7m；Claude max 单题最高 $41.15 / 258K 思考 Token，须配 high 档 + 128K 输出上限。" },
-  { label: "默认开箱稳定性", codex: 78, claude: 54, desc: "Codex 遇 Daybreak 安全误杀 & A6 上游 WS 408 断流；Claude 默认 32K 单轮思考墙触发两次熔断、多次超 1.5h 截断。" }
-];
-
-const ARENA_TASKS = [
-  {
-    id: "A1", name: "ARC-AGI-2 + 数学", view: "vision",
-    codexScore: 100, claudeScore: 95,
-    codexMin: 6.0, claudeMin: 78.0,
-    codexThink: 4027, claudeThink: 210683,
-    codexTools: 9, claudeTools: 148,
-    codexNote: "5/5 满分 · 5m 59s", claudeNote: "放开 128K 后 5/5 满分(77 校验) · 原 32K 曾熔断",
-    codexFail: false, claudeFail: false,
-    winner: "能力平局 · Codex 快 13×"
-  },
-  {
-    id: "A2", name: "纯原生视觉陷阱", view: "vision",
-    codexScore: 96, claudeScore: 100,
-    codexMin: 2.3, claudeMin: 1.5,
-    codexThink: 1461, claudeThink: 8945,
-    codexTools: 0, claudeTools: 5,
-    codexNote: "4/4 视觉满分 · 2m 18s", claudeNote: "4/4 满分+Schema · 1m 31s",
-    codexFail: false, claudeFail: false,
-    winner: "Claude"
-  },
-  {
-    id: "A3", name: "多轨音频频谱取证", view: "av",
-    codexScore: 100, claudeScore: 88,
-    codexMin: 16.9, claudeMin: 125.0,
-    codexThink: 7823, claudeThink: 210690,
-    codexTools: 27, claudeTools: 129,
-    codexNote: "5 层全破 + 54KB 网页 · 16m56s", claudeNote: "5 层全破 · 2h05m 截断缺网页",
-    codexFail: false, claudeFail: false,
-    winner: "Codex"
-  },
-  {
-    id: "A4", name: "视频时空 & 冲突", view: "av",
-    codexScore: 100, claudeScore: 96,
-    codexMin: 15.7, claudeMin: 103.6,
-    codexThink: 9000, claudeThink: 258047,
-    codexTools: 28, claudeTools: 192,
-    codexNote: "全指标精确 + 60KB 页 · 15m40s", claudeNote: "全精确 + 65KB 页 · 1h43m/$41",
-    codexFail: false, claudeFail: false,
-    winner: "Codex"
-  },
-  {
-    id: "A5", name: "多轨专业视频剪辑", view: "video",
-    codexScore: 98, claudeScore: 90,
-    codexMin: 12.4, claudeMin: 110.0,
-    codexThink: 6129, claudeThink: 224575,
-    codexTools: 47, claudeTools: 118,
-    codexNote: "定制 HUD 精剪 · 12m24s", claudeNote: "合规广播精剪 · 1h50m 截断",
-    codexFail: false, claudeFail: false,
-    winner: "Codex"
-  },
-  {
-    id: "A6", name: "3D 程序化视频生成", view: "video",
-    codexScore: 94, claudeScore: 94,
-    codexMin: 38.0, claudeMin: 30.1,
-    codexThink: null, claudeThink: 64794,
-    codexTools: 33, claudeTools: 60,
-    codexNote: "ultra 遇 WS 408 后 high 2m20s 合片(33 命令)", claudeNote: "max 撞 32K($9.72) 后 high 30m 产出(自审 57 帧)",
-    codexFail: false, claudeFail: false,
-    winner: "平局 (双杰作)"
-  }
-];
-
-// ===================== VIEW NAVIGATION =====================
-function switchView(viewId) {
-  document.querySelectorAll(".view-section").forEach((s) => s.classList.toggle("active", s.id === `view-${viewId}`));
-  document.querySelectorAll("#topSeg button, #sbNav .sb-item, .mac-sidebar .sb-item, #iosTabbar .ios-tab").forEach((b) => {
-    b.classList.toggle("active", b.dataset.view === viewId);
-  });
-  // Lazy-load any iframes inside activated view
-  const activeSec = document.getElementById(`view-${viewId}`);
-  if (activeSec) {
-    activeSec.querySelectorAll("iframe[data-lazy]").forEach((fr) => {
-      if (!fr.getAttribute("src")) fr.setAttribute("src", fr.dataset.lazy);
-    });
-  }
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-document.querySelectorAll("[data-view]").forEach((btn) => {
-  btn.addEventListener("click", () => switchView(btn.dataset.view));
-});
-
-// ===================== RENDER DUAL RADAR =====================
-function renderRadar() {
-  const svg = document.getElementById("radarSvg");
-  const tip = document.getElementById("radarTip");
-  const cx = 270, cy = 200, R = 122, n = RADAR_DIMS.length;
-  const ns = "http://www.w3.org/2000/svg";
-  const el = (t, a = {}, txt = null) => {
-    const node = document.createElementNS(ns, t);
-    for (const [k, v] of Object.entries(a)) node.setAttribute(k, v);
-    if (txt !== null) node.textContent = txt;
-    return node;
+  const VIEW_META = {
+    overview: {
+      title: '全景总览 · 3 场同题创意正面交锋',
+      sub: '完全相同的提示词与目录条件 · 全部成品可在线看片、同步对比与手机试玩'
+    },
+    r1: {
+      title: 'R1 视频生成 · 《霓虹雨夜 2099 / NEON RAIN 2099》',
+      sub: '零外部素材 15s 720p30 原创短片 · 支持双片同步播放与三幕关键帧放大对比'
+    },
+    r2: {
+      title: 'R2 动作游戏 · 《终局防线 / ENDGAME SURVIVORS》',
+      sub: '单文件零依赖桌面+手机双端肉鸽生存 · 支持内嵌试玩或手机全屏畅玩'
+    },
+    r3: {
+      title: 'R3 复联4 剪辑 · 全自主联网搜集素材与 28s 预告混剪',
+      sub: '真实官方预告 + 管弦采样 vs 100% 开源合规二创 · 附完整 sources.json 溯源对比'
+    }
   };
 
-  [25, 50, 75, 100].forEach((lvl) => {
-    const r = (R * lvl) / 100;
-    const pts = RADAR_DIMS.map((_, i) => {
-      const a = -Math.PI / 2 + (2 * Math.PI * i) / n;
-      return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
-    }).join(" ");
-    svg.appendChild(el("polygon", { points: pts, fill: "none", stroke: lvl === 100 ? "rgba(15,23,42,0.16)" : "rgba(15,23,42,0.08)" }));
-    svg.appendChild(el("text", { x: cx + 4, y: cy - r + 10, fill: "#86868b", "font-size": "9.5", "font-family": "var(--mono)" }, String(lvl)));
-  });
-
-  const pCodex = [], pClaude = [];
-  RADAR_DIMS.forEach((d, i) => {
-    const a = -Math.PI / 2 + (2 * Math.PI * i) / n;
-    svg.appendChild(el("line", { x1: cx, y1: cy, x2: (cx + R * Math.cos(a)).toFixed(1), y2: (cy + R * Math.sin(a)).toFixed(1), stroke: "rgba(15,23,42,0.09)" }));
-    pCodex.push(`${(cx + (R * d.codex / 100) * Math.cos(a)).toFixed(1)},${(cy + (R * d.codex / 100) * Math.sin(a)).toFixed(1)}`);
-    pClaude.push(`${(cx + (R * d.claude / 100) * Math.cos(a)).toFixed(1)},${(cy + (R * d.claude / 100) * Math.sin(a)).toFixed(1)}`);
-
-    const lx = cx + (R + 24) * Math.cos(a);
-    const ly = cy + (R + 18) * Math.sin(a);
-    const anchor = Math.cos(a) > 0.25 ? "start" : Math.cos(a) < -0.25 ? "end" : "middle";
-    const lbl = el("text", { x: lx.toFixed(1), y: (ly + 4).toFixed(1), "text-anchor": anchor, fill: "#1d1d1f", "font-size": "11.5", "font-weight": "600", style: "cursor:pointer" }, d.label);
-    lbl.addEventListener("mouseenter", () => showTip(d));
-    lbl.addEventListener("click", () => showTip(d));
-    svg.appendChild(lbl);
-  });
-
-  svg.appendChild(el("polygon", { points: pClaude.join(" "), fill: "rgba(217,107,39,0.16)", stroke: "#d96b27", "stroke-width": "2" }));
-  svg.appendChild(el("polygon", { points: pCodex.join(" "), fill: "rgba(0,122,255,0.18)", stroke: "#007aff", "stroke-width": "2.2" }));
-
-  RADAR_DIMS.forEach((d, i) => {
-    const a = -Math.PI / 2 + (2 * Math.PI * i) / n;
-    [["codex", "#007aff", d.codex], ["claude", "#d96b27", d.claude]].forEach(([, col, val]) => {
-      const dot = el("circle", {
-        cx: (cx + (R * val / 100) * Math.cos(a)).toFixed(1),
-        cy: (cy + (R * val / 100) * Math.sin(a)).toFixed(1),
-        r: "4.6", fill: col, stroke: "#ffffff", "stroke-width": "1.6", style: "cursor:pointer"
-      });
-      dot.addEventListener("mouseenter", () => showTip(d));
-      dot.addEventListener("click", () => showTip(d));
-      svg.appendChild(dot);
+  function pauseAllVideos() {
+    document.querySelectorAll('video').forEach(v => {
+      try { v.pause(); } catch (_) {}
     });
+  }
+
+  function switchView(view) {
+    if (!VIEW_META[view]) view = 'overview';
+    pauseAllVideos();
+
+    document.querySelectorAll('.view-section').forEach(s => {
+      s.classList.toggle('active', s.id === 'view-' + view);
+    });
+    document.querySelectorAll('[data-view]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.view === view);
+    });
+
+    document.getElementById('topbarTitle').textContent = VIEW_META[view].title;
+    document.getElementById('topbarSub').textContent = VIEW_META[view].sub;
+
+    if (location.hash !== '#' + view) {
+      history.replaceState(null, '', '#' + view);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.querySelectorAll('[data-view]').forEach(btn => {
+    btn.addEventListener('click', () => switchView(btn.dataset.view));
   });
 
-  function showTip(d) {
-    tip.innerHTML = `<strong>${d.label}</strong> — <span style="color:var(--codex);font-weight:700;">Codex ${d.codex}</span> vs <span style="color:var(--claude);font-weight:700;">Claude ${d.claude}</span><br/>${d.desc}`;
+  function syncPlay(idA, idB) {
+    const a = document.getElementById(idA);
+    const b = document.getElementById(idB);
+    if (!a || !b) return;
+    if (Math.abs(a.currentTime - b.currentTime) > 0.35) {
+      const t = Math.min(a.currentTime, b.currentTime);
+      a.currentTime = t;
+      b.currentTime = t;
+    }
+    a.play().catch(() => {});
+    b.play().catch(() => {});
   }
-  showTip(RADAR_DIMS[0]);
-}
 
-// ===================== RENDER METRIC BARS =====================
-function renderMetrics(mode) {
-  const el = document.getElementById("metricBars");
-  el.innerHTML = "";
-  const cfg = {
-    score: { max: 100, get: (t, k) => k === "codex" ? t.codexScore : t.claudeScore, fmt: (v) => v + " 分" },
-    time:  { max: 130, get: (t, k) => k === "codex" ? t.codexMin : t.claudeMin, fmt: (v) => v.toFixed(1) + "m" },
-    think: { max: 265000, get: (t, k) => k === "codex" ? t.codexThink : t.claudeThink, fmt: (v) => v >= 1000 ? (v/1000).toFixed(1) + "K" : String(v) },
-    tools: { max: 200, get: (t, k) => k === "codex" ? t.codexTools : t.claudeTools, fmt: (v) => v + " 次" }
-  }[mode];
+  function syncPause(idA, idB) {
+    const a = document.getElementById(idA);
+    const b = document.getElementById(idB);
+    if (a) a.pause();
+    if (b) b.pause();
+  }
 
-  ARENA_TASKS.forEach((t) => {
-    const vc = cfg.get(t, "codex"), vf = cfg.get(t, "claude");
-    const pc = vc === null ? 6 : Math.max(2, Math.min(100, (vc / cfg.max) * 100));
-    const pf = vf === null ? 6 : Math.max(2, Math.min(100, (vf / cfg.max) * 100));
-    el.innerHTML += `
-      <div class="bar-group">
-        <div class="bar-meta">
-          <span>${t.id} · ${t.name}</span>
-          <span style="font-size:11px;color:var(--text-muted);">胜出: ${t.winner}</span>
-        </div>
-        <div class="bar-pair">
-          <div class="bar-line">
-            <span style="color:var(--codex);font-weight:600;">Codex</span>
-            <div class="bar-track"><div class="bar-fill ${vc === null ? 'fail' : 'codex'}" style="width:${pc.toFixed(1)}%"></div></div>
-            <span class="bar-num">${vc === null ? '断流未结' : cfg.fmt(vc)}</span>
-          </div>
-          <div class="bar-line">
-            <span style="color:var(--claude);font-weight:600;">Claude</span>
-            <div class="bar-track"><div class="bar-fill ${vf === null || (t.claudeFail && mode==='score') ? 'fail' : 'claude'}" style="width:${pf.toFixed(1)}%"></div></div>
-            <span class="bar-num">${vf === null ? '断流未结' : cfg.fmt(vf)}</span>
-          </div>
-        </div>
-      </div>`;
+  function syncRestart(idA, idB) {
+    const a = document.getElementById(idA);
+    const b = document.getElementById(idB);
+    if (!a || !b) return;
+    a.currentTime = 0;
+    b.currentTime = 0;
+    a.play().catch(() => {});
+    b.play().catch(() => {});
+  }
+
+  function mountGame(who) {
+    const stage = document.getElementById('stage-' + who + '-r2');
+    if (!stage) return;
+    const src = who === 'codex' ? 'media/codex_r2_game.html' : 'media/claude_r2_game.html';
+    const title = who === 'codex' ? 'Codex 终局防线' : 'Claude 终局防线';
+    stage.innerHTML = `<iframe class="game-iframe" src="${src}" title="${title}" allow="autoplay; fullscreen"></iframe>`;
+  }
+
+  function openLightbox(src, caption) {
+    document.getElementById('lightboxImg').src = src;
+    document.getElementById('lightboxCap').textContent = caption || '';
+    document.getElementById('lightbox').classList.add('open');
+  }
+
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('open');
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeLightbox();
   });
-}
 
-document.getElementById("metricSeg").addEventListener("click", (e) => {
-  const b = e.target.closest("button");
-  if (!b) return;
-  document.querySelectorAll("#metricSeg button").forEach((x) => x.classList.remove("active"));
-  b.classList.add("active");
-  renderMetrics(b.dataset.m);
-});
-
-// ===================== RENDER ARENA TABLE =====================
-function renderTable() {
-  const tbl = document.getElementById("arenaTable");
-  tbl.innerHTML = `
-    <thead>
-      <tr>
-        <th>题目</th>
-        <th>Codex · GPT-6.3-Astra (ultra)</th>
-        <th>Claude · Fable 5.2 (max)</th>
-        <th>胜负判断</th>
-        <th>体验</th>
-      </tr>
-    </thead>
-    <tbody>
-      ${ARENA_TASKS.map((t) => `
-        <tr>
-          <td><strong>${t.id}</strong> · ${t.name}</td>
-          <td><span class="pill pill-codex">${t.codexScore} 分</span><div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">${t.codexNote}</div></td>
-          <td><span class="pill ${t.claudeFail ? 'pill-red' : 'pill-claude'}">${t.claudeScore} 分</span><div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">${t.claudeNote}</div></td>
-          <td><span class="pill ${t.winner==='Codex' ? 'pill-codex' : (t.winner==='Claude' ? 'pill-claude' : 'pill-green')}">${t.winner}</span></td>
-          <td><button class="mac-btn" onclick="switchView('${t.view}')">查看 →</button></td>
-        </tr>`).join("")}
-    </tbody>`;
-  const cards = document.getElementById("arenaCardsMobile");
-  if (cards) {
-    cards.innerHTML = ARENA_TASKS.map((t) => `
-      <div class="m-score-card">
-        <div class="m-score-top">
-          <div><strong>${t.id} · ${t.name}</strong></div>
-          <span class="pill ${t.winner==='Codex' ? 'pill-codex' : (t.winner==='Claude' ? 'pill-claude' : 'pill-green')}">${t.winner}</span>
-        </div>
-        <div class="m-score-pair">
-          <div class="m-score-box">
-            <strong style="color:var(--codex)">Codex · ${t.codexScore} 分</strong>
-            <span>${t.codexNote}</span>
-          </div>
-          <div class="m-score-box">
-            <strong style="color:${t.claudeFail ? 'var(--red)' : 'var(--claude)'}">Claude · ${t.claudeScore} 分</strong>
-            <span>${t.claudeNote}</span>
-          </div>
-        </div>
-        <button class="mac-btn" style="width:100%;justify-content:center;" onclick="switchView('${t.view}')">进入 ${t.id} 成品与实测详情 →</button>
-      </div>`).join("");
+  // Support deep link hash (#r1, #r2, #r3)
+  const initHash = (location.hash || '').replace('#', '');
+  if (VIEW_META[initHash]) {
+    switchView(initHash);
   }
-}
-
-// ===================== SYNC VIDEO CONTROLS =====================
-window.syncVideos = function (group, action) {
-  const v1 = document.getElementById(`vid-${group}-codex`);
-  const v2 = document.getElementById(`vid-${group}-claude`);
-  if (!v1 || !v2) return;
-  if (action === "reset") {
-    v1.pause(); v2.pause();
-    v1.currentTime = 0; v2.currentTime = 0;
-  } else if (action === "pause") {
-    v1.pause(); v2.pause();
-  } else if (action === "play") {
-    const t = Math.min(v1.currentTime || 0, v2.currentTime || 0);
-    v1.currentTime = t; v2.currentTime = t;
-    v1.muted = false; v2.muted = true;
-    const p1 = v1.play(); const p2 = v2.play();
-    if (p1 && p1.catch) p1.catch(() => {});
-    if (p2 && p2.catch) p2.catch(() => {});
-  }
-};
-
-// ===================== SUB-TABS FOR A4 & PHASE 1 =====================
-function bindFrameTabs(tabsId, frameId, openBtnId) {
-  const wrap = document.getElementById(tabsId);
-  const frame = document.getElementById(frameId);
-  const openBtn = document.getElementById(openBtnId);
-  wrap.addEventListener("click", (e) => {
-    const b = e.target.closest(".stage-tab");
-    if (!b) return;
-    wrap.querySelectorAll(".stage-tab").forEach((x) => x.classList.remove("active"));
-    b.classList.add("active");
-    frame.src = b.dataset.src;
-    openBtn.href = b.dataset.src;
-  });
-}
-bindFrameTabs("a4Tabs", "a4Frame", "a4OpenBtn");
-bindFrameTabs("p1Tabs", "p1Frame", "p1OpenBtn");
-
-// ===================== LIGHTBOX =====================
-window.openLightbox = function (src) {
-  document.getElementById("lightboxImg").src = src;
-  document.getElementById("lightbox").classList.add("open");
-};
-
-// ===================== INIT =====================
-renderRadar();
-renderMetrics("score");
-renderTable();
 </script>
 </body>
 </html>
