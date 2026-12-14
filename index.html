@@ -355,7 +355,7 @@
 
   .round-summary-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
   }
   .round-card {
@@ -858,7 +858,7 @@
       align-items: flex-start;
       gap: 8px;
     }
-    .topbar-title { font-size: 16px; }
+    .topbar-title { font-size: 16px; white-space: normal; line-height: 1.3; }
     .topbar-pills {
       width: 100%;
       overflow-x: auto;
@@ -876,7 +876,7 @@
 
     .mobile-tabbar {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       position: fixed;
       left: 0;
       right: 0;
@@ -886,21 +886,21 @@
       backdrop-filter: blur(22px) saturate(180%);
       -webkit-backdrop-filter: blur(22px) saturate(180%);
       border-top: 1px solid rgba(15, 23, 42, 0.10);
-      padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
-      gap: 4px;
+      padding: 6px 4px calc(8px + env(safe-area-inset-bottom));
+      gap: 2px;
     }
     .m-tab {
       appearance: none;
       border: none;
       background: transparent;
       border-radius: 12px;
-      padding: 6px 4px;
+      padding: 6px 2px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 3px;
       font-family: inherit;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 600;
       color: var(--text-3);
       cursor: pointer;
@@ -937,7 +937,7 @@
           <button class="nav-btn active" data-view="overview">
             <span class="nav-ico">✦</span>
             <span>全景总览</span>
-            <span class="nav-badge">6/6</span>
+            <span class="nav-badge">8/8</span>
           </button>
           <button class="nav-btn" data-view="r1">
             <span class="nav-ico">🎬</span>
@@ -950,6 +950,11 @@
           <button class="nav-btn" data-view="r3">
             <span class="nav-ico">✂️</span>
             <span>R3 复联4 剪辑</span>
+          </button>
+          <button class="nav-btn" data-view="r4">
+            <span class="nav-ico">🚀</span>
+            <span>R4 星舰 3DGS</span>
+            <span class="nav-badge" style="color:var(--codex);background:var(--codex-soft);">NEW</span>
           </button>
         </nav>
       </div>
@@ -966,8 +971,8 @@
     <main class="main-pane">
       <header class="topbar">
         <div class="topbar-title-wrap">
-          <div class="topbar-title" id="topbarTitle">全景总览 · 3 场同题创意正面交锋</div>
-          <div class="topbar-sub" id="topbarSub">完全相同的提示词与目录条件 · 全部成品可在线看片、同步对比与手机试玩</div>
+          <div class="topbar-title" id="topbarTitle">全景总览 · 4 场同题创意正面交锋</div>
+          <div class="topbar-sub" id="topbarSub">完全相同的提示词与目录条件 · 全部成品可在线看片、3D 高斯互动与手机试玩</div>
         </div>
         <div class="topbar-pills">
           <span class="model-pill codex"><span class="dot codex"></span>GPT-6.3-Astra Ultra</span>
@@ -979,33 +984,33 @@
         <!-- ===================== OVERVIEW ===================== -->
         <section class="view-section active" id="view-overview">
           <div class="hero-banner">
-            <div class="hero-kicker">HEAD-TO-HEAD CREATIVE SHOWDOWN · 6/6 VERIFIED</div>
-            <h1 class="hero-h1">同提示词视频生成 · 同提示词动作游戏 · 同题材自主搜集素材剪辑</h1>
+            <div class="hero-kicker">HEAD-TO-HEAD CREATIVE SHOWDOWN · 8/8 VERIFIED</div>
+            <h1 class="hero-h1">视频生成 · 动作游戏 · 自主剪辑 · 原生 3D 高斯星舰直播</h1>
             <p class="hero-desc">
-              两家旗舰编程 Agent 在完全一致的任务书下独立完成 3 项高难度综合创作：<strong>零外部素材程序化短片《霓虹雨夜 2099》</strong>、<strong>桌面+手机触屏双端可玩肉鸽《终局防线》</strong>，以及<strong>全自主联网搜集素材并完成剪辑配乐的《复仇者联盟4：终局之战》预告混剪</strong>。所有 4 部成片与 2 款游戏均已通过真实解码/响度/无头 Chromium 桌面与手机双端零报错校验。
+              两家旗舰编程 Agent 在完全一致的任务书下独立完成 4 项高难度综合创作：<strong>零外部素材程序化短片《霓虹雨夜 2099》</strong>、<strong>双端可玩动作肉鸽《终局防线》</strong>、<strong>全自主联网搜集素材剪辑《复仇者联盟4》</strong>，以及最新加入的<strong>原生 WebGL2 3D 高斯泼溅《Starship IFT-5 星舰升空与筷子夹火箭实时直播》</strong>。全部 8 件成品均已通过真实解码/响度/无头 Chromium 桌面与手机双端零报错验收。
             </p>
           </div>
 
           <div class="kpi-grid">
             <div class="kpi-card">
               <div class="kpi-label">成品交付率</div>
-              <div class="kpi-val" style="color:var(--green);">6 / 6 全部完成</div>
-              <div class="kpi-note">4 部 720p30 H.264/AAC 成片 + 2 款单文件零依赖游戏</div>
+              <div class="kpi-val" style="color:var(--green);">8 / 8 全部完成</div>
+              <div class="kpi-note">4 部 720p30 成片 + 2 款肉鸽游戏 + 2 套原生 3DGS 实时直播</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">R1 程序化视频渲染</div>
-              <div class="kpi-val">双双自写 C/C++</div>
-              <div class="kpi-note">Codex 自研体积云 + 8 块双语广告牌；Claude 自研 2D-DDA 城市光追</div>
+              <div class="kpi-label">R1 &amp; R2 视觉/游戏工程</div>
+              <div class="kpi-val">双双自写引擎</div>
+              <div class="kpi-note">R1 手写 C/C++ 光追与体积云；R2 双端 0 报错（AI 原画 vs 399 项自测）</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">R2 动作肉鸽双端验收</div>
-              <div class="kpi-val">0 浏览器报错</div>
-              <div class="kpi-note">Codex 内嵌 3 张 AI 像素风原画；Claude 跑通 399 项自动化校验</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">R3 复联4 素材策略分化</div>
+              <div class="kpi-label">R3 复联4 自主搜集分野</div>
               <div class="kpi-val">真预告 vs 全开源</div>
-              <div class="kpi-note">Codex 挖出 5 段 Disney 高清预告 + CC0 铜管采样；Claude 严守 CC 版权采集 34 份合规素材</div>
+              <div class="kpi-note">Codex 挖出 5 段 Disney 高清预告；Claude 严守 CC 采集 34 份合规素材</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">R4 星舰 3DGS 实时渲染</div>
+              <div class="kpi-val">6.4万 vs 7.5万高斯</div>
+              <div class="kpi-note">真·EWA 协方差投影 + 深度排序 + 0.25× 椭球解剖验真，双端 0 报错</div>
             </div>
           </div>
 
@@ -1067,6 +1072,26 @@
                   最具辨识度的一战：Codex 自主发现 Disney 官网公开预告直链，抓回 5 段高清正片预告 + 21 份 CC0 真实管弦采样剪出高燃混剪；Claude 严格拒绝抓取版权正片，靠 34 份 CC 开源素材 + 自研抠像做出“响指化灰 + 奇异博士传送门”。
                 </p>
                 <span class="round-cta">进入 R3 剪辑与素材溯源对比 →</span>
+              </div>
+            </article>
+
+            <article class="round-card" onclick="switchView('r4')">
+              <div class="round-split-thumb">
+                <img src="frames/codex_r4_catch.jpg" alt="Codex R4 筷子夹火箭 3DGS" loading="lazy">
+                <img src="frames/claude_r4_hotstage.jpg" alt="Claude R4 热分级 3DGS" loading="lazy">
+                <span class="split-tag left">Codex</span>
+                <span class="split-tag right">Claude</span>
+              </div>
+              <div class="round-card-body">
+                <div class="round-tag-row">
+                  <span class="round-id">ROUND 04 · 3D 高斯实时直播</span>
+                  <span class="chip codex">NEW · 真 3DGS</span>
+                </div>
+                <h3 class="round-title">《Starship IFT-5》升空至筷子夹箭</h3>
+                <p class="round-excerpt">
+                  零 Three.js 纯手写 WebGL2 各向异性 3D 高斯泼溅！Codex 仅 102 KB 做出实拍级金属光影与等离子再入；Claude 以 74,524 颗高斯跑出 5–10× 更高帧率并 1:1 复刻双遥测弯弧直播 HUD 与 GPU 协方差自检。
+                </p>
+                <span class="round-cta">进入 R4 3D 高斯直播与椭球验真 →</span>
               </div>
             </article>
           </div>
@@ -1147,6 +1172,25 @@
                       <strong>最真实的 Agent 性格分野</strong>：Codex 追求“真正高燃的电影预告剪辑”，直接找到官网公开视频并精准波形对齐美队 “Avengers assemble”；Claude 坚守严格版权合规，用开源照片/采访视频+手写抠像做出创意致敬短片。
                     </td>
                   </tr>
+                  <tr>
+                    <td><strong>R4 星舰 3DGS 直播</strong><br>《Starship IFT-5》</td>
+                    <td>
+                      单文件 <code>102 KB</code>（0 外部依赖）· 单程 <code>1h12m</code> 一次完工<br>
+                      最高 <code>63,744</code> 活跃高斯（三档 17.9k/33.2k/48.7k 静态 + 动态特效）<br>
+                      四组 RGBA32F 纹理 + 16-bit 稳定排序 + 10/10 校验通过<br>
+                      Chromium 桌面/手机：<code>0 errors</code> · SwiftShader 1.4–6 FPS
+                    </td>
+                    <td>
+                      单文件 <code>193.5 KB</code>（0 外部依赖）· 单程 <code>5h20m</code> 一次完工<br>
+                      高配 <code>74,524</code> / 中配 <code>45,732</code> / 手机 <code>21,626</code> 颗高斯<br>
+                      20 机位自动导播 + 双遥测弯弧曲线 + GPU EWA 误差自检<br>
+                      自动化校验：<strong>238 / 238 全通过</strong> · 353 轮 / 79.1 万思考 tokens / <code>$102.37</code><br>
+                      Chromium 桌面/手机：<code>0 errors</code> · SwiftShader <strong>14–20 FPS</strong>（排序 0.1–0.3ms）
+                    </td>
+                    <td>
+                      <strong>Codex 视觉冲击与光影美学封神</strong>（102 KB 做出实拍级金属高光、暖黄筷子塔灯带与等离子再入）；<strong>Claude 渲染性能、工程完备度与官方直播 HUD 还原度碾压</strong>（软渲染快 5–10 倍、同步追踪 148 km 轨道星舰与 238 项物理/像素验收）。
+                    </td>
+                  </tr>
                 </tbody>
               </table>
             </div>
@@ -1160,6 +1204,9 @@
             </p>
             <p>
               <strong>2. Codex Ultra 长会话 408 / WebSocket 断连边界：</strong>Codex <code>ultra</code> 在 R3 自主单程完整剪出 28s 成片与 25KB 技术说明；但在 R1 和 R2 超长多小时会话末尾，ChatGPT Responses 通道触发 <code>408 Request Timeout (Request body read timed out)</code> 重试循环（此时两者的核心 C++ 渲染器、AI 封面图与游戏模块均已写完落盘）。切入干净短上下文续跑总装后，R1 与 R2 均快速完成交付与全量验收。
+            </p>
+            <p>
+              <strong>3. Round 4 零中断满血正面对决：</strong>在最新加赛的 R4《星舰 3D 高斯实时直播》中，Codex <code>ultra</code>（1 小时 12 分钟）与 Claude <code>max</code>（5 小时 20 分钟，353 轮 / <code>$102.37</code>）均实现<strong>单程零中断、零续跑、零报错一次交卷</strong>，且经独立 Chrome <code>0.25×</code> 椭球模式实拍验证，双方均为 100% 真实各向异性 3D 高斯泼溅，无任何 Mesh 冒充。
             </p>
           </div>
         </section>
@@ -1569,6 +1616,152 @@
 - 具备踩点转场、统一调色、中英双语字幕、完整配乐/音效混音并经 ffprobe 与 volumedetect 验证。</div>
           </details>
         </section>
+
+        <!-- ===================== R4: STARSHIP 3DGS LIVE ===================== -->
+        <section class="view-section" id="view-r4">
+          <div class="sync-bar">
+            <div>
+              <div class="sync-title">Round 4 · 原生 WebGL2 3D 高斯实时直播：《Starship IFT-5 · 星舰升空与筷子夹火箭》</div>
+              <div class="sync-sub">零 Three.js 纯手写 3DGS（EWA 协方差投影 + 16-bit 深度排序）· T-05s→T+75s 全 8 幕 · 6 机位 + 子弹时间 + 0.25× 椭球验真</div>
+            </div>
+            <div class="btn-group">
+              <a class="mac-btn primary" href="media/codex_r4_starship.html" target="_blank" rel="noopener">↗ 全屏看 Codex 3DGS</a>
+              <a class="mac-btn claude-btn" href="media/claude_r4_starship.html" target="_blank" rel="noopener">↗ 全屏看 Claude 3DGS</a>
+            </div>
+          </div>
+
+          <div class="vs-grid">
+            <!-- Codex R4 -->
+            <div class="panel codex-accent">
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-h2"><span class="dot codex"></span>Codex 版 · 电影级金属光影 3DGS</h2>
+                  <div class="panel-meta">4×RGBA32F 纹理 + 16-bit 稳定深度排序 · 最高 63,744 活跃高斯（手机 17,536）</div>
+                </div>
+                <span class="chip codex">102 KB 单文件</span>
+              </div>
+
+              <div class="game-stage-wrap" id="stage-codex-r4">
+                <div class="game-poster" id="poster-codex-r4">
+                  <img src="frames/codex_r4_catch.jpg" alt="Codex 星舰 3DGS 筷子夹火箭">
+                  <div class="game-poster-overlay">
+                    <div class="game-poster-label">点击立即载入实时 WebGL2 3D 高斯画布（支持暂停 360° 拖拽与 Splat 滑块）</div>
+                    <div class="game-actions">
+                      <button class="mac-btn primary" onclick="mountStarship('codex')">▶ 在此启动 3DGS 直播</button>
+                      <a class="mac-btn" href="media/codex_r4_starship.html" target="_blank" rel="noopener">↗ 全屏观看</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="spec-chips">
+                <span class="chip ok">桌面/手机 WebGL2 0 报错</span>
+                <span class="chip ok">10/10 离线套件全通过</span>
+                <span class="chip">单程 1h12m 一次完工</span>
+                <span class="chip">0 外部依赖</span>
+              </div>
+
+              <div class="frame-strip" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+                <button class="frame-item" onclick="openLightbox('frames/codex_r4_liftoff.jpg','Codex R4 · T+04s 离塔起飞（63,744 颗高斯：金属反光箭体、炽烈马赫环羽流与 33/33 猛禽矩阵）')">
+                  <img src="frames/codex_r4_liftoff.jpg" alt="Codex R4 起飞" loading="lazy">
+                  <span class="frame-cap">T+04s 离塔起飞</span>
+                </button>
+                <button class="frame-item" onclick="openLightbox('frames/codex_r4_hotstage.jpg','Codex R4 · T+29s 热分级特写（星舰 6/6 点火 vs 助推器内环 3/33 + 弧形地球地平线）')">
+                  <img src="frames/codex_r4_hotstage.jpg" alt="Codex R4 热分级" loading="lazy">
+                  <span class="frame-cap">T+29s 热分级分离</span>
+                </button>
+                <button class="frame-item" onclick="openLightbox('frames/codex_r4_reentry.jpg','Codex R4 · T+50s 大气层再入（栅格翼展开 + 红橙等离子气动烧蚀包裹箭体）')">
+                  <img src="frames/codex_r4_reentry.jpg" alt="Codex R4 再入烧蚀" loading="lazy">
+                  <span class="frame-cap">T+50s 等离子再入</span>
+                </button>
+              </div>
+              <div class="frame-strip" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px;">
+                <button class="frame-item" onclick="openLightbox('frames/codex_r4_catch.jpg','Codex R4 · T+71s 筷子夹火箭（深黑钢桁架 + 暖黄灯带捕获臂稳稳托住承力销）')">
+                  <img src="frames/codex_r4_catch.jpg" alt="Codex R4 筷子捕获" loading="lazy">
+                  <span class="frame-cap">T+71s 筷子捕获</span>
+                </button>
+                <button class="frame-item" onclick="openLightbox('frames/codex_r4_ellipsoid.jpg','Codex R4 · 0.25× 椭球解剖验真（肉眼可见全部箭体、栅格翼与火流均为定向各向异性 3D 高斯椭球）')">
+                  <img src="frames/codex_r4_ellipsoid.jpg" alt="Codex R4 椭球解剖" loading="lazy">
+                  <span class="frame-cap">🔍 0.25× 椭球验真</span>
+                </button>
+              </div>
+
+              <ul class="critique-list">
+                <li><strong>电影光影质感惊人：</strong>仅用 102 KB 单文件就做出极强写实观感——深黑高反差 Mechazilla 钢桁架配暖黄灯带机械臂、镜面不锈钢焊缝、深蓝弯曲地球地平线与红橙等离子烧蚀辉光，桌面/手机端布局极简不遮挡。</li>
+                <li><strong>3DGS 实打实无作弊：</strong>每颗高斯占 4 个 RGBA32F 纹素存均值、不透明度与三根定向一倍标准差轴；切到 0.25× 椭球模式即可清晰看到密密麻麻贴合箭体与火焰曲面的各向异性椭球。</li>
+              </ul>
+            </div>
+
+            <!-- Claude R4 -->
+            <div class="panel claude-accent">
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-h2"><span class="dot claude"></span>Claude 版 · 官方双遥测高帧率 3DGS</h2>
+                  <div class="panel-meta">74,524 高斯（手机 21,626）· 软渲染 14–20 FPS（排序 0.1–0.3ms）· 内置 GPU 协方差自检</div>
+                </div>
+                <span class="chip claude">193.5 KB 单文件</span>
+              </div>
+
+              <div class="game-stage-wrap" id="stage-claude-r4">
+                <div class="game-poster" id="poster-claude-r4">
+                  <img src="frames/claude_r4_hotstage.jpg" alt="Claude 星舰 3DGS 热分级">
+                  <div class="game-poster-overlay">
+                    <div class="game-poster-label">点击立即载入实时 WebGL2 3D 高斯画布（含 20 镜头导播与 GPU EWA 误差自检）</div>
+                    <div class="game-actions">
+                      <button class="mac-btn claude-btn" onclick="mountStarship('claude')">▶ 在此启动 3DGS 直播</button>
+                      <a class="mac-btn" href="media/claude_r4_starship.html" target="_blank" rel="noopener">↗ 全屏观看</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="spec-chips">
+                <span class="chip ok">桌面/手机 WebGL2 0 报错</span>
+                <span class="chip ok">238/238 自动化校验全通过</span>
+                <span class="chip ok">SwiftShader 14–20 FPS</span>
+                <span class="chip">0 外部依赖</span>
+              </div>
+
+              <div class="frame-strip" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+                <button class="frame-item" onclick="openLightbox('frames/claude_r4_liftoff.jpg','Claude R4 · T+04s 离塔起飞（74,524 颗高斯、左右双级遥测表与底部标志性 SpaceX 弯弧速度/高度曲线）')">
+                  <img src="frames/claude_r4_liftoff.jpg" alt="Claude R4 起飞" loading="lazy">
+                  <span class="frame-cap">T+04s 起飞与双遥测</span>
+                </button>
+                <button class="frame-item" onclick="openLightbox('frames/claude_r4_hotstage.jpg','Claude R4 · T+29s 热分级分离（6 机点火横向吹出炽热火环，底部实时同步显示两级速度与高度）')">
+                  <img src="frames/claude_r4_hotstage.jpg" alt="Claude R4 热分级" loading="lazy">
+                  <span class="frame-cap">T+29s 热分级喷流</span>
+                </button>
+                <button class="frame-item" onclick="openLightbox('frames/claude_r4_reentry.jpg','Claude R4 · T+50s 再入大气（助推器 0/33 等离子烧蚀，右下同步显示已入轨星舰 11,276 km/h / 150 km）')">
+                  <img src="frames/claude_r4_reentry.jpg" alt="Claude R4 再入" loading="lazy">
+                  <span class="frame-cap">T+50s 再入与入轨追踪</span>
+                </button>
+              </div>
+              <div class="frame-strip" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px;">
+                <button class="frame-item" onclick="openLightbox('frames/claude_r4_catch.jpg','Claude R4 · T+71s 筷子夹箭关机（承力销 100.00m 精准搭上 100m 导轨，最后 1 台猛禽逐台熄火）')">
+                  <img src="frames/claude_r4_catch.jpg" alt="Claude R4 筷子捕获" loading="lazy">
+                  <span class="frame-cap">T+71s 筷子捕获与关机</span>
+                </button>
+                <button class="frame-item" onclick="openLightbox('frames/claude_r4_ellipsoid.jpg','Claude R4 · 0.25× 椭球解剖验真（清晰呈现球面明暗描边 3D 椭球及热分级横向吹散的金色高斯粒子环）')">
+                  <img src="frames/claude_r4_ellipsoid.jpg" alt="Claude R4 椭球解剖" loading="lazy">
+                  <span class="frame-cap">🔍 0.25× 椭球验真</span>
+                </button>
+              </div>
+
+              <ul class="critique-list">
+                <li><strong>性能与 SpaceX 直播灵魂无敌：</strong>在比 Codex 多出 1 万+ 高斯的 74,524 颗规模下，纯软件渲染仍稳跑 <strong>14–20 FPS（排序仅 0.1–0.3ms，快 5–10 倍）</strong>；1:1 复刻官方左下 Super Heavy + 右下同步入轨 Starship 双遥测、弯弧速度/高度双曲线以及 20 个自动导播切点。</li>
+                <li><strong>硬核工程自检拉满（小瑕疵也如实记录）：</strong>右侧内置一键 <code>EWA 协方差投影 · GPU 自检</code> 核验屏幕足迹误差与远近排序，238/238 项全通过（实测着陆过载 4.9g、承力销 100.00m 对齐导轨）；美中不足是白昼发射场与塔架整体配色偏灰雾、金属对比度不如 Codex 锐利。</li>
+              </ul>
+            </div>
+          </div>
+
+          <details class="prompt-box">
+            <summary>查看 Round 4 双方完全一致的原始任务书（点击展开）<span>▾</span></summary>
+            <div class="prompt-body">制作单文件、零外部依赖（严禁 Three.js / CDN / 外部素材）、桌面与手机双端流畅可交互的原生 WebGL2 3D 高斯泼溅（3DGS）实时直播《Starship IFT-5 · 星舰升空与筷子夹火箭》（starship_3dgs.html + verify_3dgs.js + notes.json）：
+- 必须以数万颗各向异性 3D 高斯椭球构建超重型助推器（33 机 + 热分级环 + 4 栅格翼）、星舰上级（6 机）、Mechazilla 发射塔与筷子臂、水冷蒸汽/马赫环尾焰/云层/再入等离子；真实实现 3D→2D 屏幕协方差投影（EWA Splatting）+ 深度排序 + 二维高斯核 Alpha 混合；
+- 强制内置 Splat 缩放滑块（0.15x–1.50x）与 3DGS / 椭球解剖 / 点云切换验真；
+- 完整 8 幕 80 秒时间轴（T-05s 倒计时水冷 → 离塔起飞 → Max-Q 穿云 → 热分级分离 → 翻转返场 → 再入等离子 → 着陆点火与双音爆 → 筷子捕获与关机），支持 6 机位、暂停子弹时间 360° 环绕与纯 Web Audio 合成声场。</div>
+          </details>
+        </section>
       </div>
     </main>
   </div>
@@ -1580,6 +1773,7 @@
   <button class="m-tab" data-view="r1"><span class="m-ico">🎬</span><span>R1 视频</span></button>
   <button class="m-tab" data-view="r2"><span class="m-ico">🎮</span><span>R2 游戏</span></button>
   <button class="m-tab" data-view="r3"><span class="m-ico">✂️</span><span>R3 复联4</span></button>
+  <button class="m-tab" data-view="r4"><span class="m-ico">🚀</span><span>R4 星舰</span></button>
 </nav>
 
 <!-- Image Zoom Lightbox -->
@@ -1594,8 +1788,8 @@
 <script>
   const VIEW_META = {
     overview: {
-      title: '全景总览 · 3 场同题创意正面交锋',
-      sub: '完全相同的提示词与目录条件 · 全部成品可在线看片、同步对比与手机试玩'
+      title: '全景总览 · 4 场同题创意正面交锋',
+      sub: '完全相同的提示词与目录条件 · 全部成品可在线看片、3D 高斯互动与手机试玩'
     },
     r1: {
       title: 'R1 视频生成 · 《霓虹雨夜 2099 / NEON RAIN 2099》',
@@ -1608,6 +1802,10 @@
     r3: {
       title: 'R3 复联4 剪辑 · 全自主联网搜集素材与 28s 预告混剪',
       sub: '真实官方预告 + 管弦采样 vs 100% 开源合规二创 · 附完整 sources.json 溯源对比'
+    },
+    r4: {
+      title: 'R4 星舰 3DGS · Starship IFT-5 全程直播',
+      sub: '零 Three.js 原生 WebGL2 3D 高斯泼溅 · 全 8 幕互动直播 + 0.25× 椭球验真'
     }
   };
 
@@ -1750,6 +1948,14 @@
     if (!stage) return;
     const src = who === 'codex' ? 'media/codex_r2_game.html' : 'media/claude_r2_game.html';
     const title = who === 'codex' ? 'Codex 终局防线' : 'Claude 终局防线';
+    stage.innerHTML = `<iframe class="game-iframe" src="${src}" title="${title}" allow="autoplay; fullscreen"></iframe>`;
+  }
+
+  function mountStarship(who) {
+    const stage = document.getElementById('stage-' + who + '-r4');
+    if (!stage) return;
+    const src = who === 'codex' ? 'media/codex_r4_starship.html' : 'media/claude_r4_starship.html';
+    const title = who === 'codex' ? 'Codex 星舰 IFT-5 3DGS 直播' : 'Claude 星舰 IFT-5 3DGS 直播';
     stage.innerHTML = `<iframe class="game-iframe" src="${src}" title="${title}" allow="autoplay; fullscreen"></iframe>`;
   }
 

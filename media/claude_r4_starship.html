@@ -1,0 +1,2618 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Starship IFT-5 · 星舰升空与筷子夹火箭 · WebGL2 3DGS Live</title>
+<style>
+:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--ln:rgba(255,255,255,.28);--dim:rgba(255,255,255,.58)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;overscroll-behavior:none;
+  font-family:"DIN Alternate","Bahnschrift","Avenir Next Condensed","Helvetica Neue",Helvetica,Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+#gl.drag{cursor:grabbing}
+#hud{position:fixed;inset:0;pointer-events:none;font-variant-numeric:tabular-nums}
+#hud button,#hud input,#timeline,#panel,#transport{pointer-events:auto}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation}
+#top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
+  padding:calc(12px + var(--st)) calc(18px + var(--sr)) 26px calc(18px + var(--sl));background:linear-gradient(to bottom,rgba(0,0,0,.6),rgba(0,0,0,0))}
+.lhs{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;max-width:62%}
+.brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;letter-spacing:.2em;font-size:12px;text-transform:uppercase;max-width:100%}
+.brand b{font-size:19px;font-weight:600;letter-spacing:.34em}
+.brand span{color:var(--dim)}
+.brand em{flex-basis:100%;font-style:normal;font-size:10px;letter-spacing:.16em;color:var(--dim)}
+.live{font-style:normal;font-size:10px;letter-spacing:.14em;padding:2px 7px 2px 16px;border:1px solid var(--ln);border-radius:2px;position:relative}
+.live:before{content:"";position:absolute;left:6px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#ff3b30;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.stats{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:10px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;white-space:nowrap}
+.stats b{color:#fff;font-size:15px;font-weight:500;letter-spacing:.04em;margin-left:6px}
+.stats .row{display:flex;gap:14px;align-items:baseline}
+#camTag{font-size:10px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#camTag b{color:#fff;font-weight:500}
+#toast{position:absolute;left:calc(50% + var(--shift,0px));top:var(--ctop,74px);transform:translateX(-50%);text-align:center;opacity:0;white-space:nowrap;max-width:calc(100% - var(--pw,0px) - 16px);text-shadow:0 1px 10px rgba(0,0,0,.8);transition:left .25s}
+#toast b{display:block;font-size:17px;font-weight:500;letter-spacing:.3em;text-transform:uppercase;padding-left:.3em}
+#toast span{display:block;font-size:12px;letter-spacing:.2em;color:rgba(255,255,255,.8);margin-top:3px}
+#toast:before,#toast:after{content:"";display:block;height:1px;margin:0 auto 7px;width:100%;background:linear-gradient(to right,transparent,#fff,transparent)}
+#toast:after{margin:7px auto 0}
+#banner{position:absolute;left:calc(50% + var(--shift,0px));top:var(--ctop,74px);transform:translateX(-50%);text-align:center;opacity:0;white-space:nowrap;max-width:calc(100% - var(--pw,0px) - 16px);padding:16px 34px;
+  background:rgba(0,0,0,.42);border-top:1px solid #fff;border-bottom:1px solid #fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);visibility:hidden}
+#banner.on{opacity:1;visibility:visible;transition:opacity .5s}
+#banner b{display:block;font-size:30px;font-weight:600;letter-spacing:.3em;padding-left:.3em}
+#banner span{display:block;font-size:17px;letter-spacing:.44em;padding-left:.44em;margin-top:6px}
+#banner small{display:block;font-size:12px;letter-spacing:.3em;color:var(--dim);margin-top:8px}
+#bottom{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr auto 1fr;grid-template-areas:"b c s" "t t t";align-items:end;column-gap:18px;
+  padding:60px calc(22px + var(--sr)) calc(8px + var(--sb)) calc(22px + var(--sl));background:linear-gradient(to top,rgba(0,0,0,.9) 0,rgba(0,0,0,.6) 52%,rgba(0,0,0,0) 100%)}
+.tel{display:flex;align-items:center;gap:14px;min-width:0}
+#telB{grid-area:b}#telS{grid-area:s;justify-content:flex-end}
+.eng{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;white-space:nowrap}
+.eng svg{width:104px;height:104px;display:block;overflow:visible}
+#telS .eng svg{width:78px;height:78px}
+.eng b{color:#fff;font-weight:500}.eng i{font-style:normal}
+.short{display:none}
+.gauge{position:relative;width:96px;height:96px;flex:none}
+.gauge svg{width:100%;height:100%;display:block;transform:rotate(135deg)}
+.gauge circle{fill:none;stroke-width:3;stroke-linecap:butt}
+.gauge .tr{stroke:rgba(255,255,255,.2)}
+.gauge .va{stroke:#fff;transition:stroke-dashoffset .12s linear}
+.gauge div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.gauge b{font-size:23px;font-weight:300;letter-spacing:.01em}
+.gauge small{font-size:9px;letter-spacing:.16em;color:var(--dim);margin-top:4px}
+.gauge label{position:absolute;left:0;right:0;bottom:1px;text-align:center;font-size:8.5px;letter-spacing:.2em;color:var(--dim)}
+#clock{grid-area:c;text-align:center;padding-bottom:2px;min-width:230px}
+#tPlus{font-size:42px;font-weight:300;letter-spacing:.07em;line-height:1}
+#stName{font-size:11px;letter-spacing:.2em;color:rgba(255,255,255,.82);margin:6px 0 8px;text-transform:uppercase;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#stName b{font-weight:500;color:#fff}
+#transport{display:inline-flex;align-items:center;gap:6px}
+.btn{height:28px;min-width:30px;padding:0 9px;border:1px solid var(--ln);border-radius:2px;font-size:11px;letter-spacing:.1em;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  background:rgba(0,0,0,.35);color:#fff;white-space:nowrap;transition:background .12s,color .12s,border-color .12s}
+.btn:hover{border-color:#fff}
+.btn.on{background:#fff;color:#000;border-color:#fff}
+.btn svg{width:12px;height:12px;fill:currentColor;display:block}
+#timeline{grid-area:t;height:104px;margin-top:2px;position:relative;cursor:pointer;touch-action:none}
+#timeline svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+#timeline text{font-size:9px;letter-spacing:.13em;fill:rgba(255,255,255,.55);text-anchor:middle;text-transform:uppercase}
+#timeline text.on{fill:#fff}
+#timeline .pf{fill:none;stroke:#fff;stroke-linejoin:round}#timeline .pv{stroke-dasharray:1.6 2.6}#timeline .dim{opacity:.26}
+#timeline text.lg{font-size:8px;letter-spacing:.1em;fill:rgba(255,255,255,.7)}
+#snd{position:absolute;left:calc(50% + var(--shift,0px));bottom:calc(var(--hudh,200px) + 16px + var(--sb));transform:translateX(-50%);font-size:10.5px;letter-spacing:.16em;padding:6px 13px 6px 11px;border:1px solid var(--ln);border-radius:20px;
+  background:rgba(0,0,0,.5);white-space:nowrap;cursor:pointer;pointer-events:auto;display:none;align-items:center;gap:7px}
+#snd.on{display:inline-flex}#snd svg{width:12px;height:12px;fill:#fff}
+#panel{position:absolute;right:calc(14px + var(--sr));top:calc(74px + var(--st));width:276px;max-height:calc(100% - 90px - var(--st) - var(--hudh,200px));overflow:auto;background:rgba(6,8,12,.62);border:1px solid rgba(255,255,255,.16);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:11px;scrollbar-width:thin}
+#panel h3{margin:0;padding:8px 10px;font-size:10px;font-weight:500;letter-spacing:.2em;display:flex;justify-content:space-between;align-items:center;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.12)}
+#panel h3 i{font-style:normal;transition:transform .2s;color:var(--dim)}
+#panel.shut h3 i{transform:rotate(-90deg)}
+#panel.shut .body{display:none}
+#panel.shut{width:auto;min-width:112px}
+#panel section{padding:8px 10px 9px;border-bottom:1px solid rgba(255,255,255,.08)}
+#panel section:last-child{border-bottom:0}
+#panel h4{margin:0 0 6px;font-size:9px;font-weight:400;letter-spacing:.18em;color:var(--dim);text-transform:uppercase;display:flex;justify-content:space-between}
+#panel h4 b{color:#fff;font-weight:500;letter-spacing:.04em}
+.grid{display:grid;gap:4px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+#panel .btn{height:auto;min-height:30px;padding:4px 2px;font-size:10.5px;letter-spacing:.02em;line-height:1.15;flex-direction:column;gap:1px;white-space:normal;text-align:center}
+#panel .btn small{font-size:8.5px;letter-spacing:.1em;opacity:.7;text-transform:uppercase}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:none;margin:2px 0 4px;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:rgba(255,255,255,.35)}
+input[type=range]::-moz-range-track{height:2px;background:rgba(255,255,255,.35)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;margin-top:-6px;border:0}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:0}
+#selfOut{margin-top:6px;font-size:9.5px;line-height:1.45;color:var(--dim);letter-spacing:.03em;min-height:13px;word-break:break-word}
+#selfOut b{color:#7dffb0;font-weight:500}#selfOut u{color:#ff8a80;text-decoration:none}
+#panelBtn{display:none}
+#hint{font-size:10px;letter-spacing:.12em;color:rgba(255,255,255,.5);line-height:1.7;transition:opacity 1s}
+#hint.gone{display:none}
+#fallback{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:15px;letter-spacing:.08em;line-height:1.8;background:#05070a;z-index:9}
+#loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#000;z-index:8;letter-spacing:.3em;font-size:12px;transition:opacity .3s}
+#loading b{font-size:22px;font-weight:600;letter-spacing:.5em;padding-left:.5em}
+#loading.off{opacity:0;pointer-events:none}
+
+/* ---- medium layout: small laptop / tablet-landscape windows (821 – 1279 px wide) ---- */
+@media (min-width:821px) and (max-width:1279px) and (min-height:521px){
+  #bottom{column-gap:10px;padding-left:calc(14px + var(--sl));padding-right:calc(14px + var(--sr))}
+  .tel{gap:8px}.eng{font-size:8px;letter-spacing:.1em}.eng svg{width:76px;height:76px}#telS .eng svg{width:58px;height:58px}
+  .gauge{width:72px;height:72px}.gauge b{font-size:18px}.gauge small{font-size:8px;margin-top:3px}.gauge label{font-size:7.5px;letter-spacing:.14em;bottom:0}
+  #clock{min-width:0}#tPlus{font-size:36px}#stName{font-size:10px;letter-spacing:.14em}
+  #stName .full{display:none}#stName .short{display:inline}
+}
+/* ---- compact layout: phones (<= 820px wide) and short landscape screens ---- */
+@media (max-width:820px),(max-height:520px){
+  #top{padding:calc(8px + var(--st)) calc(10px + var(--sr)) 18px calc(10px + var(--sl))}
+  .lhs{gap:4px;max-width:none;flex:1 1 0}
+  .brand{font-size:9.5px;letter-spacing:.14em;gap:1px 7px;align-items:center}.brand b{font-size:14px;letter-spacing:.24em}.brand em{display:none}.brand span{order:3;flex-basis:100%;white-space:nowrap}
+  .live{order:2;font-size:8px;padding:1px 5px 1px 13px}.live:before{left:4px;width:5px;height:5px;margin-top:-2.5px}
+  .stats{font-size:8.5px;letter-spacing:.1em}.stats b{font-size:12px;margin-left:4px}.stats .row{gap:8px}#sVis{display:none}
+  #camTag{font-size:8.5px;letter-spacing:.12em}
+  #hint{display:none}
+  #toast b{font-size:12.5px;letter-spacing:.22em}#toast span{font-size:10px;letter-spacing:.12em}
+  #banner{padding:10px 16px}#banner b{font-size:19px;letter-spacing:.2em;padding-left:.2em}#banner span{font-size:12px;letter-spacing:.3em;padding-left:.3em}#banner small{font-size:10px;letter-spacing:.18em}
+  body.pOpen #toast,body.pOpen #banner{white-space:normal}
+  body.pOpen #banner{padding:8px 8px}body.pOpen #banner b{font-size:15px;letter-spacing:.12em;padding-left:.12em}body.pOpen #banner span{font-size:10.5px;letter-spacing:.16em;padding-left:.16em}body.pOpen #banner small{letter-spacing:.06em}
+  #bottom{grid-template-columns:1fr 1fr;grid-template-areas:"c c" "b s" "t t";row-gap:5px;column-gap:6px;padding:34px calc(9px + var(--sr)) calc(5px + var(--sb)) calc(9px + var(--sl))}
+  #clock{display:flex;align-items:center;justify-content:space-between;gap:4px 8px;text-align:left;min-width:0;padding:0;flex-wrap:wrap}
+  #tPlus{font-size:clamp(21px,6.4vw,25px);letter-spacing:.04em}
+  #stName{order:3;flex-basis:100%;margin:0;font-size:9px;letter-spacing:.1em}
+  #stName .full,#camTag .full{display:none}#stName .short,#camTag .short{display:inline}
+  #transport{gap:clamp(2px,1vw,4px)}.btn{height:27px;min-width:clamp(24px,7.2vw,28px);padding:0 clamp(3px,1.5vw,6px);font-size:10px;letter-spacing:.04em}
+  .tel{gap:clamp(2px,1.2vw,5px);align-items:flex-start}.eng{font-size:7.5px;letter-spacing:.08em;gap:2px;align-items:flex-start;width:clamp(44px,14.6vw,58px)}#telS .eng{align-items:flex-end;width:clamp(33px,11vw,44px)}
+  .eng svg{width:clamp(44px,14.6vw,58px);height:clamp(44px,14.6vw,58px)}#telS .eng svg{width:clamp(33px,11vw,44px);height:clamp(33px,11vw,44px);margin:calc((clamp(44px,14.6vw,58px) - clamp(33px,11vw,44px)) / 2) 0}
+  .gauge{width:clamp(41px,13.6vw,55px);height:clamp(41px,13.6vw,55px)}.gauge circle{stroke-width:4}.gauge b{font-size:clamp(10px,3.4vw,13.5px);font-weight:400}.gauge small{font-size:6.5px;letter-spacing:.08em;margin-top:2px}.gauge label{display:none}
+  #timeline{height:66px;margin-top:0}#timeline text{font-size:7px;letter-spacing:.04em}#timeline text.lg{font-size:6.5px;letter-spacing:.04em}
+  #snd{font-size:9px;letter-spacing:.1em;padding:5px 10px 5px 9px}
+  #panelBtn{display:inline-flex;position:absolute;right:calc(10px + var(--sr));top:calc(50px + var(--st));height:26px}
+  #panel{right:calc(8px + var(--sr));top:calc(82px + var(--st));width:min(186px,50vw);max-height:calc(100% - 90px - var(--st) - var(--hudh,190px))}
+  #panel.shut{display:none}
+  #panel h3{display:none}
+  #panel section{padding:6px 7px 7px}
+  #panel h4{font-size:8px;letter-spacing:.1em;margin-bottom:5px}
+  #panel .btn{min-height:27px;font-size:9.5px;letter-spacing:0}#panel .btn small{font-size:7.5px;letter-spacing:.05em}
+  #modeBtns{grid-template-columns:1fr}#modeBtns .btn{flex-direction:row;justify-content:space-between;padding:4px 8px}
+  .g4{gap:3px}#selfOut{font-size:8.5px}
+}
+@media (max-width:359px){.eng i{display:none}.btn{min-width:24px;padding:0 3px}}
+@media (max-height:520px){
+  #bottom{grid-template-columns:auto 1fr auto;grid-template-areas:"b c s" "t t t";padding-top:20px}
+  body.pOpen #bottom{padding-right:calc(202px + var(--sr));grid-template-columns:auto 1fr;grid-template-areas:"b c" "t t"}body.pOpen #telS{display:none}
+  #clock{justify-content:center}#stName{text-align:center}
+  #panel{max-height:calc(100% - 90px - var(--st) - var(--sb))}
+  #banner{padding:7px 14px}#banner small{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="Starship IFT-5 3D Gaussian Splatting broadcast"></canvas>
+<div id="loading"><b>STARSHIP</b><span id="loadTxt">BUILDING GAUSSIAN SCENE…</span></div>
+<div id="fallback"><div><b>WebGL2 不可用 / WebGL2 unavailable</b><br>本体验需要支持 WebGL2 的浏览器（Chrome / Edge / Safari 15+ / Firefox）。<br><span id="fbMsg"></span></div></div>
+<div id="hud">
+  <header id="top">
+    <div class="lhs">
+      <div class="brand"><b>STARSHIP</b><span>FLIGHT 5 · IFT-5</span><i class="live">LIVE</i><em>STARBASE, TX · WebGL2 3D GAUSSIAN SPLATTING</em></div>
+      <div id="camTag"></div>
+      <div id="hint">拖拽 环绕 · 滚轮 / 双指 缩放 · 空格 暂停<br>DRAG TO ORBIT · WHEEL / PINCH TO ZOOM</div>
+    </div>
+    <div class="stats">
+      <div class="row"><span>FPS<b id="sFps">--</b></span><span>Gaussians<b id="sGs">--</b></span></div>
+      <div class="row"><span id="sVis">visible --</span><span id="sQ">--</span></div>
+    </div>
+  </header>
+  <div id="toast"><b></b><span></span></div>
+  <div id="snd"><svg viewBox="0 0 16 16"><path d="M1 5.5h3L8 2v12L4 10.5H1zM10 5.2a4 4 0 0 1 0 5.6l-.9-.9a2.7 2.7 0 0 0 0-3.8zM11.9 3.3a6.6 6.6 0 0 1 0 9.4l-.9-.9a5.3 5.3 0 0 0 0-7.6z"/></svg>轻触任意处开启声音 · TAP FOR SOUND</div>
+  <div id="banner"><b>BOOSTER CAUGHT</b><span>MISSION SUCCESS</span><small>筷子夹火箭成功 · 任务圆满完成</small></div>
+  <footer id="bottom">
+    <section class="tel" id="telB">
+      <div class="eng"><svg id="engB" viewBox="-50 -50 100 100"></svg><span><i>Super Heavy</i> <b id="engBn">0/33</b></span></div>
+      <div class="gauge" id="gBS"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="46"/><circle class="va" cx="50" cy="50" r="46"/></svg><div><b>0</b><small>KM/H</small></div><label>SPEED</label></div>
+      <div class="gauge" id="gBA"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="46"/><circle class="va" cx="50" cy="50" r="46"/></svg><div><b>0</b><small>KM</small></div><label>ALTITUDE</label></div>
+    </section>
+    <section id="clock">
+      <div id="tPlus">T-00:05</div>
+      <div id="stName"></div>
+      <div id="transport">
+        <button class="btn" id="bReplay" title="重播 Replay (R)"><svg viewBox="0 0 16 16"><path d="M8 2.5a5.5 5.5 0 1 1-5.3 4H1.1A7 7 0 1 0 8 1V0L4.5 2.3 8 4.6z"/></svg></button>
+        <button class="btn" id="bPlay" title="播放 / 暂停 (Space)"></button>
+        <button class="btn spd" data-s="0.5">0.5x</button><button class="btn spd on" data-s="1">1x</button><button class="btn spd" data-s="2">2x</button>
+        <button class="btn" id="bMute" title="静音 Mute (M)"></button>
+      </div>
+    </section>
+    <section class="tel" id="telS">
+      <div class="gauge" id="gSS"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="46"/><circle class="va" cx="50" cy="50" r="46"/></svg><div><b>0</b><small>KM/H</small></div><label>SPEED</label></div>
+      <div class="gauge" id="gSA"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="46"/><circle class="va" cx="50" cy="50" r="46"/></svg><div><b>0</b><small>KM</small></div><label>ALTITUDE</label></div>
+      <div class="eng"><svg id="engS" viewBox="-50 -50 100 100"></svg><span><i>Starship</i> <b id="engSn">0/6</b></span></div>
+    </section>
+    <div id="timeline"><svg id="tlSvg"></svg></div>
+  </footer>
+  <button class="btn" id="panelBtn">控制台 ▾</button>
+  <aside id="panel">
+    <h3 id="panelHead"><span>导播控制台 CONTROL</span><i>▾</i></h3>
+    <div class="body">
+      <section><h4><span>机位 Camera</span><b id="camName"></b></h4><div class="grid g2" id="camBtns"></div></section>
+      <section>
+        <h4><span>高斯真伪自检 Render Mode</span></h4>
+        <div class="grid g3" id="modeBtns">
+          <button class="btn on" data-m="0">标准高斯融合<small>3DGS</small></button><button class="btn" data-m="1">椭球解剖<small>Ellipsoid</small></button><button class="btn" data-m="2">高斯中心点云<small>Points</small></button>
+        </div>
+        <h4 style="margin-top:9px"><span>Splat 缩放 Scale</span><b id="splatVal">1.00x</b></h4>
+        <input type="range" id="splat" min="0.15" max="1.5" step="0.01" value="1" aria-label="Splat scale">
+        <div class="grid g4"><button class="btn sp" data-v="0.15">0.15x</button><button class="btn sp" data-v="0.25">0.25x</button><button class="btn sp" data-v="0.5">0.5x</button><button class="btn sp" data-v="1">1.0x</button></div>
+        <div class="grid" style="margin-top:5px"><button class="btn" id="bSelf">EWA 协方差投影 · GPU 自检<small>Σ′ = J W Σ Wᵀ Jᵀ vs rendered footprint</small></button></div>
+        <div id="selfOut"></div>
+      </section>
+      <section><h4><span>画质 Quality</span><b id="qInfo"></b></h4><div class="grid g4" id="qBtns">
+        <button class="btn on" data-q="auto">Auto</button><button class="btn" data-q="low">Low</button><button class="btn" data-q="med">Med</button><button class="btn" data-q="high">High</button></div></section>
+    </div>
+  </aside>
+</div>
+<script id="ss-core">
+'use strict';
+/* =====================================================================
+ * SS-CORE · DOM-free math + mission model + sort/EWA reference.
+ * This block is executed as-is by verify_3dgs.js inside a Node vm.
+ * ===================================================================== */
+const CORE = {};
+const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+const sat = x => x < 0 ? 0 : x > 1 ? 1 : x;
+const lerp = (a, b, t) => a + (b - a) * t;
+const sstep = (a, b, x) => { const u = sat((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+const sstep5 = u => { u = sat(u); return u * u * u * (u * (u * 6 - 15) + 10); };
+const DEG = Math.PI / 180;
+
+function rng(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6D2B79F5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const hash1 = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+// cheap smooth value noise (1D / 2D), deterministic
+function vnoise1(x) { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return lerp(hash1(i), hash1(i + 1), u) * 2 - 1; }
+function vnoise2(x, y) {
+  const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+  const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+  const h = (a, b) => hash1(a * 57.31 + b * 131.17);
+  return lerp(lerp(h(ix, iy), h(ix + 1, iy), ux), lerp(h(ix, iy + 1), h(ix + 1, iy + 1), ux), uy);
+}
+
+/* ---- quaternions [x,y,z,w] ---- */
+function qAxis(ax, ay, az, ang) { const h = ang * 0.5, s = Math.sin(h); return [ax * s, ay * s, az * s, Math.cos(h)]; }
+function qMul(a, b) {
+  return [
+    a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],
+    a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
+    a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
+    a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
+}
+function qNorm(q) { const l = Math.hypot(q[0], q[1], q[2], q[3]) || 1; return [q[0] / l, q[1] / l, q[2] / l, q[3] / l]; }
+// 3x3 rotation matrix, column-major [Xx,Xy,Xz, Yx,Yy,Yz, Zx,Zy,Zz]
+function qToM3(q) {
+  const x = q[0], y = q[1], z = q[2], w = q[3];
+  return [1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y),
+    2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x),
+    2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y)];
+}
+function qRot(q, v) { const m = qToM3(q); return [m[0] * v[0] + m[3] * v[1] + m[6] * v[2], m[1] * v[0] + m[4] * v[1] + m[7] * v[2], m[2] * v[0] + m[5] * v[1] + m[8] * v[2]]; }
+// quaternion from orthonormal basis columns X,Y,Z
+function qFromBasis(xx, xy, xz, yx, yy, yz, zx, zy, zz) {
+  const tr = xx + yy + zz; let q;
+  if (tr > 0) { const s = Math.sqrt(tr + 1) * 2; q = [(yz - zy) / s, (zx - xz) / s, (xy - yx) / s, 0.25 * s]; }
+  else if (xx > yy && xx > zz) { const s = Math.sqrt(1 + xx - yy - zz) * 2; q = [0.25 * s, (yx + xy) / s, (zx + xz) / s, (yz - zy) / s]; }
+  else if (yy > zz) { const s = Math.sqrt(1 + yy - xx - zz) * 2; q = [(yx + xy) / s, 0.25 * s, (zy + yz) / s, (zx - xz) / s]; }
+  else { const s = Math.sqrt(1 + zz - xx - yy) * 2; q = [(zx + xz) / s, (zy + yz) / s, 0.25 * s, (xy - yx) / s]; }
+  return qNorm(q);
+}
+const m3mul = (a, b) => {
+  const o = new Array(9);
+  for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) o[c * 3 + r] = a[r] * b[c * 3] + a[3 + r] * b[c * 3 + 1] + a[6 + r] * b[c * 3 + 2];
+  return o;
+};
+const m3vec = (m, v) => [m[0] * v[0] + m[3] * v[1] + m[6] * v[2], m[1] * v[0] + m[4] * v[1] + m[7] * v[2], m[2] * v[0] + m[5] * v[1] + m[8] * v[2]];
+const v3 = {
+  add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+  sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+  mul: (a, s) => [a[0] * s, a[1] * s, a[2] * s],
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+  cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  len: a => Math.hypot(a[0], a[1], a[2]),
+  norm: a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; },
+  lerp: (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t],
+};
+
+/* ---- monotone cubic (PCHIP) with value / derivative / integral ---- */
+function pchip(xs, ys) {
+  const n = xs.length, h = [], d = [], m = new Array(n);
+  for (let i = 0; i < n - 1; i++) { h.push(xs[i + 1] - xs[i]); d.push((ys[i + 1] - ys[i]) / h[i]); }
+  m[0] = d[0]; m[n - 1] = d[n - 2];
+  for (let i = 1; i < n - 1; i++) {
+    if (d[i - 1] * d[i] <= 0) m[i] = 0;
+    else { const w1 = 2 * h[i] + h[i - 1], w2 = h[i] + 2 * h[i - 1]; m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i]); }
+  }
+  const cum = [0];
+  for (let i = 0; i < n - 1; i++) cum.push(cum[i] + h[i] * (ys[i] + ys[i + 1]) / 2 + h[i] * h[i] * (m[i] - m[i + 1]) / 12);
+  const seg = x => { let i = 0, j = n - 2; while (i < j) { const k = (i + j + 1) >> 1; if (xs[k] <= x) i = k; else j = k - 1; } return i; };
+  const f = x => {
+    if (x <= xs[0]) return ys[0]; if (x >= xs[n - 1]) return ys[n - 1];
+    const i = seg(x), s = (x - xs[i]) / h[i], s2 = s * s, s3 = s2 * s;
+    return ys[i] * (2 * s3 - 3 * s2 + 1) + h[i] * m[i] * (s3 - 2 * s2 + s) + ys[i + 1] * (3 * s2 - 2 * s3) + h[i] * m[i + 1] * (s3 - s2);
+  };
+  const df = x => {
+    if (x <= xs[0]) return m[0]; if (x >= xs[n - 1]) return m[n - 1];
+    const i = seg(x), s = (x - xs[i]) / h[i], s2 = s * s;
+    return ys[i] * (6 * s2 - 6 * s) / h[i] + m[i] * (3 * s2 - 4 * s + 1) + ys[i + 1] * (6 * s - 6 * s2) / h[i] + m[i + 1] * (3 * s2 - 2 * s);
+  };
+  const I = x => {
+    if (x <= xs[0]) return 0; if (x >= xs[n - 1]) return cum[n - 1];
+    const i = seg(x), s = (x - xs[i]) / h[i], s2 = s * s, s3 = s2 * s, s4 = s3 * s;
+    return cum[i] + h[i] * (ys[i] * (s4 / 2 - s3 + s) + h[i] * m[i] * (s4 / 4 - 2 * s3 / 3 + s2 / 2) + ys[i + 1] * (s3 - s4 / 2) + h[i] * m[i + 1] * (s4 / 4 - s3 / 3));
+  };
+  return { f, df, I, total: cum[n - 1], xs, ys };
+}
+
+Object.assign(CORE, { clamp, sat, lerp, sstep, sstep5, rng, hash1, vnoise1, vnoise2, qAxis, qMul, qNorm, qToM3, qRot, qFromBasis, m3mul, m3vec, v3, pchip, DEG });
+
+/* ---------------------------------------------------------------------
+ * Mission model. Physics is integrated in real mission time tau (s);
+ * the 80 s broadcast clock t maps to tau through a monotone C1 time-warp
+ * (real-time at liftoff / hot-staging / catch, time-lapse in between).
+ * --------------------------------------------------------------------- */
+const K = {
+  G0: 9.80665, RE: 6371000, RHO0: 1.225, HS: 7200,
+  Y_PAD: 20, BOOSTER_L: 71, SHIP_L: 50.3, R_BODY: 4.5, PIN_Y: 60.5, RAIL_Y: 100,
+  T_ENG: 2.10e6, ISP: 335, M0: 5.2e6, M_SHIP: 1.60e6, T_SHIP: 14.3e6, MDOT_SHIP: 4080,
+  T_START: -5, T_END: 75,
+  TM: 158.5, TS: 161, FLIP0: 7, FLIP1: 12.5, BB_ON: 10.5, BB_MID_OFF: 52, BB_OFF: 56,
+  TLAND: 20, L13: 5.9, THR_MIN: 0.28, XL: 60, ZL: 34, PHI_BB: -94 * DEG, ALT_STAGING: 67000,
+  LATE_THR: 0.30, CDA_STACK: 40, CDA_BOOSTER: 135, CDA_SIDE: 420,
+};
+K.CATCH_ALT = K.RAIL_Y - K.PIN_Y - K.Y_PAD;
+K.MDOT = K.T_ENG / (K.ISP * K.G0);
+
+const STAGES = [
+  { id: 0, t0: -5, t1: 0, key: 'COUNTDOWN', cn: '倒计时与水冷洪流', cs: '倒计时', en: 'Countdown & Water Deluge' },
+  { id: 1, t0: 0, t1: 12, key: 'LIFTOFF', cn: '离塔起飞', cs: '起飞', en: 'Liftoff & Tower Clear' },
+  { id: 2, t0: 12, t1: 24, key: 'MAX-Q', cn: '穿云与最大动压', cs: '最大动压', en: 'Max-Q & Pitch Over' },
+  { id: 3, t0: 24, t1: 34, key: 'HOT-STAGING', cn: '热分级分离', cs: '热分级', en: 'Hot-Staging' },
+  { id: 4, t0: 34, t1: 44, key: 'BOOSTBACK', cn: '翻转与返场点火', cs: '返场点火', en: 'Flip & Boostback Burn' },
+  { id: 5, t0: 44, t1: 56, key: 'REENTRY', cn: '高空再入与等离子烧蚀', cs: '再入', en: 'Reentry & Grid Fin Glide' },
+  { id: 6, t0: 56, t1: 68, key: 'LANDING BURN', cn: '着陆点火·双音爆·悬停对准', cs: '着陆点火', en: 'Landing Burn & Sonic Booms' },
+  { id: 7, t0: 68, t1: 75, key: 'CATCH', cn: '筷子夹火箭与关机', cs: '筷子夹箭', en: 'Mechazilla Catch' },
+];
+
+/* 33 Raptors: 0-2 inner (gimbal), 3-12 middle (gimbal), 13-32 outer (fixed) */
+const ENGINES = [];
+(function () {
+  const rings = [[3, 0.95, 0], [10, 2.25, 1], [20, 3.95, 2]];
+  for (const [n, r, ring] of rings) for (let k = 0; k < n; k++) {
+    const a = (k / n) * Math.PI * 2 + (ring === 1 ? 0.31 : ring === 0 ? 0.52 : 0);
+    ENGINES.push({ ring, k, n, r, a, x: Math.cos(a) * r, z: Math.sin(a) * r });
+  }
+})();
+/* 6 ship Raptors: 0-2 sea-level, 3-5 vacuum */
+const SHIP_ENGINES = [];
+for (let k = 0; k < 6; k++) { const vac = k >= 3, a = (k % 3) / 3 * Math.PI * 2 + (vac ? 1.047 : 0), r = vac ? 2.85 : 1.0; SHIP_ENGINES.push({ vac, r, a, x: Math.cos(a) * r, z: Math.sin(a) * r }); }
+
+const M = { kBB: 0.7, tauL: Infinity, solved: false };   // solved mission parameters
+/* landing-burn descent-rate profile v(tl)/v0: free-fall hand-over, ~4 g plateau on 13 engines (0.3–6 s), gentle 3-engine approach, hover */
+const fV = pchip([0, 0.3, 2.1, 3.9, 5.4, 6.0, 6.5, 7.6, 10.5, 14.5, 18.5, 20], [1, 0.99, 0.735, 0.48, 0.2675, 0.2075, 0.1775, 0.1423, 0.056, 0.02, 0.0075, 0]);
+
+const rho = y => { y = Math.max(y, 0); return y < 11000 ? K.RHO0 * Math.exp(-y / 9000) : 0.3609 * Math.exp(-(y - 11000) / 6350); };  // two-layer exponential atmosphere
+const grav = y => K.G0 * Math.pow(K.RE / (K.RE + Math.max(y, 0)), 2);
+const soundSpeed = y => 340.3 - 4.09 * Math.min(Math.max(y, 0), 11000) / 1000;
+const ascentLevel = tau => 1 - 0.2 * sstep(42, 48, tau) * (1 - sstep(60, 68, tau)) - K.LATE_THR * sstep(96, 150, tau);
+
+/* ring-level throttle state machine (ring: 0 inner / 1 middle / 2 outer) */
+function ringThr(ring, tau) {
+  const ign = ring === 0 ? -1.0 : ring === 1 ? -1.8 : -2.6;
+  if (tau < ign) return 0;
+  if (tau < K.TM) return sstep(ign, ign + 0.9, tau) * ascentLevel(tau);
+  const lv = ascentLevel(K.TM), tb = tau - K.TS;
+  if (tb < K.BB_ON) {
+    if (ring === 2) return lv * (1 - sstep(K.TM, K.TM + 0.8, tau));
+    if (ring === 1) return lv * (1 - sstep(K.TM + 0.4, K.TM + 1.2, tau));
+    return lerp(lv, 0.5, sstep(K.TM, K.TM + 1.2, tau));
+  }
+  if (ring === 2) return 0;
+  if (tau < M.tauL) {
+    const up = sstep(K.BB_ON, K.BB_ON + 1.5, tb);
+    if (ring === 1) return M.kBB * up * (1 - sstep(K.BB_MID_OFF - 0.8, K.BB_MID_OFF, tb));
+    return lerp(0.5, M.kBB, up) * (1 - sstep(K.BB_OFF - 0.8, K.BB_OFF, tb));
+  }
+  const tl = tau - M.tauL, lvl = landLevel(tl);
+  if (ring === 1) return lvl * (1 - sstep(K.L13, K.L13 + 0.6, tl));
+  return lvl * (1 - sstep(K.TLAND + 0.4, K.TLAND + 1.6, tl));
+}
+/* per-engine throttle (adds start-up ripple around each ring and one-by-one final cutoff) */
+function engineThr(e, tau) {
+  const E = ENGINES[e];
+  if (tau >= M.tauL + K.TLAND && E.ring === 0) {
+    const tl = tau - M.tauL, off = K.TLAND + 0.4 + E.k * 0.55;
+    return landLevel(tl) * (1 - sstep(off, off + 0.3, tl));
+  }
+  const d = tau < 0 ? (E.k / E.n) * 0.45 : (E.k % 5) * 0.05;
+  return ringThr(E.ring, tau - d);
+}
+function shipThr(k, tau) { const t0 = K.TS - (k >= 3 ? 0.55 : 0.25) + (k % 3) * 0.07; return sstep(t0, t0 + 0.7, tau); }
+
+/* ---- landing burn: designed kinematics (tl = tau - tauL in [0, TLAND]) ---- */
+function landPos(tl) {
+  const L = M.land, c = clamp(tl, 0, K.TLAND), u = Math.min(c, 4), s = u / 4;
+  const A = u - 4 * (s * s * s - s * s * s * s / 2);          // integral of (1 - smoothstep) : initial drift bleeding off
+  const x = L.x0 + L.vx0 * A - (L.x0 + L.vx0 * 2) * sstep5(c / 12);
+  const y = L.y0 + L.vy0 * fV.I(c) - L.eps * sstep5(c / K.TLAND);
+  const z = L.z0 * (1 - 0.25 * sstep5(c / 9.5)) * (1 - sstep5((c - 9.5) / 9));
+  return [x, y, z];
+}
+function landAcc(tl) {
+  const h = 0.04, c = clamp(tl, h, K.TLAND - h), p0 = landPos(c - h), p1 = landPos(c), p2 = landPos(c + h), k = 1 / (h * h);
+  return [(p0[0] - 2 * p1[0] + p2[0]) * k, (p0[1] - 2 * p1[1] + p2[1]) * k, (p0[2] - 2 * p1[2] + p2[2]) * k];
+}
+function landVel(tl) {
+  const h = 2e-3, tA = Math.max(tl - h, 0), tB = Math.min(tl + h, K.TLAND), a = landPos(tA), b = landPos(tB), k = 1 / (tB - tA);
+  return [(b[0] - a[0]) * k, (b[1] - a[1]) * k, (b[2] - a[2]) * k];
+}
+/* thrust acceleration the engines must deliver to fly the designed kinematics:  aT = a + g - drag/m  */
+function landThrust(tl, m) {
+  const a = landAcc(tl), v = landVel(tl), p = landPos(tl), kD = 0.5 * rho(p[1]) * Math.hypot(v[0], v[1], v[2]) * K.CDA_BOOSTER / m;
+  return [a[0] + kD * v[0], a[1] + K.G0 + kD * v[1], a[2] + kD * v[2]];
+}
+const LDT = 0.02, landEngines = tl => 3 + 10 * (1 - sstep(K.L13, K.L13 + 0.6, tl));       // 13 engines, then the inner 3
+function landLevelAt(tl, m) { const t = landThrust(tl, m); return clamp(Math.hypot(t[0], t[1], t[2]) * m / (landEngines(tl) * K.T_ENG), K.THR_MIN, 1) * sstep(0, 0.45, tl); }
+function landMass(tl) { const f = clamp(tl, 0, K.TLAND) / LDT, i = Math.min(Math.floor(f), M.landM.length - 2); return lerp(M.landM[i], M.landM[i + 1], f - i); }
+function landLevel(tl) {
+  if (!M.land) return 0;
+  return tl > K.TLAND ? M.landIdle : landLevelAt(tl, landMass(tl));   // after touchdown: idle on the arms until cut-off
+}
+/* propellant burnt during the landing burn (mass table integrated from the commanded throttle) */
+function integrateLandingMass() {
+  const n = Math.round(K.TLAND / LDT); M.landM = [M.land.m];
+  for (let i = 0; i < n; i++) { const tl = (i + 0.5) * LDT, m = M.landM[i]; M.landM.push(m - landEngines(tl) * landLevelAt(tl, m) * K.MDOT * LDT); }
+  M.landIdle = landLevelAt(K.TLAND - 0.1, M.landM[n]);
+}
+
+/* ---- numerical flight simulation (RK2, dt = 0.04 s) ---- */
+const DT = 0.04;
+function ascentPhi(tau, vx, vy, kick) {
+  const prog = kick * sstep(7, 22, tau);
+  return tau < 14 ? prog : lerp(prog, Math.atan2(vx, vy), sstep(14, 24, tau));
+}
+function boosterPhi(tb, vx, vy, phiS) {
+  if (tb < K.FLIP0) return phiS;
+  if (tb < K.BB_OFF + 2) return lerp(phiS, K.PHI_BB, sstep5((tb - K.FLIP0) / (K.FLIP1 - K.FLIP0)));
+  return lerp(K.PHI_BB, Math.atan2(-vx, Math.max(-vy, 0) + 250), sstep5((tb - K.BB_OFF - 2) / 38));
+}
+function stepRK2(s, tau, deriv) {
+  const d1 = deriv(tau, s);
+  const mid = { x: s.x + d1.vx * DT / 2, y: s.y + d1.vy * DT / 2, vx: s.vx + d1.ax * DT / 2, vy: s.vy + d1.ay * DT / 2, m: s.m + d1.dm * DT / 2 };
+  const d2 = deriv(tau + DT / 2, mid);
+  return { x: s.x + d2.vx * DT, y: s.y + d2.vy * DT, vx: s.vx + d2.ax * DT, vy: s.vy + d2.ay * DT, m: s.m + d2.dm * DT, phi: d2.phi };
+}
+function dragAcc(s, cda) { const v = Math.hypot(s.vx, s.vy), k = -0.5 * rho(s.y) * v * cda / s.m; return [k * s.vx, k * s.vy]; }
+function simAscent(kick, rows) {
+  let s = { x: 0, y: 0, vx: 0, vy: 0, m: K.M0, phi: 0 };
+  const deriv = (tau, q) => {
+    const n = 3 * ringThr(0, tau) + 10 * ringThr(1, tau) + 20 * ringThr(2, tau);
+    const phi = ascentPhi(tau, q.vx, q.vy, kick), aT = n * K.T_ENG / q.m, d = dragAcc(q, K.CDA_STACK);
+    return { vx: q.vx, vy: q.vy, ax: aT * Math.sin(phi) + d[0], ay: Math.max(aT * Math.cos(phi) - grav(q.y) + d[1], q.y <= 0 ? 0 : -1e9), dm: -n * K.MDOT, phi };
+  };
+  const N = Math.round(K.TS / DT);
+  for (let i = 0; i <= N; i++) {
+    if (rows) rows.push(s);
+    if (i < N) s = stepRK2(s, i * DT, deriv);
+  }
+  return s;
+}
+function simBooster(st0, rows) {
+  let s = { x: st0.x, y: st0.y, vx: st0.vx, vy: st0.vy, m: st0.m - K.M_SHIP, phi: st0.phi };
+  const phiS = st0.phi, sx = Math.sin(phiS), cx = Math.cos(phiS);
+  const deriv = (tau, q) => {
+    const tb = tau - K.TS, n = 3 * ringThr(0, tau) + 10 * ringThr(1, tau);
+    const phi = boosterPhi(tb, q.vx, q.vy, phiS), aT = n * K.T_ENG / q.m;
+    const d = dragAcc(q, lerp(K.CDA_STACK, K.CDA_BOOSTER, sstep(K.FLIP0, K.FLIP1, tb)));
+    const push = tb < 8 ? 9 * Math.exp(-tb / 1.2) : 0;           // ship plume impingement on the hot-stage ring
+    if (tb > K.BB_OFF) d[0] -= 0.5 * rho(q.y) * Math.hypot(q.vx, q.vy) * K.CDA_SIDE / q.m * q.vx;   // cross-flow drag on the 71 m hull
+    return { vx: q.vx, vy: q.vy, ax: aT * Math.sin(phi) + d[0] - push * sx, ay: aT * Math.cos(phi) - grav(q.y) + d[1] - push * cx, dm: -n * K.MDOT, phi };
+  };
+  const ev = q => q.y - K.CATCH_ALT - Math.abs(q.vy) * fV.total;
+  for (let i = 0; i < 12500; i++) {
+    if (rows) rows.push(s);
+    const nx = stepRK2(s, K.TS + i * DT, deriv);
+    if (nx.vy < 0 && nx.y < 20000 && ev(nx) <= 0) {
+      const e0 = ev(s), e1 = ev(nx), f = e0 / (e0 - e1);
+      if (rows) rows.push(nx);
+      return { tauL: K.TS + (i + f) * DT, xL: lerp(s.x, nx.x, f) };
+    }
+    s = nx;
+  }
+  return { tauL: Infinity, xL: s.x };
+}
+function simShip(st0, rows, tEnd) {
+  const sp = Math.sin(st0.phi), cp = Math.cos(st0.phi), gam0 = Math.PI / 2 - st0.phi;
+  let s = { x: st0.x + sp * K.BOOSTER_L, y: st0.y + cp * K.BOOSTER_L, vx: st0.vx, vy: st0.vy, m: K.M_SHIP, phi: st0.phi };
+  const deriv = (tau, q) => {
+    const ts = tau - K.TS, m = Math.max(2.3e5, K.M_SHIP - K.MDOT_SHIP * ts), aT = K.T_SHIP * sstep(-0.3, 0.9, ts) / m;
+    const ge = grav(q.y) * (1 - Math.min(1, (q.vx * q.vx) / (7850 * 7850)));
+    const cmd = 0.0012 * (148000 - q.y) - 0.05 * q.vy;           // closed-loop altitude-hold pitch guidance toward the 148 km insertion altitude
+    const gam = lerp(gam0, Math.asin(clamp((cmd + ge) / aT, -0.25, 0.8)), sstep(3, 22, ts));
+    return { vx: q.vx, vy: q.vy, ax: aT * Math.cos(gam), ay: aT * Math.sin(gam) - ge, dm: 0, phi: Math.PI / 2 - gam };
+  };
+  const N = Math.ceil((tEnd - K.TS) / DT);
+  for (let i = 0; i <= N; i++) { rows.push(s); s = stepRK2(s, K.TS + i * DT, deriv); }
+}
+/* Hermite table lookup */
+function tableAt(rows, tau0, tau) {
+  const f = clamp((tau - tau0) / DT, 0, rows.length - 1.000001), i = Math.floor(f), s = f - i, a = rows[i], b = rows[i + 1];
+  const s2 = s * s, s3 = s2 * s, h00 = 2 * s3 - 3 * s2 + 1, h10 = s3 - 2 * s2 + s, h01 = 3 * s2 - 2 * s3, h11 = s3 - s2;
+  return {
+    x: a.x * h00 + a.vx * DT * h10 + b.x * h01 + b.vx * DT * h11, y: a.y * h00 + a.vy * DT * h10 + b.y * h01 + b.vy * DT * h11,
+    vx: lerp(a.vx, b.vx, s), vy: lerp(a.vy, b.vy, s), phi: lerp(a.phi, b.phi, s), m: lerp(a.m, b.m, s),
+  };
+}
+
+/* ---- solve the mission once (pitch-kick + boostback targeting), build time-warp ---- */
+let warp = null;
+const EV = {};
+/* bracketed root finder (Illinois regula falsi), f(a) > 0 > f(b) */
+function solve1(f, a, b, tol) {
+  let fa = f(a), fb = f(b), x = a, fx = fa;
+  for (let i = 0; i < 40 && Math.abs(fx) > tol; i++) {
+    x = Math.abs(fa - fb) > 1e-30 ? (a * fb - b * fa) / (fb - fa) : (a + b) / 2;
+    if (!(x > Math.min(a, b) && x < Math.max(a, b))) x = (a + b) / 2;
+    fx = f(x);
+    if (fx * fb < 0) { a = b; fa = fb; } else fa *= 0.5;
+    b = x; fb = fx;
+  }
+  return x;
+}
+function solveMission() {
+  M.tauL = Infinity; M.land = null;
+  // 1) gravity-turn pitch kick -> staging altitude
+  M.kick = solve1(k => simAscent(k).y - K.ALT_STAGING, 0.1 * DEG, 16 * DEG, 0.01);
+  M.asc = []; simAscent(M.kick, M.asc);
+  M.staging = M.asc[M.asc.length - 1];
+  // 2) boostback throttle -> return-to-launch-site targeting
+  M.kBB = solve1(k => { M.kBB = k; return simBooster(M.staging).xL - K.XL; }, 0.2, 1.0, 0.002);
+  M.boo = []; const r = simBooster(M.staging, M.boo);
+  const L = tableAt(M.boo, K.TS, r.tauL);
+  M.land = { x0: L.x, y0: L.y, z0: K.ZL, vx0: L.vx, vy0: L.vy, m: L.m, phi: L.phi, eps: L.y + L.vy * fV.total - K.CATCH_ALT };
+  M.tauL = r.tauL; M.tauC = r.tauL + K.TLAND; integrateLandingMass();
+  M.ship = []; simShip(M.staging, M.ship, M.tauC + 12);
+  // derived events
+  let qMax = 0, tauQ = 60, tauMach1 = 0;
+  M.asc.forEach((s, i) => {
+    const v = Math.hypot(s.vx, s.vy), q = 0.5 * rho(s.y) * v * v;
+    if (q > qMax) { qMax = q; tauQ = i * DT; }
+    if (!tauMach1 && v > soundSpeed(s.y)) tauMach1 = i * DT;
+  });
+  let yMax = 0, tauApo = K.TS, xMax = 0, tauH0 = 0, tauH1 = 0, tauSonic = 0, rangeSonic = 0;
+  M.boo.forEach((s, i) => {
+    const tau = K.TS + i * DT;
+    if (s.y > yMax) { yMax = s.y; tauApo = tau; }
+    if (s.x > xMax) xMax = s.x;
+    if (s.vy < 0 && !tauH0 && s.y < 62000) tauH0 = tau;
+    if (s.vy < 0 && !tauH1 && s.y < 11000) tauH1 = tau;
+    if (tauH1 && !tauSonic && Math.hypot(s.vx, s.vy) < soundSpeed(s.y)) { tauSonic = tau; rangeSonic = Math.hypot(s.x, s.y); }   // booster drops subsonic
+  });
+  if (!tauSonic) { tauSonic = r.tauL; rangeSonic = L.y; }
+  const tauBoom = tauSonic + rangeSonic / soundSpeed(0);            // the shock front then needs range / c to reach the launch site
+  Object.assign(M, { tauSonic, rangeSonic, tauBoom, qMax, tauMaxQ: tauQ, tauMach1, apogee: yMax, tauApo, maxDownrange: xMax, tauH0, tauH1, solved: true });
+  const TS = K.TS, tA = Math.max(tauApo, TS + 64);
+  warp = pchip(
+    [-5, 0, 9, 12, 14.5, 16.5, 18.5, 21, 24, 25.6, 27.5, 32.5, 34, 37.2, 43, 44, 46.2, 48.5, 53.2, 56, 62, 70, 75],
+    [-5, 0, 9, 13.2, 24, 38, 54, tauQ, 125, K.TM, TS, TS + 5, TS + K.FLIP0, TS + K.FLIP1, TS + K.BB_OFF, TS + K.BB_OFF + 4.5, tA, Math.max(tauH0, tA + 5), tauH1, M.tauL, M.tauL + 9.5, M.tauC, M.tauC + 5]);
+  Object.assign(EV, {
+    deluge: -5, ignition: -2.6, liftoff: 0, towerClear: tOf(8.3), mach1: tOf(M.tauMach1), maxQ: 21, meco: 25.6, hotStage: 27.5, flip: 34,
+    bbStart: tOf(TS + K.BB_ON), bbEnd: 43, hsrJettison: 43.4, finDeploy: 44.2, apogee: 46.2, entry: 48.5,
+    landStart: 56, boom1: tOf(tauBoom), boom2: tOf(tauBoom) + 0.42, to3: tOf(M.tauL + K.L13), armClose: tOf(M.tauL + 15.3), armLock: tOf(M.tauL + 19.2),
+    catch: 70, cutoff: tOf(M.tauC + 1.9), success: tOf(M.tauC + 1.9) + 0.3,
+  });
+  return M;
+}
+function tOf(tau) { let a = K.T_START, b = K.T_END; for (let i = 0; i < 48; i++) { const m = (a + b) / 2; if (warp.f(m) < tau) a = m; else b = m; } return (a + b) / 2; }
+
+/* ---- vehicle states in mission time (altitude y is measured from the launch mount) ---- */
+function boosterState(tau) {
+  if (tau <= 0) return { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, phi: 0, psi: 0, m: K.M0 };
+  if (tau < K.TS) { const s = tableAt(M.asc, 0, tau); s.z = 0; s.vz = 0; s.psi = 0; return s; }
+  if (tau < M.tauL) {
+    const s = tableAt(M.boo, K.TS, tau), u = sat((tau - (M.tauL - 60)) / 60);
+    s.z = K.ZL * sstep5(u); s.vz = K.ZL * 30 * u * u * (1 - u) * (1 - u) / 60; s.psi = 0; return s;
+  }
+  const tl = tau - M.tauL, L = M.land;
+  if (tl >= K.TLAND) return { x: 0, y: K.CATCH_ALT, z: 0, vx: 0, vy: 0, vz: 0, phi: 0, psi: 0, m: landMass(K.TLAND) };
+  const h = 2e-3, tA = Math.max(tl - h, 0), tB = Math.min(tl + h, K.TLAND), p = landPos(tl), pa = landPos(tA), pb = landPos(tB), k = 1 / (tB - tA);
+  const m = landMass(tl), th = landThrust(tl, m);               // the hull points along the required thrust vector
+  const wIn = sstep(0, 1.5, tl), wOut = 1 - sstep(K.TLAND - 0.8, K.TLAND, tl), lim = 16 * DEG;
+  return {
+    x: p[0], y: p[1], z: p[2], vx: (pb[0] - pa[0]) * k, vy: (pb[1] - pa[1]) * k, vz: (pb[2] - pa[2]) * k,
+    phi: lerp(L.phi, clamp(Math.atan2(th[0], th[1]), -lim, lim), wIn) * wOut,
+    psi: clamp(Math.atan2(th[2], Math.hypot(th[0], th[1])), -lim, lim) * wIn * wOut, m,
+  };
+}
+const axisOf = s => { const cp = Math.cos(s.psi || 0); return [Math.sin(s.phi) * cp, Math.cos(s.phi) * cp, Math.sin(s.psi || 0)]; };
+function shipState(tau) {
+  if (tau < K.TS) {
+    const b = boosterState(tau), ax = axisOf(b);
+    return { x: b.x + ax[0] * K.BOOSTER_L, y: b.y + ax[1] * K.BOOSTER_L, z: b.z + ax[2] * K.BOOSTER_L, vx: b.vx, vy: b.vy, vz: b.vz, phi: b.phi, psi: b.psi, attached: true };
+  }
+  const s = tableAt(M.ship, K.TS, tau); s.z = 0; s.vz = 0; s.psi = 0; s.attached = false; return s;
+}
+
+/* ---- full broadcast sample at clock time t (T-5 .. T+75) ---- */
+function stageIndex(t) { for (let i = STAGES.length - 1; i >= 0; i--) if (t >= STAGES[i].t0) return i; return 0; }
+function sample(t) {
+  t = clamp(t, K.T_START, K.T_END);
+  const tau = warp.f(t), rate = warp.df(t), b = boosterState(tau), s = shipState(tau);
+  const eng = new Float32Array(33), sEng = new Float32Array(6), rings = [0, 0, 0];
+  let lit = 0, thrust = 0, sLit = 0;
+  for (let e = 0; e < 33; e++) { const th = engineThr(e, tau); eng[e] = th; thrust += th; if (th > 0.05) { lit++; rings[ENGINES[e].ring]++; } }
+  for (let k = 0; k < 6; k++) { sEng[k] = shipThr(k, tau); if (sEng[k] > 0.05) sLit++; }
+  const speed = Math.hypot(b.vx, b.vy, b.vz), sSpeed = Math.hypot(s.vx, s.vy, s.vz);
+  const mach = speed / soundSpeed(b.y), q = 0.5 * rho(b.y) * speed * speed;
+  const descending = tau > K.TS + K.BB_OFF && b.vy < 0;
+  const heat = descending ? sat(Math.sqrt(rho(b.y)) * speed * speed * speed / 2.2e8) : 0;
+  const tl = tau - M.tauL, ax = axisOf(b);
+  const top = [b.x + ax[0] * K.BOOSTER_L, b.y + ax[1] * K.BOOSTER_L, b.z + ax[2] * K.BOOSTER_L];
+  const sep = s.attached ? 0 : Math.hypot(s.x - top[0], s.y - top[1], s.z - top[2]);
+  const trim = tl > 0 && tl < 15.3 ? 0.05 * Math.sin(tl * 1.9) * sstep(6, 9, tl) * (1 - sstep(13.5, 15.3, tl)) : 0;
+  return {
+    t, tau, rate, stage: stageIndex(t), booster: b, ship: s, axis: ax, eng, sEng, lit, sLit, rings, thrust: thrust / 33,
+    speed, sSpeed, alt: b.y, sAlt: s.y, mach, q, heat, sep, tl, descending,
+    armOpen: tl < 0 ? 1 : clamp(1 - sstep5((tl - 15.3) / 3.9) + trim, 0, 1.1),
+    finDeploy: sstep(EV.finDeploy, EV.finDeploy + 2.2, t),
+    hsrU: t - EV.hsrJettison, caught: tl >= K.TLAND, success: t >= EV.success,
+    deluge: sstep(-5, -4.4, t) * (1 - sstep(7, 10, t)),
+  };
+}
+solveMission();
+Object.assign(CORE, { K, STAGES, ENGINES, SHIP_ENGINES, M, EV, fV, rho, grav, soundSpeed, ringThr, engineThr, shipThr, landPos, landAcc, landVel, landThrust, landMass, landEngines, boosterState, shipState, axisOf, sample, stageIndex, tOf, solveMission, warp: () => warp, DT });
+
+/* ---------------------------------------------------------------------
+ * CPU reference of the GLSL EWA projection (same maths as SPLAT_VS).
+ * Used by the in-page GPU self-test and by verify_3dgs.js.
+ *   Sigma  = R S S^T R^T               (3D covariance from quaternion + anisotropic scale)
+ *   Sigma' = J W Sigma W^T J^T + 0.3 I (2x2 screen covariance, px^2)
+ * cam: { right, up, back, pos, focal }  (view rows = right/up/back, camera looks down -back)
+ * --------------------------------------------------------------------- */
+/*__EWA_REF_BEGIN__*/
+function ewaProject(mu, s, q, cam, lowpass) {
+  const R = qToM3(q), Ms = [R[0] * s[0], R[1] * s[0], R[2] * s[0], R[3] * s[1], R[4] * s[1], R[5] * s[1], R[6] * s[2], R[7] * s[2], R[8] * s[2]];
+  const Sg = new Array(9);                                       // Sigma = Ms Ms^T (row-major, symmetric)
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) Sg[r * 3 + c] = Ms[r] * Ms[c] + Ms[3 + r] * Ms[3 + c] + Ms[6 + r] * Ms[6 + c];
+  const d = v3.sub(mu, cam.pos), W = [cam.right, cam.up, cam.back];
+  const pv = [v3.dot(W[0], d), v3.dot(W[1], d), v3.dot(W[2], d)], z = -pv[2], f = cam.focal;
+  const J = [[f / z, 0, f * pv[0] / (z * z)], [0, f / z, f * pv[1] / (z * z)]];   // d(screen px)/d(view xyz)
+  const T = [[0, 0, 0], [0, 0, 0]];                              // T = J W (2x3)
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) T[r][c] = J[r][0] * W[0][c] + J[r][1] * W[1][c] + J[r][2] * W[2][c];
+  const cov = (i, j) => { let a = 0; for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) a += T[i][r] * Sg[r * 3 + c] * T[j][c]; return a; };
+  const lp = lowpass === undefined ? 0.3 : lowpass;
+  const a = cov(0, 0) + lp, b = cov(0, 1), c = cov(1, 1) + lp;
+  const mid = 0.5 * (a + c), rad = Math.hypot(0.5 * (a - c), b), l1 = mid + rad, l2 = Math.max(mid - rad, 0.05);
+  let ax = Math.abs(b) > 1e-6 ? [b, l1 - a] : (a >= c ? [1, 0] : [0, 1]);
+  const al = Math.hypot(ax[0], ax[1]); ax = [ax[0] / al, ax[1] / al];
+  return { cov: [a, b, c], l1, l2, axis: ax, center: [f * pv[0] / z, f * pv[1] / z], z };
+}
+/*__EWA_REF_END__*/
+CORE.ewaProject = ewaProject;
+
+/* ---------------------------------------------------------------------
+ * Scene builder — every object is a set of oriented anisotropic gaussians
+ * (mu, s, q, rgb, alpha, material). Local Z of each gaussian = surface normal.
+ * --------------------------------------------------------------------- */
+const MAT = { LAMBERT: 0, STEEL: 1, EMISSIVE: 2, VOLUME: 3, GROUND: 4, TILE: 5, FLAP: 6 };
+const GRP = { WORLD: 0, BOOSTER: 1, FIN: 2, SHIP: 6, ARM_L: 7, ARM_R: 8, CARRIAGE: 9, HSR: 10, FX_WORLD: 11, FX_BOOSTER: 12, FX_SHIP: 13, CLOUD: 14 };
+const TAU = Math.PI * 2;
+/* Solid surfaces use compact "super-opaque" gaussians: opacity 3.5 with alpha = min(.99, opacity * exp(-r^2/2)) gives a fully
+ * opaque core out to ~1.6 sigma and a short gaussian skirt, so hulls and trusses read crisp instead of foggy. */
+const SOLID_OPACITY = 3.5, SOLID_SHRINK = 0.62;
+const PIN_LEN = 1.55, PIN_R = 0.34;                                // catch pins: reach beyond the hull / radius (m)
+
+class Builder {
+  constructor(dens, seed) { this.g = new Map(); this.D = dens; this.sq = Math.sqrt(dens); this.rnd = rng(seed || 7); }
+  n(base, min) { return Math.max(min || 2, Math.round(base * this.sq)); }
+  list(grp) { let a = this.g.get(grp); if (!a) this.g.set(grp, a = []); return a; }
+  /* c = [r,g,b, alpha, material, materialParam] */
+  add(grp, p, s, q, c) {
+    const solid = c[3] >= 0.9, k = solid ? SOLID_SHRINK : 1;
+    this.list(grp).push(p[0], p[1], p[2], grp, s[0] * k, s[1] * k, s[2] * k, solid ? SOLID_OPACITY : c[3], q[0], q[1], q[2], q[3], c[0], c[1], c[2], c[4] + Math.min(c[5] || 0, 0.99));
+  }
+  /* oriented by basis: X (first scale axis), N (normal, third axis) */
+  addB(grp, p, s, X, N, c) {
+    const Y = v3.cross(N, X);
+    this.add(grp, p, s, qFromBasis(X[0], X[1], X[2], Y[0], Y[1], Y[2], N[0], N[1], N[2]), c);
+  }
+  /* surface of revolution about +Y. o: {y0,y1,r(y),rings,seg,shade(ang,y,j,i),thick,cx,cz,inward} */
+  revolve(grp, o) {
+    const rings = o.rings, dy = (o.y1 - o.y0) / rings, cx = o.cx || 0, cz = o.cz || 0, sg = o.inward ? -1 : 1;
+    for (let j = 0; j < rings; j++) {
+      const y = o.y0 + (j + 0.5) * dy, r = o.r(y), sl = (o.r(y + 0.01) - o.r(y - 0.01)) / 0.02, ml = Math.hypot(1, sl);
+      const n = typeof o.seg === 'function' ? o.seg(r, j) : o.seg;
+      if (r < 0.02 || n < 1) continue;
+      for (let i = 0; i < n; i++) {
+        const a = (i + (j & 1) * 0.5) / n * TAU + (o.a0 || 0), ca = Math.cos(a), sa = Math.sin(a);
+        const c = o.shade(a, y, j, i); if (!c) continue;
+        const X = [sa, 0, -ca], Mv = [sl * ca / ml, 1 / ml, sl * sa / ml], N = v3.cross(X, Mv);
+        this.addB(grp, [cx + r * ca, y, cz + r * sa], [TAU * r / n * (o.kx || 0.68), Math.abs(dy) * ml * (o.ky || 0.68), o.thick || 0.03], X, sg < 0 ? v3.mul(N, -1) : N, c);
+      }
+    }
+  }
+  /* flat disc / annulus with normal N (unit) around centre c */
+  disc(grp, c, N, r0, r1, rings, segOuter, shade, thick) {
+    const up = Math.abs(N[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], U = v3.norm(v3.cross(up, N)), V = v3.cross(N, U), dr = (r1 - r0) / rings;
+    for (let j = 0; j < rings; j++) {
+      const r = r0 + (j + 0.5) * dr, n = Math.max(1, Math.round(segOuter * r / r1));
+      for (let i = 0; i < n; i++) {
+        const a = (i + (j & 1) * 0.5) / n * TAU, ca = Math.cos(a), sa = Math.sin(a), col = shade(a, r, j, i); if (!col) continue;
+        const rad = [U[0] * ca + V[0] * sa, U[1] * ca + V[1] * sa, U[2] * ca + V[2] * sa];
+        this.addB(grp, [c[0] + rad[0] * r, c[1] + rad[1] * r, c[2] + rad[2] * r], [dr * 0.62, Math.max(TAU * r / n * 0.62, dr * 0.3), thick || 0.03], rad, N, col);
+      }
+    }
+  }
+  /* straight structural member a->b : chain of elongated gaussians (w = width, t = thickness). Centres are pulled in from the ends
+   * and sigma = 0.75 x spacing, so the opaque cores fuse into one straight bar (silhouette ripple < 10 %) that ends at a and b. */
+  member(grp, a, b, w, t, c, step, side) {
+    const d = v3.sub(b, a), L = v3.len(d), X = v3.mul(d, 1 / L), n = Math.max(1, Math.ceil(L / ((step || 2.2) / this.sq)));
+    let ref = side || (Math.abs(X[1]) > 0.92 ? [1, 0, 0] : [0, 1, 0]);
+    const N = v3.norm(v3.cross(X, v3.cross(ref, X))), col = typeof c === 'function' ? c() : c;   // one tone per member
+    const dd = L / (n + 0.95), e = n > 1 ? 0.975 * dd : L / 2, sx = 0.75 * dd / (col[3] >= 0.9 ? SOLID_SHRINK : 1);
+    for (let i = 0; i < n; i++) this.addB(grp, v3.add(a, v3.mul(X, e + i * dd)), [sx, w, t], X, N, col);
+  }
+  /* parallelogram plate o + u*i + v*j with optional taper of u along v */
+  plate(grp, o, u, v, nu, nv, shade, thick, taper) {
+    const X = v3.norm(u), N = v3.norm(v3.cross(u, v)), lu = v3.len(u), lv = v3.len(v);
+    for (let j = 0; j < nv; j++) {
+      const fv = (j + 0.5) / nv, k = taper ? taper(fv) : 1, m = Math.max(1, Math.round(nu * k));
+      for (let i = 0; i < m; i++) {
+        const fu = (i + 0.5 + ((j & 1) ? 0.25 : -0.25) * (m > 2 ? 1 : 0)) / m * k, c = shade(fu, fv, i, j); if (!c) continue;
+        this.addB(grp, [o[0] + u[0] * fu + v[0] * fv, o[1] + u[1] * fu + v[1] * fv, o[2] + u[2] * fu + v[2] * fv], [lu * k / m * 0.62, lv / nv * 0.62, thick || 0.04], X, N, c);
+      }
+    }
+  }
+}
+
+/* ---- Super Heavy booster (local frame: +Y = nose, y=0 nozzle exit plane, y=71 ship interface) ---- */
+function buildBooster(B) {
+  const G = GRP.BOOSTER, rnd = B.rnd, R = K.R_BODY;
+  const ringTint = []; for (let j = 0; j < 64; j++) ringTint.push(0.86 + 0.18 * rnd());
+  const frostAt = (a, y) => {                                     // cryogenic frost bands over the LOX / CH4 tanks
+    const f = sstep(3, 6, y) * (1 - sstep(34, 40, y)) * 0.8 + sstep(44, 47, y) * (1 - sstep(58, 63, y)) * 0.42;
+    return clamp(f * (0.45 + 0.9 * vnoise2(a * 2.3, y * 0.3)), 0, 0.95);
+  };
+  const hullShade = (a, y, j) => { const k = ringTint[j % 64] * (0.97 + 0.06 * rnd()) * (1 - 0.3 * (1 - sstep(1, 9, y))); return [0.70 * k, 0.71 * k, 0.74 * k, 0.97, MAT.STEEL, frostAt(a, y)]; };
+  B.revolve(G, { y0: 1.0, y1: 54, r: () => R, rings: B.n(34, 15), seg: B.n(64, 30), thick: 0.035, shade: hullShade });
+  B.revolve(G, { y0: 54, y1: 69.2, r: () => R, rings: B.n(16, 7), seg: B.n(84, 38), thick: 0.035, shade: (a, y, j) => hullShade(a, y, j + 37) });   // finer splats around the fins / catch pins (close-up shots)
+  B.revolve(G, { y0: 0.25, y1: 1.0, r: () => R + 0.03, rings: 1, seg: B.n(56, 26), thick: 0.05, ky: 0.8, shade: () => [0.42, 0.43, 0.46, 0.97, MAT.STEEL, 0] });   // aft skirt band
+  B.disc(G, [0, 1.25, 0], [0, -1, 0], 0, R - 0.05, B.n(6, 4), B.n(40, 20), () => [0.05, 0.05, 0.055, 0.97, MAT.LAMBERT, 0.2], 0.05);                              // thrust puck heat shield
+  B.disc(G, [0, 69.25, 0], [0, 1, 0], 0, R - 0.05, B.n(6, 4), B.n(40, 20), (a, r) => { const k = 0.10 + 0.05 * rnd(); return [k, k, k * 1.06, 0.97, MAT.LAMBERT, 0.35]; }, 0.05);  // forward dome shield
+  // 33 Raptor nozzles
+  const nSeg = B.n(7, 5);
+  for (const e of ENGINES) B.revolve(G, { cx: e.x, cz: e.z, y0: 0.02, y1: 2.3, r: y => lerp(0.66, 0.30, sat(y / 2.3)), rings: 2, seg: nSeg, thick: 0.035, shade: () => { const k = 0.8 + 0.4 * rnd(); return [0.17 * k, 0.15 * k, 0.14 * k, 0.96, MAT.LAMBERT, 0.6]; } });
+  // chines (aero covers), raceway, catch pins + lugs
+  for (let k = 0; k < 4; k++) {
+    const a = (k + 0.5) * Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a), T = [-sa, 0, ca], O = [ca * (R + 0.55), 2.2, sa * (R + 0.55)];
+    const col = () => { const s = 0.9 + 0.12 * rnd(); return [0.62 * s, 0.63 * s, 0.66 * s, 0.97, MAT.STEEL, 0.15]; };
+    B.plate(G, v3.sub(O, v3.mul(T, 0.7)), v3.mul(T, 1.4), [0, 24, 0], 2, B.n(14, 7), col, 0.04, f => (f > 0.93 ? 0.5 : 1));
+    for (const sgn of [-1, 1]) B.plate(G, [ca * R + T[0] * 0.7 * sgn, 2.2, sa * R + T[2] * 0.7 * sgn], [ca * 0.55, 0, sa * 0.55], [0, 24, 0], 1, B.n(12, 6), col, 0.04);
+  }
+  B.member(G, [0, 2, -(R + 0.12)], [0, 66.5, -(R + 0.12)], 0.22, 0.08, [0.2, 0.2, 0.22, 0.95, MAT.LAMBERT, 0.4], 2.0, [0, 0, -1]);
+  for (const sgn of [-1, 1]) {
+    B.member(G, [sgn * (R - 0.4), K.PIN_Y + PIN_R, 0], [sgn * (R + PIN_LEN), K.PIN_Y + PIN_R, 0], PIN_R / 1.59 / SOLID_SHRINK, PIN_R / 1.59 / SOLID_SHRINK, [0.035, 0.035, 0.042, 0.97, MAT.LAMBERT, 0.3], 0.9);   // load-bearing catch pin (opaque core radius = PIN_R)
+    B.plate(G, [sgn * (R + 0.07), K.PIN_Y - 1.5, -1.1], [0, 0, 2.2], [0, 3.2, 0], B.n(3, 2), B.n(4, 3), () => [0.3, 0.31, 0.34, 0.96, MAT.STEEL, 0], 0.06);   // reinforcement doubler
+  }
+  // hot-staging ring: vented black interstage (own rigid group, jettisoned after boostback)
+  const H = GRP.HSR, hs = () => { const k = 0.065 + 0.035 * rnd(); return [k, k, k * 1.1, 0.97, MAT.LAMBERT, 0.5]; };
+  B.revolve(H, { y0: 69.2, y1: 69.62, r: () => R + 0.02, rings: 1, seg: B.n(52, 26), thick: 0.05, ky: 0.8, shade: hs });
+  B.revolve(H, { y0: 70.58, y1: 71.0, r: () => R + 0.02, rings: 1, seg: B.n(52, 26), thick: 0.05, ky: 0.8, shade: hs });
+  const nStrut = B.n(30, 16);
+  for (let i = 0; i < nStrut; i++) { const a = i / nStrut * TAU, p = [Math.cos(a) * (R + 0.02), 0, Math.sin(a) * (R + 0.02)]; B.member(H, [p[0], 69.55, p[2]], [p[0], 70.65, p[2]], 0.17, 0.07, hs(), 1.4, [p[0], 0, p[2]]); }
+  // 4 grid fins, each in its own hinge frame: x = radial span, y = booster axis, z = tangential
+  for (let f = 0; f < 4; f++) {
+    const F = GRP.FIN + f, L = 5.4, Wd = 4.3, dep = 0.2, fc = () => { const k = 0.85 + 0.25 * rnd(); return [0.36 * k, 0.37 * k, 0.40 * k, 0.96, MAT.STEEL, 0]; };
+    const bar = (a, b) => B.member(F, a, b, dep, 0.07, fc(), 0.95, [b[2] - a[2], 0, a[0] - b[0]]);   // lattice walls: tall along the axis, thin in-plane
+    bar([0.25, 0, -Wd / 2], [L, 0, -Wd / 2]); bar([0.25, 0, Wd / 2], [L, 0, Wd / 2]); bar([L, 0, -Wd / 2], [L, 0, Wd / 2]); bar([0.25, 0, -Wd / 2], [0.25, 0, Wd / 2]);
+    const nd = B.D < 0.8 ? 3 : 5;
+    for (let k = 1; k <= nd; k++) {                                // diagonal lattice
+      const s = k / (nd + 1) * (L - 0.25 + Wd);
+      for (const sg of [-1, 1]) {
+        const x0 = 0.25 + Math.min(s, L - 0.25), z0 = Math.max(0, s - (L - 0.25)), x1 = 0.25 + Math.max(0, s - Wd), z1 = Math.min(s, Wd);
+        bar([x0, 0, sg * (z0 - Wd / 2)], [x1, 0, sg * (z1 - Wd / 2)]);
+      }
+    }
+    B.member(F, [-0.3, 0, 0], [0.5, 0, 0], 0.5, 0.5, [0.25, 0.25, 0.28, 0.97, MAT.STEEL, 0], 0.8);   // hinge trunnion
+  }
+}
+const FIN_AZ = [60, 120, 240, 300].map(d => d * DEG), FIN_Y = 65.6;
+
+/* ---- Starship upper stage (local frame: y=0 aft interface, +Y nose, belly/heat-shield faces +Z) ---- */
+const SHIP_NOSE_Y = 32, shipR = y => y <= SHIP_NOSE_Y ? K.R_BODY : K.R_BODY * Math.pow(Math.max(0, 1 - Math.pow((y - SHIP_NOSE_Y) / (K.SHIP_L - SHIP_NOSE_Y), 1.9)), 0.62);
+function buildShip(B) {
+  const G = GRP.SHIP, rnd = B.rnd;
+  const tint = []; for (let j = 0; j < 64; j++) tint.push(0.86 + 0.18 * rnd());
+  const skin = (a, y, j) => {
+    const sa = Math.sin(a);
+    if (sa > -0.10 && y > 0.6 && y < K.SHIP_L - 1.4) { const k = 0.028 + 0.022 * rnd(); return [k, k, k * 1.12, 0.97, MAT.TILE, 0]; }   // hex heat-shield tiles (windward half)
+    const k = tint[j % 64] * (0.97 + 0.06 * rnd());
+    const frost = clamp((sstep(3.5, 6, y) * (1 - sstep(20, 27, y))) * 0.6 * (0.4 + 0.9 * vnoise2(a * 2.3 + 9, y * 0.3)), 0, 0.95);
+    return [0.70 * k, 0.71 * k, 0.74 * k, 0.97, MAT.STEEL, frost];
+  };
+  const seg = B.n(58, 28);
+  B.revolve(G, { y0: 0, y1: SHIP_NOSE_Y, r: shipR, rings: B.n(24, 11), seg, thick: 0.035, shade: skin });
+  B.revolve(G, { y0: SHIP_NOSE_Y, y1: K.SHIP_L - 0.15, r: shipR, rings: B.n(16, 8), seg: r => Math.max(5, Math.round(seg * r / K.R_BODY)), thick: 0.035, shade: skin });
+  B.add(G, [0, K.SHIP_L - 0.35, 0], [0.5, 0.5, 0.4], [0, 0, 0, 1], [0.7, 0.71, 0.74, 0.97, MAT.STEEL, 0]);   // nose cap
+  // flaps: flat plates, tiles on the +Z face / steel on the lee face (material FLAP resolves per view)
+  const flap = (sgn, y0, y1, rootAt, wAt, cant) => {
+    const nv = B.n(15, 8), nu = B.n(8, 4), ux = Math.cos(cant) * sgn, uz = -Math.sin(cant);
+    for (let j = 0; j < nv; j++) {
+      const fv = (j + 0.5) / nv, y = lerp(y0, y1, fv), w = wAt(fv), root = rootAt(y) - 0.25;
+      for (let i = 0; i < nu; i++) {
+        const fu = (i + 0.5) / nu, d = root + w * fu, k = 0.03 + 0.02 * rnd();
+        B.addB(G, [sgn * d * Math.cos(cant), y, uz * d - 0.4], [w / nu * 0.64, (y1 - y0) / nv * 0.64, 0.07], [ux, 0, uz], [Math.sin(cant) * sgn, 0, Math.cos(cant)], [k, k, k * 1.1, 0.97, MAT.FLAP, 0]);
+      }
+    }
+  };
+  for (const sgn of [-1, 1]) {
+    flap(sgn, 1.2, 14.8, () => K.R_BODY, f => lerp(6.6, 3.0, Math.pow(sat((f - 0.42) / 0.58), 1.3)), 0.16);        // aft flaps
+    flap(sgn, 35.2, 44.6, y => shipR(y), f => lerp(4.3, 1.9, Math.pow(f, 1.2)), 0.12);                                // forward flaps
+  }
+  // aft bay: dark dome + 3 sea-level + 3 vacuum Raptor nozzles inside the skirt
+  B.disc(G, [0, 3.4, 0], [0, -1, 0], 0, K.R_BODY - 0.08, B.n(5, 3), B.n(34, 16), () => [0.06, 0.06, 0.065, 0.97, MAT.LAMBERT, 0.2], 0.05);
+  for (const e of SHIP_ENGINES) {
+    const re = e.vac ? 1.18 : 0.66, h = e.vac ? 3.1 : 2.3;
+    B.revolve(G, { cx: e.x, cz: e.z, y0: 0.12, y1: 0.12 + h, r: y => lerp(re, 0.3, sat((y - 0.12) / h)), rings: e.vac ? 3 : 2, seg: B.n(e.vac ? 10 : 7, 5), thick: 0.035, shade: () => { const k = 0.8 + 0.4 * rnd(); return [0.19 * k, 0.17 * k, 0.155 * k, 0.96, MAT.LAMBERT, 0.6]; } });
+  }
+}
+
+/* ---- Stage 0: Mechazilla tower, chopsticks, orbital launch mount, Starbase coast ---- */
+const SITE = { TZ: -33, TW: 6, TH: 146, PIVOT_X: 7.5, PIVOT_Z: -25, ARM_L: 37, ARM_OPEN: 33 * DEG, RAIL_IN: 2.35, RAIL_OUT: 1.2 };   // landing rail spans PIVOT_X - RAIL_IN ... PIVOT_X - RAIL_OUT when closed
+const coastX = z => 430 + 0.03 * z + 170 * Math.sin(z / 1900) + 80 * Math.sin(z / 640 + 1.3) + 2600 * (Math.sin(z / 23000 + 0.4) - 0.3894);
+
+/* Procedural Gulf-coast terrain. This JS function and TERRAIN_GLSL (far-field backdrop shader) implement the same formula, so the
+ * gaussian ground (r < GROUND_R) continues seamlessly into the ray-traced far field beyond it. Returns [r, g, b, waterMask]. */
+const GROUND_R = 2300, GROUND_FADE = 1750, ROAD_COL = [0.2, 0.2, 0.21];
+const tFr = x => x - Math.floor(x);
+function tHash(x, y) { let px = tFr(x * 0.1031), py = tFr(y * 0.1030); const d = px * (py + 33.33) + py * (px + 33.33); px += d; py += d; return tFr((px + py) * px); }
+function tNoise(x, y) {
+  const ix = Math.floor(x), iy = Math.floor(y); let fx = x - ix, fy = y - iy; fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+  return lerp(lerp(tHash(ix, iy), tHash(ix + 1, iy), fx), lerp(tHash(ix, iy + 1), tHash(ix + 1, iy + 1), fx), fy);
+}
+const tFbm = (x, y) => 0.55 * tNoise(x, y) + 0.28 * tNoise(x * 2.13 + 7.1, y * 2.13 + 7.1) + 0.17 * tNoise(x * 4.7 + 3.3, y * 4.7 + 3.3);
+function terrainColor(x, z, noRoad) {
+  const d = x - coastX(z), n = tFbm(x / 900, z / 900), n2 = tFbm(x / 160 + 11, z / 160 + 11);
+  let land = v3.lerp([0.33, 0.31, 0.22], [0.20, 0.25, 0.15], sstep(0.35, 0.7, n));
+  land = v3.lerp(land, [0.42, 0.38, 0.29], sstep(0.55, 0.8, n2) * 0.6);
+  const lagoon = sstep(0.56, 0.64, tFbm(x / 5200 + 3.7, z / 5200 + 3.7)) * (1 - sstep(-2500, -900, d));
+  land = v3.lerp(land, [0.14, 0.25, 0.29], lagoon);
+  land = v3.lerp(land, [0.345, 0.32, 0.235], 1 - sstep(150, 420, Math.hypot(x, z)));                                   // cleared launch-site apron
+  if (!noRoad) land = v3.lerp(land, ROAD_COL, (1 - sstep(5, 8, Math.abs(z - 46 - x * 0.07))) * (x <= -40 ? 1 : 0) * (x >= -9000 ? 1 : 0));   // access road
+  land = v3.lerp(land, [0.70, 0.63, 0.49], sstep(-260, -40, d));                                                      // dunes -> beach
+  const sea = v3.lerp([0.16, 0.33, 0.34], [0.035, 0.13, 0.22], sstep(0, 900, d)), foam = 0.5 * (1 - sstep(0, 26, Math.abs(d - 14))) * (0.5 + 0.5 * n2);
+  const m = sstep(-6, 6, d), c = v3.lerp(land, [sea[0] + foam, sea[1] + foam, sea[2] + foam], m);
+  return [c[0], c[1], c[2], Math.max(m, lagoon)];
+}
+
+function buildSite(B) {
+  const G = GRP.WORLD, rnd = B.rnd, S = SITE;
+  const steel = (k0, sp) => () => { const k = k0 * (0.88 + 0.24 * rnd()); return [k, k * 1.02, k * 1.08, 0.96, MAT.LAMBERT, sp === undefined ? 0.35 : sp]; };
+  // --- tower: 4 box columns, ring beams, X bracing, cap + lightning mast ---
+  const tc = steel(0.16), tb = steel(0.12), bays = 14, bh = S.TH / bays, w = S.TW;
+  const corner = [[-w, S.TZ - w], [w, S.TZ - w], [w, S.TZ + w], [-w, S.TZ + w]];
+  for (const c of corner) B.member(G, [c[0], 0, c[1]], [c[0], S.TH, c[1]], 0.62, 0.62, tc, 2.3);
+  for (let f = 0; f < 4; f++) {
+    const a = corner[f], b = corner[(f + 1) % 4], out = f === 0 ? [0, 0, -1] : f === 1 ? [1, 0, 0] : f === 2 ? [0, 0, 1] : [-1, 0, 0];
+    for (let k = 0; k <= bays; k++) {
+      const y = k * bh;
+      if (k > 0) B.member(G, [a[0], y, a[1]], [b[0], y, b[1]], 0.3, 0.3, tc, 2.4, out);
+      if (k < bays) {
+        const up = (k + f) & 1;
+        B.member(G, [a[0], y + (up ? 0 : bh), a[1]], [b[0], y + (up ? bh : 0), b[1]], 0.2, 0.2, tb, 2.5, out);
+        if (B.D >= 0.9) B.member(G, [a[0], y + (up ? bh : 0), a[1]], [b[0], y + (up ? 0 : bh), b[1]], 0.16, 0.16, tb, 2.9, out);
+      }
+    }
+  }
+  B.plate(G, [-w - 1, S.TH + 0.2, S.TZ - w - 1], [2 * w + 2, 0, 0], [0, 0, 2 * w + 2], B.n(5, 3), B.n(5, 3), steel(0.14), 0.25);
+  B.member(G, [0, S.TH, S.TZ], [0, S.TH + 14, S.TZ], 0.16, 0.16, steel(0.2), 2.4);
+  B.member(G, [-w, S.TH + 3.2, S.TZ + w + 5], [w, S.TH + 3.2, S.TZ + w + 5], 0.5, 0.5, tc, 2.4);            // drawworks sheave beam
+  for (const sx of [-w, w]) B.member(G, [sx, S.TH, S.TZ + w], [sx, S.TH + 3.2, S.TZ + w + 5], 0.3, 0.3, tc, 2.2);
+  // ship quick-disconnect arm (swung clear)
+  for (const dy of [0, 3]) B.member(G, [-w, 88 + dy, S.TZ + w], [-w - 9, 88 + dy, S.TZ + w + 11], 0.32, 0.32, steel(0.2), 2.2);
+  B.member(G, [-w - 9, 88, S.TZ + w + 11], [-w - 9, 91, S.TZ + w + 11], 0.5, 0.5, steel(0.24), 1.6);
+  // --- chopstick carriage (rides the tower at catch height) ---
+  const C = GRP.CARRIAGE, cc = steel(0.2, 0.45), y0 = -5.2, y1 = 1.2, cw = w + 1.6;
+  for (const y of [y0, y1]) {
+    B.member(C, [-cw, y, S.TZ - 1], [-cw, y, S.TZ + cw], 0.4, 0.4, cc, 1.5); B.member(C, [cw, y, S.TZ - 1], [cw, y, S.TZ + cw], 0.4, 0.4, cc, 1.5);
+    B.member(C, [-cw, y, S.TZ + cw], [cw, y, S.TZ + cw], 0.4, 0.4, cc, 1.5);
+  }
+  for (const sx of [-cw, cw]) for (const z of [S.TZ - 1, S.TZ + cw]) B.member(C, [sx, y0, z], [sx, y1, z], 0.36, 0.36, cc, 1.5);
+  for (const sx of [-1, 1]) { B.member(C, [sx * cw, y0, S.TZ + cw], [sx * S.PIVOT_X, y0, S.PIVOT_Z], 0.42, 0.42, cc, 1.3); B.member(C, [sx * cw, y1, S.TZ + cw], [sx * S.PIVOT_X, y1 - 1.2, S.PIVOT_Z], 0.42, 0.42, cc, 1.3); B.member(C, [sx * S.PIVOT_X, y0 - 0.4, S.PIVOT_Z], [sx * S.PIVOT_X, y1, S.PIVOT_Z], 0.55, 0.55, steel(0.3, 0.6), 1.2); }
+  // --- chopstick arms (arm-local: pivot at origin, +Z along the arm, y=0 is the landing-rail top) ---
+  // (members right under the rail use short gaussians: long ones sorted by their centres would bleed through it at grazing angles)
+  for (const sgn of [1, -1]) {
+    const A = sgn > 0 ? GRP.ARM_R : GRP.ARM_L, ac = steel(0.2, 0.5), xi = -2.2 * sgn, xo = 0.2 * sgn, L = S.ARM_L, yt = -0.46, dep = z => lerp(4.6, 2.3, z / L), nb = 10;
+    for (const x of [xi, xo]) { B.member(A, [x, yt, 0], [x, yt, L], 0.22, 0.22, ac, 0.75); B.member(A, [x, -dep(0), 0], [x, -dep(L), L], 0.22, 0.22, ac, 1.15); }
+    for (let k = 0; k <= nb; k++) {
+      const z = k / nb * L, zn = (k + 1) / nb * L, d = dep(z);
+      for (const x of [xi, xo]) { B.member(A, [x, yt, z], [x, -d, z], 0.14, 0.14, ac, 1.3); if (k < nb) B.member(A, [x, (k & 1) ? yt : -d, z], [x, (k & 1) ? -dep(zn) : yt, zn], 0.12, 0.12, ac, 1.4); }
+      B.member(A, [xi, yt, z], [xo, yt, z], 0.14, 0.14, ac, 0.8); B.member(A, [xi, -d, z], [xo, -d, z], 0.12, 0.12, ac, 1.3);
+      if (k < nb) B.member(A, [(k & 1) ? xi : xo, yt, z], [(k & 1) ? xo : xi, yt, zn], 0.1, 0.1, ac, 0.8);                 // plan bracing
+    }
+    // landing rail: one continuous flat beam (long, heavily overlapped gaussians of a single tone) that the catch pins settle on
+    const nr = B.n(48, 26), z0 = 2.0, z1 = L - 0.9, dz = (z1 - z0) / (nr - 1), xr = -(S.RAIL_IN + S.RAIL_OUT) / 2 * sgn, wr = (S.RAIL_IN - S.RAIL_OUT) / 2 / 1.97 / SOLID_SHRINK;
+    for (let i = 0; i < nr; i++) B.addB(A, [xr, -0.08, z0 + i * dz], [dz * 1.6, wr, 0.085], [0, 0, 1], [0, 1, 0], [0.5, 0.485, 0.43, 0.97, MAT.LAMBERT, 0.45]);
+  }
+  // --- orbital launch mount: ring table on 6 legs + hold-down clamps + flame plate ---
+  const oc = steel(0.2, 0.3), yT = K.Y_PAD;
+  B.revolve(G, { y0: 14.6, y1: yT + 0.5, r: () => 9.7, rings: B.n(3, 2), seg: B.n(40, 20), thick: 0.08, shade: oc });
+  B.revolve(G, { y0: 14.6, y1: yT + 0.5, r: () => 5.25, rings: B.n(3, 2), seg: B.n(26, 14), thick: 0.08, inward: true, shade: steel(0.11) });
+  B.disc(G, [0, yT + 0.5, 0], [0, 1, 0], 5.25, 9.7, B.n(3, 2), B.n(40, 20), oc, 0.08);
+  B.disc(G, [0, 14.6, 0], [0, -1, 0], 5.25, 9.7, B.n(2, 2), B.n(34, 18), steel(0.1), 0.08);
+  for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + 0.52, p = [Math.cos(a) * 10.6, 0, Math.sin(a) * 10.6]; B.member(G, p, [p[0] * 0.9, 15, p[2] * 0.9], 1.25, 1.25, oc, 2.3, [p[0], 0, p[2]]); }
+  for (let k = 0; k < 20; k++) { const a = k / 20 * TAU, r = 5.75; B.add(G, [Math.cos(a) * r, yT + 0.95, Math.sin(a) * r], [0.3, 0.42, 0.3], [0, 0, 0, 1], oc()); }
+  B.disc(G, [0, 0.35, 0], [0, 1, 0], 0, 13, B.n(6, 4), B.n(34, 18), () => { const k = 0.1 + 0.05 * rnd(); return [k, k, k, 0.97, MAT.LAMBERT, 0.5]; }, 0.1);
+  // --- tank farm ---
+  for (let i = 0; i < 8; i++) {
+    const cx = -88 - (i % 4) * 15, cz = -74 - Math.floor(i / 4) * 17, h = 24 + (i % 3) * 3, wc = (a, y, j) => { const k = (0.5 + 0.03 * rnd()) * (1 - 0.1 * (j & 1)); return [k, k, k * 1.02, 0.96, MAT.LAMBERT, 0.2]; };   // alternating weld courses
+    B.revolve(G, { cx, cz, y0: 0, y1: h - 1.5, r: () => 4.5, rings: B.n(6, 4), seg: B.n(18, 11), thick: 0.06, shade: wc });
+    B.revolve(G, { cx, cz, y0: h - 2.1, y1: h, r: () => 4.5, rings: 2, seg: B.n(18, 11), thick: 0.06, shade: wc });           // short rings give the tank a crisp shoulder
+    B.disc(G, [cx, h, cz], [0, 1, 0], 0, 4.5, 2, B.n(10, 7), () => { const k = 0.4 + 0.04 * rnd(); return [k, k, k * 1.03, 0.96, MAT.LAMBERT, 0.2]; }, 0.2);
+  }
+  // --- Starbase coastal ground: concentric rings of flat gaussians growing with range (land, lagoons, nearshore sea) ---
+  const ground = (x, z, sx, sz, X, c, mask, al, y) => { if (al > 0.02) B.addB(G, [x, y, z], [sx, sz, 0.03], X, [0, 1, 0], [c[0], c[1], c[2], al, MAT.GROUND, 0.9 * mask]); };
+  const g = 0.06 / B.sq; let r = 1.2;
+  while (r < GROUND_R) {
+    const d = (2.0 / B.sq) + r * g, n = Math.max(5, Math.round(TAU * r / d)), ph = rnd() * TAU;
+    for (let i = 0; i < n; i++) {
+      const a = ph + i / n * TAU, rr = r + (rnd() - 0.5) * d * 0.5, x = Math.cos(a) * rr, z = Math.sin(a) * rr, dc = x - coastX(z);
+      if (dc > COAST_BAND[0] && dc < COAST_BAND[COAST_BAND.length - 1]) continue;                   // the shoreline itself is drawn by the strokes below
+      const tc = terrainColor(x, z, true), k = 0.955 + 0.09 * rnd(), ya = rnd() * TAU, pad = Math.max(Math.abs(x + 4), Math.abs(z + 14) * 0.8);
+      let c = [tc[0] * k, tc[1] * k, tc[2] * k];
+      if (pad < 62) c = v3.lerp(v3.mul([0.47, 0.47, 0.46], k), c, sstep(52, 62, pad));               // concrete hardstand
+      if (rr < 30) c = v3.lerp([0.13, 0.12, 0.11], c, sstep(13, 30, rr));                            // scorched apron under the mount
+      ground(x, z, d * 0.66, d * 0.56, [Math.cos(ya), 0, Math.sin(ya)], c, tc[3], 0.95 * (1 - sstep(GROUND_FADE, GROUND_R, rr)), 0.05);
+    }
+    r += d * 0.9;
+  }
+  // --- access road (State Highway 4): a chain of elongated asphalt gaussians, continued by the backdrop beyond the patch ---
+  for (let x = -40; x > -GROUND_R;) {
+    const step = (11 + 0.02 * Math.abs(x)) / B.sq, xc = x - step / 2, zc = 46 + 0.07 * xc, rr = Math.hypot(xc, zc), k = 0.94 + 0.12 * rnd();
+    if (rr < GROUND_R) ground(xc, zc, step * 0.62, 6.5, v3.norm([1, 0, 0.07]), v3.mul(ROAD_COL, k), 0, 0.95 * (1 - sstep(GROUND_FADE, GROUND_R, rr)), 0.1);
+    x -= step;
+  }
+  // --- shoreline strokes: thin gaussians aligned with the coast (dry sand, wet sand, surf foam, shallows) keep the beach crisp ---
+  for (const sgn of [1, -1]) {
+    for (let z = sgn * 7; Math.abs(z) < GROUND_R;) {
+      const step = (14 + 0.022 * Math.abs(z)) / B.sq, zc = z + sgn * step / 2, t0 = coastX(zc + 1) - coastX(zc - 1), tl = Math.hypot(t0, 2), X = [t0 / tl, 0, 2 / tl];
+      for (let k = 0; k + 1 < COAST_BAND.length; k++) {
+        const dm = (COAST_BAND[k] + COAST_BAND[k + 1]) / 2, x = coastX(zc) + dm * X[2], zz = zc - dm * X[0], rr = Math.hypot(x, zz);
+        if (rr > GROUND_R) continue;
+        const tc = terrainColor(x, zz), kk = 0.96 + 0.08 * rnd();
+        ground(x, zz, step * 0.62, (COAST_BAND[k + 1] - COAST_BAND[k]) * 0.6, X, [tc[0] * kk, tc[1] * kk, tc[2] * kk], tc[3], 0.95 * (1 - sstep(GROUND_FADE, GROUND_R, rr)), 0.12);
+      }
+      z += sgn * step;
+    }
+  }
+}
+const COAST_BAND = [-50, -33, -19, -8, 1, 8, 15, 23, 34, 48, 66];   // band edges across the shoreline (m, + = seaward)
+
+/* ---- volumetric gaussian cloud decks (static, world space) ---- */
+function buildClouds(B) {
+  const G = GRP.CLOUD, rnd = rng(4242);
+  const puff = (x, y, z, sx, sy, sz, al, shade) => B.add(G, [x, y, z], [sx, sy, sz], qNorm([0.12 * (rnd() - 0.5), rnd() - 0.5, 0.12 * (rnd() - 0.5), 1]), [shade, shade, shade * 1.03, al, MAT.VOLUME, 0]);
+  const cluster = (cx, cy, cz, n, sp, sz) => {                        // cumulus: wide grey base, smaller bright towers on top
+    for (let i = 0; i < n; i++) {
+      const a = rnd() * TAU, hh = rnd(), rr = Math.sqrt(rnd()) * sp * (1.05 - 0.5 * hh), s = sz * (0.6 + 0.7 * rnd()) * (1.15 - 0.45 * hh);
+      puff(cx + Math.cos(a) * rr, cy + (hh - 0.3) * sp * 0.34, cz + Math.sin(a) * rr, s * (1 + 0.6 * rnd()), s * 0.55, s * (1 + 0.6 * rnd()), 0.34 + 0.22 * rnd(), 0.64 + 0.36 * hh);
+    }
+  };
+  // broken deck over Starbase (2.3-3.0 km): the stack punches up through the first cloud at ~T+16 s and the booster dives back through it at ~T+55 s
+  cluster(70, 2620, 25, B.n(24, 13), 340, 78);
+  for (const [x, y, z, sp] of [[-640, 2480, -420, 380], [520, 2700, -760, 420], [980, 2520, 300, 400], [-300, 2760, 900, 360], [-1250, 2600, 420, 460], [240, 2450, -1500, 420], [1500, 2800, -520, 480]]) cluster(x, y, z, B.n(17, 9), sp, 80 + rnd() * 25);
+  const nC = B.n(30, 16);
+  for (let i = 0; i < nC; i++) { const a = rnd() * TAU, rr = 2300 + Math.sqrt(rnd()) * 7600; cluster(Math.cos(a) * rr, 1800 + rnd() * 1300, Math.sin(a) * rr, B.n(16, 8), 300 + rnd() * 420, 60 + rnd() * 50); }
+  // thin wind-aligned cirrus streaks near the tropopause (the rocket crosses them around Mach 1 / Max-Q)
+  const nS = B.n(230, 110);
+  for (let i = 0; i < nS; i++) {
+    const x = (rnd() - 0.42) * 30000, z = (rnd() - 0.5) * 34000;
+    B.add(G, [x, 9600 + rnd() * 1400, z], [520 + rnd() * 900, 18 + rnd() * 22, 150 + rnd() * 260], qAxis(0, 1, 0, 0.5 + (rnd() - 0.5) * 0.35), [0.95, 0.95, 0.97, 0.04 + 0.05 * rnd(), MAT.VOLUME, 0]);
+  }
+  // far-field cloud field over the Gulf for the high-altitude shots (kept > 22 km away from the pad)
+  const nF = B.n(520, 260);
+  for (let i = 0; i < nF; i++) {
+    const x = -60000 + rnd() * 230000, z = (rnd() - 0.5) * 190000; if (Math.hypot(x, z) < 22000) continue;
+    const sz = 500 + rnd() * 1500; puff(x, 1900 + rnd() * 2600, z, sz * (1 + rnd()), 150 + rnd() * 200, sz * (1 + rnd()), 0.16 + 0.2 * rnd(), 0.9 + 0.1 * rnd());
+  }
+}
+
+/* ---------------------------------------------------------------------
+ * Dynamic volumetric gaussian effects. Every particle is a pure function
+ * of the broadcast clock t (stateless) so scrubbing / pausing / bullet-time
+ * always reproduce the exact same frame.
+ * --------------------------------------------------------------------- */
+const FX = { defs: [], count: 0, start: 0, scale: 1 };
+const fract = x => x - Math.floor(x);
+function fxDefine(name, group, base, mat, mp, init, update, fixed) { FX.defs.push({ name, group, base, mat, mp, init, update, fixed: !!fixed, start: 0, count: 0, active: false }); }
+function fxAllocate(scale, start) {
+  FX.start = start; FX.scale = scale; let o = start;
+  for (const s of FX.defs) { s.start = o; s.count = s.fixed ? s.base : Math.max(8, Math.round(s.base * scale)); o += s.count; }
+  FX.count = o - start; return o;
+}
+function fxInit(data) {
+  for (const s of FX.defs) {
+    for (let i = 0; i < s.count; i++) { const o = (s.start + i) * 16; data[o + 3] = s.group; data[o + 4] = data[o + 5] = data[o + 6] = 0.1; data[o + 7] = 0; data[o + 8] = data[o + 9] = data[o + 10] = 0; data[o + 11] = 1; data[o + 15] = s.mat + s.mp; }
+    s.active = false; s.init(s, data, rng(1000 + FX.defs.indexOf(s) * 7919));
+  }
+}
+function fxUpdate(data, S, t) {
+  for (const s of FX.defs) {
+    const on = s.update(s, data, S, t) !== false;
+    if (!on && s.active) for (let i = 0; i < s.count; i++) data[(s.start + i) * 16 + 7] = 0;
+    s.active = on;
+  }
+}
+const fxRand = (s, stride, fill) => { const P = s.P = new Float32Array(s.count * stride); for (let i = 0; i < s.count; i++) fill(P, i * stride, i); return P; };
+const setQ = (d, o, q) => { d[o + 8] = q[0]; d[o + 9] = q[1]; d[o + 10] = q[2]; d[o + 11] = q[3]; };
+const randQ = rnd => qNorm([rnd() - 0.5, rnd() - 0.5, rnd() - 0.5, rnd() - 0.5]);
+const expansion = alt => sat(-Math.log10(Math.max(rho(alt) / K.RHO0, 1e-6)) / 4.2);   // 0 at sea level -> 1 in near-vacuum (under-expanded plume)
+
+/* Flames use an emissive-absorbing model: each gaussian adds rgb*a and removes a*(1-mp) of what is behind it, so dense
+ * cores converge to rgb/(1-mp) (white-hot) while thin fringes stay saturated orange instead of washing out against the sky. */
+const FLAME_MP = 0.62;
+
+/* ---- Super Heavy plume: 33 per-engine jets + merged core + standing Mach diamonds (booster frame, -Y) ---- */
+const N_DIAMOND = 8;
+fxDefine('boosterPlume', GRP.FX_BOOSTER, 5200, MAT.EMISSIVE, FLAME_MP, (s, d, rnd) => {
+  const n = s.count; s.nDia = N_DIAMOND * 3; s.nJet = Math.floor((n - s.nDia) * 0.8); s.E = new Int16Array(n);
+  const w = ENGINES.map(e => e.ring === 0 ? 2.6 : e.ring === 1 ? 1.5 : 1), ws = w.reduce((a, b) => a + b, 0);
+  let k = 0;
+  for (let e = 0; e < 33; e++) { const m = Math.round(s.nJet * w[e] / ws); for (let j = 0; j < m && k < s.nJet; j++) s.E[k++] = e; }
+  while (k < s.nJet) { s.E[k] = k % 3; k++; }
+  fxRand(s, 5, (P, o) => { const a = rnd() * TAU, r = Math.sqrt(rnd()); P[o] = rnd(); P[o + 1] = 0.75 + 0.5 * rnd(); P[o + 2] = Math.cos(a) * r; P[o + 3] = Math.sin(a) * r; P[o + 4] = 0.7 + 0.6 * rnd(); });
+  for (let i = n - s.nDia; i < n; i++) d[(s.start + i) * 16 + 15] = MAT.EMISSIVE + 0.99;   // shock diamonds are purely additive
+}, (s, d, S, t) => {
+  const eng = S.eng; let sum = 0; for (let e = 0; e < 33; e++) sum += eng[e];
+  if (sum < 0.01) return false;
+  const P = s.P, T = sum / 33, w = Math.sqrt(T), E = expansion(S.alt), E2 = E * E, sl = 1 - E, n = s.count, nM = n - s.nDia, aJ = Math.min(0.5, 0.115 / FX.scale);
+  for (let i = 0; i < s.nJet; i++) {
+    const o = (s.start + i) * 16, p = i * 5, e = s.E[i], th = eng[e];
+    if (th < 0.02) { d[o + 7] = 0; continue; }
+    const en = ENGINES[e], u = fract(t * P[p + 1] * 1.9 + P[p]), y = -u * (24 + 20 * th) * (1 + 2.2 * E);
+    const spread = 0.3 + u * (1.5 + 26 * E2), kx = 1 - 0.2 * sstep(0, 0.5, u) * sl, sr = (0.36 + u * (1.2 + 9 * E)) * P[p + 4];
+    d[o] = en.x * kx + P[p + 2] * spread; d[o + 1] = y; d[o + 2] = en.z * kx + P[p + 3] * spread;
+    d[o + 4] = sr; d[o + 5] = sr * (2.7 - 1.3 * u); d[o + 6] = sr;
+    const dia = Math.pow(Math.max(0, Math.cos(TAU * y / 2.3 + 0.8)), 8) * Math.exp(y / 16) * sl * sl;   // per-engine shock cells
+    const c = sstep(0, 0.34, u), I = lerp(2.3, 1.0, c) * (1 + 1.2 * dia), b = 0.85 * E;
+    d[o + 12] = I * lerp(1.0, 0.55, b); d[o + 13] = I * lerp(lerp(0.90, 0.50, c), 0.66, b); d[o + 14] = I * lerp(lerp(0.72, 0.12, c), 1.0, b);
+    d[o + 7] = th * aJ * Math.pow(1 - u, 1.3) * sstep(0, 0.04, u) * lerp(1, 0.2 + 0.8 * Math.exp(-6 * u), E);   // vacuum: bright only at the nozzles
+  }
+  const Rc = 4.3 * Math.pow(w, 0.6) + 0.5, Lm = (25 + 190 * w) * (1 + 1.8 * E), aM = Math.min(0.5, Math.min(1, 1.5 * w) * 0.11 / FX.scale * lerp(1, 0.16, E));
+  for (let i = s.nJet; i < nM; i++) {
+    const o = (s.start + i) * 16, p = i * 5, u = fract(t * P[p + 1] * 1.05 + P[p]);
+    const R = Rc * (0.7 + 1.4 * u) + u * Lm * (0.02 + 0.5 * E2), sr = (1.0 + 4.2 * u * (0.4 + w) + u * Lm * 0.28 * E2) * P[p + 4];
+    d[o] = P[p + 2] * R; d[o + 1] = -(5 + u * Lm); d[o + 2] = P[p + 3] * R;
+    d[o + 4] = sr; d[o + 5] = sr * (2.3 - u); d[o + 6] = sr;
+    const c1 = sstep(0, 0.4, u), c2 = sstep(0.35, 1, u), b = E;
+    d[o + 12] = lerp(lerp(lerp(2.1, 1.45, c1), 0.62, c2), 0.13, b); d[o + 13] = lerp(lerp(lerp(1.5, 0.62, c1), 0.15, c2), 0.17, b); d[o + 14] = lerp(lerp(lerp(0.75, 0.13, c1), 0.03, c2), 0.28, b);
+    d[o + 7] = aM * Math.pow(1 - u, 1.1) * sstep(0, 0.05, u);
+  }
+  // standing Mach diamonds: [flat shock disc, bright spindle behind it, soft halo] x N, spacing scales with thrust / ambient pressure
+  const lam = (7 + 5.5 * w) * (1 + 3 * E), aD = Math.min(1, 1.6 * w) * sl * sl * sl;
+  for (let i = nM; i < n; i++) {
+    const o = (s.start + i) * 16, j = i - nM, k = Math.floor(j / 3), kind = j % 3, fl = 0.84 + 0.16 * Math.sin(t * 31 + k * 2.1), yk = -(4.5 + (k + 0.55) * lam), fade = Math.max(0, 1 - 0.105 * k);
+    d[o] = 0; d[o + 2] = 0;
+    if (kind === 0) { d[o + 1] = yk; d[o + 4] = d[o + 6] = Rc * (0.86 - 0.06 * k); d[o + 5] = 0.55 + 0.08 * k; d[o + 12] = 5.2; d[o + 13] = 4.6; d[o + 14] = 3.4; d[o + 7] = aD * fade * fl * 0.9; }
+    else if (kind === 1) { d[o + 1] = yk - lam * 0.27; d[o + 4] = d[o + 6] = Rc * 0.42; d[o + 5] = lam * 0.22; d[o + 12] = 3.6; d[o + 13] = 2.7; d[o + 14] = 1.4; d[o + 7] = aD * fade * fl * 0.6; }
+    else { d[o + 1] = yk - lam * 0.1; d[o + 4] = d[o + 6] = Rc * 1.25; d[o + 5] = lam * 0.3; d[o + 12] = 1.7; d[o + 13] = 0.85; d[o + 14] = 0.25; d[o + 7] = aD * fade * 0.3; }
+  }
+});
+
+/* ---- Starship plume: 6 jets + faint wide vacuum plume; the jets splash on the booster's forward dome during hot-staging ---- */
+fxDefine('shipPlume', GRP.FX_SHIP, 1400, MAT.EMISSIVE, FLAME_MP, (s, d, rnd) => {
+  s.nJet = Math.floor(s.count * 0.7);
+  fxRand(s, 5, (P, o) => { const a = rnd() * TAU, r = Math.sqrt(rnd()); P[o] = rnd(); P[o + 1] = 0.75 + 0.5 * rnd(); P[o + 2] = Math.cos(a) * r; P[o + 3] = Math.sin(a) * r; P[o + 4] = 0.7 + 0.6 * rnd(); });
+}, (s, d, S, t) => {
+  const th6 = S.sEng; let sum = 0; for (let k = 0; k < 6; k++) sum += th6[k];
+  if (sum < 0.01) return false;
+  const P = s.P, T = sum / 6, gap = S.sep + 0.5, near = 1 - sstep(40, 150, S.sep), aN = 1 / FX.scale;
+  for (let i = 0; i < s.count; i++) {
+    const o = (s.start + i) * 16, p = i * 5, jet = i < s.nJet, u = fract(t * P[p + 1] * (jet ? 1.7 : 0.9) + P[p]);
+    let x, y, z, sr, sy, I, cr, cg, cb, al;
+    if (jet) {
+      const en = SHIP_ENGINES[i % 6], th = th6[i % 6], re = en.vac ? 1.15 : 0.65, spread = re * 0.45 + u * (1.2 + 9 * u);
+      x = en.x + P[p + 2] * spread; z = en.z + P[p + 3] * spread; y = 0.1 - u * 62; sr = (re * 0.5 + u * 4.2) * P[p + 4]; sy = sr * 2.4;
+      const c = Math.pow(u, 0.6); I = lerp(2.2, 0.7, c); cr = lerp(0.8, 1.0, c); cg = lerp(0.86, 0.6, c); cb = lerp(1.0, 0.34, c);
+      al = Math.min(0.6, th * 0.15 * aN) * Math.pow(1 - u, 1.4) * sstep(0, 0.03, u);
+    } else {
+      const R = 3 + u * (26 + 70 * u); x = P[p + 2] * R; z = P[p + 3] * R; y = -10 - u * 420; sr = (4 + u * 42) * P[p + 4]; sy = sr * 1.7;
+      I = lerp(0.5, 0.22, u); cr = 0.6; cg = lerp(0.72, 0.6, u); cb = lerp(1.0, 0.9, u); al = Math.min(0.5, T * 0.06 * aN) * Math.pow(1 - u, 1.2) * sstep(0, 0.04, u) * (1 - 0.85 * near);
+    }
+    const ex = -y - gap;
+    if (near > 0 && ex > 0 && Math.hypot(x, z) < 6.5 + ex * 0.25) {   // exhaust hits the forward dome and vents radially through the hot-stage ring
+      if (!jet || ex > 38) al *= 1 - near;
+      else {
+        const r0 = Math.max(Math.hypot(x, z), 0.05), k = (r0 + ex * 1.05) / r0, f = Math.min(1, ex / 5);
+        x *= k; z *= k; y = -gap + 0.5 - ex * 0.16; sr = Math.min(sr, 0.9 + ex * 0.12); sy = sr * 0.7;
+        I = lerp(I, 2.2, f); cr = lerp(cr, 1.0, f); cg = lerp(cg, 0.66, f); cb = lerp(cb, 0.22, f); al *= lerp(1, (1 - ex / 38), near);
+      }
+    }
+    d[o] = x; d[o + 1] = y; d[o + 2] = z; d[o + 4] = sr; d[o + 5] = sy; d[o + 6] = sr;
+    d[o + 12] = I * cr; d[o + 13] = I * cg; d[o + 14] = I * cb; d[o + 7] = al;
+  }
+});
+
+/* ---- hot-staging: golden ring of fire venting sideways through the interstage (booster frame, y ~ 70) ---- */
+fxDefine('hotStageRing', GRP.FX_BOOSTER, 1300, MAT.EMISSIVE, 0.7, (s, d, rnd) => {
+  fxRand(s, 5, (P, o, i) => {
+    const a = (Math.floor(rnd() * 30) + 0.5 + (rnd() + rnd() - 1) * 0.42) / 30 * TAU;   // jets escape between the 30 vent struts
+    P[o] = rnd(); P[o + 1] = 0.7 + 0.6 * rnd(); P[o + 2] = a; P[o + 3] = rnd() - 0.5; P[o + 4] = 0.6 + 0.8 * rnd();
+    setQ(d, (s.start + i) * 16, qAxis(0, 1, 0, -a));               // local X = radial direction
+  });
+}, (s, d, S, t) => {
+  let sum = 0; for (let k = 0; k < 6; k++) sum += S.sEng[k];
+  const env = (sum / 6) * (1 - sstep(22, 95, S.sep));
+  if (env < 0.01) return false;
+  const P = s.P, aK = Math.min(0.6, 0.22 / FX.scale);
+  for (let i = 0; i < s.count; i++) {
+    const o = (s.start + i) * 16, p = i * 5, u = fract(t * P[p + 1] * 1.5 + P[p]), sz = P[p + 4], r = 4.5 + u * (9 + 17 * sz);
+    d[o] = Math.cos(P[p + 2]) * r; d[o + 2] = Math.sin(P[p + 2]) * r; d[o + 1] = 70.1 + P[p + 3] * (0.8 + 5 * u) - u * (5 + 14 * u);
+    d[o + 4] = (0.8 + u * 3.2) * sz; d[o + 5] = d[o + 6] = (0.3 + u * 1.5) * sz;
+    const c = sstep(0, 0.7, u), I = lerp(2.0, 0.6, c);
+    d[o + 12] = I; d[o + 13] = I * lerp(0.74, 0.36, c); d[o + 14] = I * lerp(0.30, 0.07, c);
+    d[o + 7] = env * aK * Math.pow(1 - u, 1.2) * sstep(0, 0.05, u);
+  }
+});
+
+/* ---- in-nozzle glow discs: one per Raptor (33 + 6), driven by the throttle state machine ---- */
+fxDefine('engineGlow', GRP.FX_BOOSTER, 33, MAT.EMISSIVE, 0.99, () => { }, (s, d, S) => {
+  for (let e = 0; e < 33; e++) {
+    const o = (s.start + e) * 16, th = S.eng[e], en = ENGINES[e];
+    d[o] = en.x; d[o + 1] = 0.45; d[o + 2] = en.z; d[o + 4] = d[o + 6] = 0.5; d[o + 5] = 0.32;
+    d[o + 12] = 7 * th; d[o + 13] = 6 * th; d[o + 14] = 4.4 * th; d[o + 7] = th > 0.02 ? 0.9 * Math.sqrt(th) : 0;
+  }
+}, true);
+fxDefine('shipGlow', GRP.FX_SHIP, 6, MAT.EMISSIVE, 0.99, () => { }, (s, d, S) => {
+  for (let k = 0; k < 6; k++) {
+    const o = (s.start + k) * 16, th = S.sEng[k], en = SHIP_ENGINES[k], r = en.vac ? 0.9 : 0.5;
+    d[o] = en.x; d[o + 1] = 0.6; d[o + 2] = en.z; d[o + 4] = d[o + 6] = r; d[o + 5] = 0.35;
+    d[o + 12] = 5.5 * th; d[o + 13] = 6 * th; d[o + 14] = 7 * th; d[o + 7] = th > 0.02 ? 0.9 * Math.sqrt(th) : 0;
+  }
+}, true);
+
+/* ---- transonic condensation collars (Prandtl-Glauert fog) flowing aft along the stack ---- */
+fxDefine('condensation', GRP.FX_BOOSTER, 900, MAT.VOLUME, 0, (s, d, rnd) => {
+  const C = [[K.BOOSTER_L + 31.5, 4.5], [K.BOOSTER_L + 1.5, 4.5], [K.BOOSTER_L + 38, 3.9]];
+  fxRand(s, 6, (P, o, i) => { const c = C[i % 3]; P[o] = rnd(); P[o + 1] = 0.75 + 0.5 * rnd(); P[o + 2] = rnd() * TAU; P[o + 3] = c[0]; P[o + 4] = c[1]; P[o + 5] = rnd(); });
+}, (s, d, S, t) => {
+  const env = sstep(0.72, 0.92, S.mach) * (1 - sstep(1.2, 1.55, S.mach)) * (S.ship.attached ? 1 : 0) * (1 - sstep(13000, 16000, S.alt));
+  if (env < 0.01) return false;
+  const P = s.P, fl = Math.min(0.8, env * (0.78 + 0.22 * vnoise1(t * 7)) * 0.2 / FX.scale);
+  for (let i = 0; i < s.count; i++) {
+    const o = (s.start + i) * 16, p = i * 6, u = fract(t * P[p + 1] * 2 + P[p]), sz = P[p + 5], r = P[p + 4] + 0.7 + u * (5 + 3.5 * sz), a = P[p + 2];
+    d[o] = Math.cos(a) * r; d[o + 2] = Math.sin(a) * r; d[o + 1] = P[p + 3] - u * (17 + 11 * sz);
+    const sr = (1.0 + u * 3.2) * (0.7 + 0.6 * sz); d[o + 4] = sr; d[o + 5] = sr * 1.8; d[o + 6] = sr;
+    d[o + 12] = 0.95; d[o + 13] = 0.97; d[o + 14] = 1.0; d[o + 7] = fl * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.7)), 0.8);
+  }
+});
+
+/* ---- reentry heating: bow-shock cap under the engine bay, plasma sheath streaks, glowing grid-fin edges ---- */
+fxDefine('reentryPlasma', GRP.FX_BOOSTER, 1500, MAT.EMISSIVE, 0.86, (s, d, rnd) => {
+  s.n0 = Math.floor(s.count * 0.34); s.n1 = Math.floor(s.count * 0.80);
+  fxRand(s, 6, (P, o, i) => {
+    P[o] = rnd(); P[o + 1] = 0.7 + 0.6 * rnd(); P[o + 2] = rnd() * TAU; P[o + 3] = rnd(); P[o + 4] = 0.6 + 0.8 * rnd();
+    if (i >= s.n1) { const f = i % 4, a = FIN_AZ[f], sp = K.R_BODY + 0.4 + rnd() * 5, lat = (rnd() - 0.5) * 4.2; P[o + 2] = Math.cos(a) * sp - Math.sin(a) * lat; P[o + 3] = Math.sin(a) * sp + Math.cos(a) * lat; }
+  });
+}, (s, d, S, t) => {
+  const h = S.heat; if (h < 0.01) return false;
+  const P = s.P, fl = h * (0.82 + 0.18 * vnoise1(t * 11)) / FX.scale;
+  for (let i = 0; i < s.count; i++) {
+    const o = (s.start + i) * 16, p = i * 6, sz = P[p + 4];
+    if (i < s.n0) {                                                // bow cap: orange-white shock layer hugging the engine bay
+      const u = fract(t * P[p + 1] * 2.4 + P[p]), q = 0.12 + 0.88 * fract(P[p + 3] + u), r = q * 6.4, a = P[p + 2];
+      d[o] = Math.cos(a) * r; d[o + 2] = Math.sin(a) * r; d[o + 1] = -1.0 - 2.8 * (1 - q * q);
+      d[o + 4] = d[o + 6] = 1.4 * sz; d[o + 5] = 0.5 * sz;
+      const I = lerp(1.1, 0.55, q); d[o + 12] = I; d[o + 13] = I * lerp(0.50, 0.22, q); d[o + 14] = I * lerp(0.18, 0.26, q);
+      d[o + 7] = Math.min(0.7, fl * 0.42) * (1 - 0.6 * q) * Math.sin(Math.PI * u);
+    } else if (i < s.n1) {                                         // sheath streaks along the hull: orange-red -> purple-red
+      const u = fract(t * P[p + 1] * 1.8 + P[p]), r = 5.0 + 0.5 * u + 1.8 * u * u, a = P[p + 2];
+      d[o] = Math.cos(a) * r; d[o + 2] = Math.sin(a) * r; d[o + 1] = -0.5 + u * (34 + 20 * sz);
+      d[o + 4] = d[o + 6] = 0.4 + 0.7 * u; d[o + 5] = 2.2 + 3 * u;
+      const I = lerp(0.85, 0.3, u); d[o + 12] = I * lerp(1.0, 0.8, u); d[o + 13] = I * lerp(0.38, 0.14, u); d[o + 14] = I * lerp(0.10, 0.48, u);
+      d[o + 7] = Math.min(0.7, fl * 0.4) * Math.pow(1 - u, 1.3) * sstep(0, 0.06, u);
+    } else {                                                       // grid-fin edge glow + wake
+      const u = fract(t * P[p + 1] * 2.1 + P[p]);
+      d[o] = P[p + 2]; d[o + 2] = P[p + 3]; d[o + 1] = FIN_Y - 0.3 + u * (7 + 5 * sz);
+      d[o + 4] = d[o + 6] = 0.32 + 0.45 * u; d[o + 5] = 1.2 + 2.2 * u;
+      const I = lerp(1.0, 0.35, u); d[o + 12] = I * lerp(1.0, 0.9, u); d[o + 13] = I * lerp(0.44, 0.18, u); d[o + 14] = I * lerp(0.12, 0.4, u);
+      d[o + 7] = Math.min(0.7, fl * S.finDeploy * 0.5) * Math.pow(1 - u, 1.2) * sstep(0, 0.08, u);
+    }
+  }
+});
+
+/* ---- cold-gas attitude thrusters during the flip ---- */
+fxDefine('flipRCS', GRP.FX_BOOSTER, 160, MAT.VOLUME, 0, (s, d, rnd) => {
+  fxRand(s, 4, (P, o) => { P[o] = rnd(); P[o + 1] = 0.7 + 0.6 * rnd(); P[o + 2] = rnd() - 0.5; P[o + 3] = rnd() - 0.5; });
+}, (s, d, S, t) => {
+  const tb = S.tau - K.TS, a1 = sstep(K.FLIP0 - 0.2, K.FLIP0 + 0.3, tb) * (1 - sstep(K.FLIP0 + 1.8, K.FLIP0 + 2.4, tb)), a2 = sstep(K.FLIP1 - 2.4, K.FLIP1 - 1.9, tb) * (1 - sstep(K.FLIP1 - 0.3, K.FLIP1 + 0.2, tb));
+  const env = Math.max(a1, a2); if (env < 0.01) return false;
+  const P = s.P, dir = a1 > a2 ? 1 : -1, aK = Math.min(0.8, env * 0.3 / FX.scale);
+  for (let i = 0; i < s.count; i++) {
+    const o = (s.start + i) * 16, p = i * 4, u = fract(t * P[p + 1] * 2.5 + P[p]);
+    d[o] = dir * (4.7 + u * 17); d[o + 1] = 67 + P[p + 2] * u * 5; d[o + 2] = P[p + 3] * u * 5;
+    d[o + 4] = 0.6 + 2.6 * u; d[o + 5] = d[o + 6] = 0.4 + 1.5 * u; d[o + 12] = d[o + 13] = 0.95; d[o + 14] = 1; d[o + 7] = aK * (1 - u);
+  }
+});
+
+/* Sea breeze: ground clouds are pushed away from the main camera line (azimuth ~55 deg), so the flame stays visible against a white backdrop. */
+const WIND_AZ = 55 * DEG + Math.PI, WIND = [Math.cos(WIND_AZ), Math.sin(WIND_AZ)], windLee = a => 0.5 + 0.5 * Math.cos(a - WIND_AZ);   // 1 = downwind, 0 = upwind
+
+/* ---- clumpy "cauliflower" clouds: particles are grouped into billows; each billow is a ball that travels, swells and is lit from above ---- */
+function billowInit(s, d, rnd, nB) {
+  s.nB = nB; s.C = new Float32Array(nB * 6);                       // per-frame billow state: x, y, z, radius, alpha, shade
+  fxRand(s, 5, (P, o, i) => {
+    let x, y, z, l; do { x = rnd() * 2 - 1; y = rnd() * 2 - 1; z = rnd() * 2 - 1; l = x * x + y * y + z * z; } while (l > 1 || l < 1e-4);
+    const k = Math.pow(rnd(), 0.22) / Math.sqrt(l);                 // biased toward the billow's surface -> a solid, lumpy outline
+    P[o] = x * k; P[o + 1] = y * k; P[o + 2] = z * k; P[o + 3] = 0.7 + 0.6 * rnd(); P[o + 4] = 0.9 + 0.1 * rnd();
+    setQ(d, (s.start + i) * 16, randQ(rnd));
+  });
+}
+function billowDraw(s, d, tr, tg, tb) {
+  const P = s.P, C = s.C, nB = s.nB;
+  for (let i = 0; i < s.count; i++) {
+    const o = (s.start + i) * 16, p = i * 5, c = (i % nB) * 6, al = C[c + 4];
+    if (al <= 0) { d[o + 7] = 0; continue; }
+    const R = C[c + 3], oy = P[p + 1], sr = R * 0.3 * P[p + 3];
+    d[o] = C[c] + P[p] * R; d[o + 1] = Math.max(0.6, C[c + 1] + oy * R * (oy < 0 ? 0.55 : 1)); d[o + 2] = C[c + 2] + P[p + 2] * R;
+    d[o + 4] = sr * 1.2; d[o + 5] = sr * 0.85; d[o + 6] = sr;
+    const sh = sstep(-0.9, 0.75, oy), k = P[p + 4] * (0.52 + 0.48 * sh) * C[c + 5];   // self-shadowed (sky-lit, bluish) underside, sun-lit crown
+    d[o + 12] = k * tr * (0.86 + 0.14 * sh); d[o + 13] = k * tg * (0.92 + 0.08 * sh); d[o + 14] = k * tb; d[o + 7] = al;
+  }
+}
+
+/* ---- water-deluge mist + ignition steam blast rolling out from under the launch mount (world space) ---- */
+fxDefine('delugeSteam', GRP.FX_WORLD, 4200, MAT.VOLUME, 0, (s, d, rnd) => {
+  const nB = 120, B = s.B = new Float32Array(nB * 7);
+  billowInit(s, d, rnd, nB);
+  for (let b = 0; b < nB; b++) {
+    const pre = b < 40, o = b * 7, lobe = (Math.floor(rnd() * 6) + 0.5) / 6 * TAU + 0.52;   // lobes vent between the six mount legs
+    B[o] = pre ? -5.6 + rnd() * 2.7 : -2.7 + Math.pow(rnd(), 0.8) * 10.5; B[o + 1] = rnd() < 0.75 ? lobe + (rnd() - 0.5) * 0.5 : rnd() * TAU;
+    B[o + 2] = rnd(); B[o + 3] = rnd(); B[o + 4] = pre ? 6 + rnd() * 3 : 8 + rnd() * 6; B[o + 5] = pre ? 1 : 0; B[o + 6] = 0.84 + 0.16 * rnd();
+  }
+}, (s, d, S, t) => {
+  if (t > 22) return false;
+  const B = s.B, C = s.C, blast = sstep(-2.6, 0.6, t), aK = Math.min(0.85, 0.34 / FX.scale);
+  for (let b = 0; b < s.nB; b++) {
+    const o = b * 7, c = b * 6, age = t - B[o], life = B[o + 4];
+    if (age <= 0 || age >= life) { C[c + 4] = 0; continue; }
+    const a = B[o + 1], lee = windLee(a), v = B[o + 2] * (0.3 + 1.1 * lee), hk = B[o + 3] * (0.35 + 0.75 * lee); let r, y, R;
+    if (B[o + 5]) { r = 7 + (20 + 36 * v) * (1 - Math.exp(-age / 1.5)) * (1 + 0.6 * blast); R = 2.2 + 3.2 * Math.sqrt(age); y = 1 + R * 0.5 + (2 + 9 * hk) * (1 - Math.exp(-age / 2)) * (1 + 1.2 * blast); }
+    else { r = 10 + (28 + 100 * v) * (1 - Math.exp(-age / (1.7 + 2.2 * v))); R = (3.6 + 4.6 * Math.pow(age, 0.55)) * (0.5 + 0.5 * sstep(14, 60, r)); y = 1 + R * 0.5 + ((6 + 52 * hk * hk) * (1 - Math.exp(-age / 3.5)) + 1.0 * age * hk) * (0.1 + 0.9 * sstep(22, 90, r)); }   // blasted flat near the mount, billowing up further out
+    C[c] = Math.cos(a) * r + WIND[0] * 2.6 * age; C[c + 1] = y; C[c + 2] = Math.sin(a) * r + WIND[1] * 2.6 * age; C[c + 3] = R;
+    C[c + 4] = aK * sstep(0, 0.5, age) * (1 - sstep(life * 0.55, life, age)); C[c + 5] = B[o + 6] * (0.9 + 0.1 * sat(y / 40));
+  }
+  billowDraw(s, d, 0.97, 0.97, 1);
+});
+
+/* ---- deluge water jets: fast spray fanning out of the flame-deflector plate ---- */
+fxDefine('delugeJets', GRP.FX_WORLD, 520, MAT.VOLUME, 0, (s, d, rnd) => {
+  fxRand(s, 5, (P, o, i) => {
+    const az = (Math.floor(rnd() * 24) + 0.5 + (rnd() - 0.5) * 0.5) / 24 * TAU, oo = (s.start + i) * 16;
+    P[o] = rnd(); P[o + 1] = 0.7 + 0.6 * rnd(); P[o + 2] = az; P[o + 3] = rnd(); P[o + 4] = 0.6 + 0.8 * rnd();
+    setQ(d, oo, qAxis(0, 1, 0, -az)); d[oo + 12] = 0.93; d[oo + 13] = 0.95; d[oo + 14] = 1;
+  });
+}, (s, d, S, t) => {
+  const env = S.deluge * (1 - sstep(2, 5, t)); if (env < 0.01) return false;
+  const P = s.P, aK = Math.min(0.8, env * 0.3 / FX.scale);
+  for (let i = 0; i < s.count; i++) {
+    const o = (s.start + i) * 16, p = i * 5, u = fract(t * P[p + 1] * 0.9 + P[p]), r = 3 + u * (22 + 26 * P[p + 3]);
+    d[o] = Math.cos(P[p + 2]) * r; d[o + 2] = Math.sin(P[p + 2]) * r; d[o + 1] = 1.2 + 4 * u * (1 - u) * (3 + 9 * P[p + 3]);
+    d[o + 4] = (0.9 + 3.2 * u) * P[p + 4]; d[o + 5] = d[o + 6] = (0.35 + 1.5 * u) * P[p + 4];
+    d[o + 7] = aK * Math.pow(1 - u, 0.8) * sstep(0, 0.08, u);
+  }
+});
+
+/* ---- plume impingement: fire sheets blasting out between the launch-mount legs / over the pad ---- */
+fxDefine('padFlame', GRP.FX_WORLD, 650, MAT.EMISSIVE, FLAME_MP, (s, d, rnd) => {
+  fxRand(s, 5, (P, o, i) => {
+    const lobe = (Math.floor(rnd() * 6) + 0.5) / 6 * TAU + 0.52, az = rnd() < 0.75 ? lobe + (rnd() + rnd() - 1) * 0.3 : rnd() * TAU;
+    P[o] = rnd(); P[o + 1] = 0.7 + 0.6 * rnd(); P[o + 2] = az; P[o + 3] = rnd(); P[o + 4] = 0.6 + 0.8 * rnd();
+    setQ(d, (s.start + i) * 16, qAxis(0, 1, 0, -az));
+  });
+}, (s, d, S, t) => {
+  const b = S.booster, env = Math.sqrt(S.thrust) * (1 - sstep(25, 120, S.alt)) * (1 - sstep(25, 60, Math.hypot(b.x, b.z)));
+  if (env < 0.01) return false;
+  const P = s.P, hi = sstep(0, 40, S.alt), aK = Math.min(0.6, env * 0.16 / FX.scale);
+  for (let i = 0; i < s.count; i++) {
+    const o = (s.start + i) * 16, p = i * 5, u = fract(t * P[p + 1] * 1.4 + P[p]), sz = P[p + 4], r = 5 + u * (22 + 34 * P[p + 3]) * (1 - 0.45 * hi);
+    d[o] = b.x + Math.cos(P[p + 2]) * r; d[o + 2] = b.z + Math.sin(P[p + 2]) * r; d[o + 1] = 1.6 + u * u * 11 * P[p + 3] + 1.5 * sz;
+    d[o + 4] = (2 + u * 6.5) * sz; d[o + 5] = (0.9 + u * 3.6) * sz; d[o + 6] = (1.2 + u * 4) * sz;
+    const c = sstep(0, 0.8, u), I = lerp(2.2, 0.6, c);
+    d[o + 12] = I; d[o + 13] = I * lerp(0.7, 0.3, c); d[o + 14] = I * lerp(0.3, 0.06, c);
+    d[o + 7] = aK * Math.pow(1 - u, 1.5) * sstep(0, 0.06, u);
+  }
+});
+
+/* ---- landing-burn dust & smoke billows that linger and slowly drift away after engine cut-off ---- */
+fxDefine('landingSmoke', GRP.FX_WORLD, 900, MAT.VOLUME, 0, (s, d, rnd) => {
+  const nB = 34, B = s.B = new Float32Array(nB * 8), t0 = EV.landStart + 3.4, t1 = EV.cutoff + 0.4;
+  billowInit(s, d, rnd, nB);
+  for (let b = 0; b < nB; b++) {
+    const o = b * 8, ts = t0 + (b + rnd()) / nB * (t1 - t0), st = boosterState(warp.f(ts));
+    B[o] = ts; B[o + 1] = rnd() * TAU; B[o + 2] = rnd(); B[o + 3] = rnd(); B[o + 4] = 7 + rnd() * 5; B[o + 5] = st.x; B[o + 6] = st.z;
+    B[o + 7] = (1 - sstep(60, 300, st.y)) * (0.6 + 0.4 * rnd());      // only once the plume reaches the ground
+  }
+}, (s, d, S, t) => {
+  if (t < EV.landStart + 3.2) return false;
+  const B = s.B, C = s.C, aK = Math.min(0.8, 0.26 / FX.scale);
+  for (let b = 0; b < s.nB; b++) {
+    const o = b * 8, c = b * 6, age = t - B[o], life = B[o + 4];
+    if (age <= 0 || age >= life || B[o + 7] < 0.02) { C[c + 4] = 0; continue; }
+    const a = B[o + 1], lee = windLee(a), v = B[o + 2] * (0.3 + 1.1 * lee), hk = B[o + 3] * (0.35 + 0.75 * lee), r = 5 + (20 + 60 * v) * (1 - Math.exp(-age / 2.4)), R = 2.4 + 3.2 * Math.pow(age, 0.6);
+    const y = 1 + R * 0.5 + (2 + 22 * hk * hk) * (1 - Math.exp(-age / 4)) + 0.5 * age * hk;
+    C[c] = B[o + 5] + Math.cos(a) * r + WIND[0] * 2.6 * age; C[c + 1] = y; C[c + 2] = B[o + 6] + Math.sin(a) * r + WIND[1] * 2.6 * age; C[c + 3] = R;
+    C[c + 4] = aK * B[o + 7] * sstep(0, 0.5, age) * (1 - sstep(life * 0.45, life, age)); C[c + 5] = 0.85 + 0.15 * sat(y / 30);
+  }
+  billowDraw(s, d, 0.76, 0.72, 0.66);
+});
+
+/* ---- double sonic boom: two expanding shock shells centred on the booster's position at each boom ---- */
+fxDefine('shockRings', GRP.FX_WORLD, 440, MAT.EMISSIVE, 0.8, (s, d, rnd) => {
+  s.half = s.count >> 1; s.C = [EV.boom1, EV.boom2].map(tb => { const b = boosterState(warp.f(tb)); return [b.x, K.Y_PAD + b.y + 30, b.z, tb]; });
+  s.J = new Float32Array(s.count); for (let i = 0; i < s.count; i++) s.J[i] = rnd();
+  for (let i = 0; i < s.count; i++) { const j = i % s.half, a = j / s.half * TAU; setQ(d, (s.start + i) * 16, qAxis(0, 1, 0, -(a + Math.PI / 2))); }   // local X = ring tangent
+}, (s, d, S, t) => {
+  if (t < EV.boom1 || t > EV.boom2 + 2.2) return false;
+  for (let i = 0; i < s.count; i++) {
+    const o = (s.start + i) * 16, k = i < s.half ? 0 : 1, c = s.C[k], age = t - c[3], life = 2.0;
+    if (age <= 0 || age >= life) { d[o + 7] = 0; continue; }
+    const j = i % s.half, a = j / s.half * TAU, jt = s.J[i], R = 18 + 330 * Math.pow(age, 0.85) + (jt - 0.5) * 16 * age, th = 2.4 + 9 * age;
+    d[o] = c[0] + Math.cos(a) * R; d[o + 2] = c[2] + Math.sin(a) * R; d[o + 1] = c[1] - 55 * age + (jt - 0.5) * 22 * age;
+    d[o + 4] = R * TAU / s.half * 0.95; d[o + 5] = th * (0.7 + 0.6 * jt); d[o + 6] = th;
+    const I = 0.95 + 0.25 * jt; d[o + 12] = I * 0.92; d[o + 13] = I * 0.97; d[o + 14] = I * 1.06; d[o + 7] = 0.24 * Math.pow(1 - age / life, 1.5) * sstep(0, 0.06, age);
+  }
+});
+
+/* ---- ascent vapour trail left along the real trajectory (positions fixed in world space) ---- */
+fxDefine('ascentTrail', GRP.FX_WORLD, 700, MAT.VOLUME, 0, (s, d, rnd) => {
+  s.T = new Float32Array(s.count);
+  for (let i = 0; i < s.count; i++) {
+    const tau = 7 + 96 * Math.sqrt((i + rnd()) / s.count), b = boosterState(tau), ax = axisOf(b), o = (s.start + i) * 16, sp = 6 + tau * 0.35;
+    s.T[i] = tau; d[o] = b.x - ax[0] * 30 + (rnd() - 0.5) * sp; d[o + 1] = K.Y_PAD + b.y - ax[1] * 30 + (rnd() - 0.5) * sp; d[o + 2] = (rnd() - 0.5) * sp;
+    const k = 0.86 + 0.12 * rnd(); d[o + 12] = k; d[o + 13] = k * 0.98; d[o + 14] = k * 0.96;
+    setQ(d, o, randQ(rnd));
+  }
+}, (s, d, S) => {
+  const tau = S.tau; if (tau < 7 || tau > 150) return false;
+  const aK = Math.min(0.7, 0.16 / FX.scale);
+  for (let i = 0; i < s.count; i++) {
+    const o = (s.start + i) * 16, a = tau - s.T[i];
+    if (a <= 0 || a > 42) { d[o + 7] = 0; continue; }
+    const sr = Math.min(60, 6 + 1.9 * a + s.T[i] * 0.16); d[o + 4] = sr * 1.3; d[o + 5] = sr; d[o + 6] = sr * 0.85;
+    d[o + 7] = aK * sstep(0, 1.2, a) * (1 - sstep(12, 42, a));
+  }
+});
+
+/* ---- frost / ice shedding off the tanks at lift-off ---- */
+fxDefine('iceFlakes', GRP.FX_WORLD, 260, MAT.VOLUME, 0, (s, d, rnd) => {
+  fxRand(s, 7, (P, o, i) => {
+    const ts = -0.4 + rnd() * 7.5, b = boosterState(warp.f(ts)), a = rnd() * TAU, h = 6 + rnd() * 108, oo = (s.start + i) * 16;
+    P[o] = ts; P[o + 1] = b.x + Math.cos(a) * 4.8; P[o + 2] = K.Y_PAD + b.y + h; P[o + 3] = b.z + Math.sin(a) * 4.8; P[o + 4] = a; P[o + 5] = 8 + rnd() * 9; P[o + 6] = b.vy;
+    setQ(d, oo, randQ(rnd)); d[oo + 12] = d[oo + 13] = 0.96; d[oo + 14] = 1;
+    d[oo + 4] = 0.10 + 0.14 * rnd(); d[oo + 5] = 0.22 + 0.3 * rnd(); d[oo + 6] = 0.05;
+  });
+}, (s, d, S, t) => {
+  if (t < -0.5 || t > 13) return false;
+  const P = s.P;
+  for (let i = 0; i < s.count; i++) {
+    const o = (s.start + i) * 16, p = i * 7, age = t - P[p];
+    if (age <= 0 || age > 5.5) { d[o + 7] = 0; continue; }
+    const vt = P[p + 5], k = 1 - Math.exp(-age / 0.9), a = P[p + 4];
+    d[o] = P[p + 1] + Math.cos(a) * 2.4 * k; d[o + 2] = P[p + 3] + Math.sin(a) * 2.4 * k;
+    d[o + 1] = Math.max(0.3, P[p + 2] + P[p + 6] * 0.9 * k - vt * (age - 0.9 * k));
+    d[o + 7] = 0.9 * sstep(0, 0.15, age) * (1 - sstep(4, 5.5, age));
+  }
+});
+
+/* ---- cryogenic vent plumes on the pad before lift-off ---- */
+fxDefine('ventVapor', GRP.FX_WORLD, 220, MAT.VOLUME, 0, (s, d, rnd) => {
+  fxRand(s, 5, (P, o, i) => { const oo = (s.start + i) * 16; P[o] = rnd(); P[o + 1] = 0.7 + 0.6 * rnd(); P[o + 2] = rnd() - 0.5; P[o + 3] = rnd() - 0.5; P[o + 4] = i % 3; d[oo + 12] = d[oo + 13] = d[oo + 14] = 0.96; });
+}, (s, d, S, t) => {
+  const env = 1 - sstep(-0.9, 0.3, t); if (env < 0.01) return false;
+  const P = s.P, SRC = [[-4.7, K.Y_PAD + 41, 0.5, -1], [4.7, K.Y_PAD + K.BOOSTER_L + 27, -0.5, 1], [-4.7, K.Y_PAD + 66, -1, -1]], aK = Math.min(0.7, env * 0.14 / FX.scale);
+  for (let i = 0; i < s.count; i++) {
+    const o = (s.start + i) * 16, p = i * 5, c = SRC[P[p + 4]], u = fract(t * 0.3 * P[p + 1] + P[p]), age = u * 3.4;
+    d[o] = c[0] + c[3] * (2.6 * age) - 1.3 * age + P[p + 2] * age * 1.3; d[o + 1] = c[1] - 0.9 * age * age + P[p + 3] * age; d[o + 2] = c[2] + 0.9 * age + P[p + 3] * age * 1.2;
+    const sr = 0.3 + 0.75 * age; d[o + 4] = sr * 1.5; d[o + 5] = sr; d[o + 6] = sr; d[o + 7] = aK * (1 - u) * sstep(0, 0.08, u);
+  }
+});
+
+/* ---------------------------------------------------------------------
+ * Scene assembly + quality tiers (DOM-free: also executed by verify_3dgs.js in Node)
+ * Layout of the float buffer: 16 floats / gaussian =
+ *   [mu.x mu.y mu.z group] [s.x s.y s.z opacity] [q.x q.y q.z q.w] [r g b material+param]
+ * --------------------------------------------------------------------- */
+const TEX_W = 2048;                                                // RGBA32F data texture width (4 texels / gaussian)
+const QUALITY = {
+  low: { dens: 0.55, fx: 0.5, dpr: 1.5, label: 'Low' },            // phones
+  med: { dens: 1.2, fx: 1.15, dpr: 1.5, label: 'Med' },            // tablets / modest desktops
+  high: { dens: 2.0, fx: 2.0, dpr: 2.0, label: 'High' },           // desktops
+};
+const SCENE = { data: null, total: 0, nStatic: 0, ranges: [], dynStart: 0, alloc: 0, tier: '' };
+function buildSceneData(tier) {
+  const q = QUALITY[tier], B = new Builder(q.dens, 7);
+  buildBooster(B); buildShip(B); buildSite(B); buildClouds(B);
+  let nStatic = 0; for (const a of B.g.values()) nStatic += a.length / 16;
+  const per = TEX_W / 4, dynStart = Math.ceil(nStatic / per) * per;          // dynamic gaussians start on a texture row
+  const end = fxAllocate(q.fx, dynStart), data = new Float32Array(Math.ceil(end / per) * per * 16), ranges = [];
+  let o = 0;
+  for (const [g, a] of B.g) { data.set(a, o * 16); ranges.push({ start: o, count: a.length / 16, group: g }); o += a.length / 16; }
+  for (const s of FX.defs) ranges.push({ start: s.start, count: s.count, group: s.group, fx: s.name });
+  fxInit(data);
+  return Object.assign(SCENE, { data, total: nStatic + FX.count, nStatic, ranges, dynStart, tier, alloc: end });
+}
+Object.assign(CORE, { QUALITY, SCENE, buildSceneData, fxUpdate, FX, GRP, MAT, Builder, TEX_W, SITE, FIN_AZ, FIN_Y, GROUND_R, terrainColor, coastX, SOLID_OPACITY, SOLID_SHRINK, PIN_LEN, PIN_R });
+</script>
+<script id="ss-app">
+'use strict';
+/* =====================================================================
+ * SS-APP · WebGL2 3D Gaussian Splatting renderer — GLSL sources
+ * Pipeline per gaussian: model/world transform -> view-space covariance
+ * -> EWA Jacobian projection to a 2x2 screen covariance -> eigen axes
+ * -> instanced quad -> exp(-0.5 r^2) kernel + back-to-front alpha blend.
+ * ===================================================================== */
+const N_GROUPS = 24;                                              // rigid groups (booster, 4 fins, ship, arms, ...)
+
+const GLSL_COMMON = `#version 300 es
+precision highp float; precision highp int; precision highp sampler2D;
+`;
+
+/*__GLSL_SPLAT_VS_BEGIN__*/
+const SPLAT_VS = GLSL_COMMON + `
+layout(location=0) in vec2 aQuad;          // unit quad corner in [-1,1]^2
+layout(location=1) in uint aIndex;         // depth-sorted gaussian index (per instance)
+uniform sampler2D uData;                   // RGBA32F, 4 texels / gaussian: [mu.xyz, group] [s.xyz, alpha] [q.xyzw] [rgb, material]
+uniform mat4 uGroup[${N_GROUPS}];          // camera-relative rigid model matrices
+uniform mat3 uView;                        // world -> view rotation (camera looks down -Z)
+uniform vec2 uFocal, uViewport, uTanHalf, uCenter;      // uCenter: principal-point offset in NDC (keeps the subject clear of the HUD)
+uniform float uSplatScale, uNear, uFar, uPointPx, uCamAlt, uFogK, uFrost;
+uniform int uMode;                         // 0 = 3DGS blend, 1 = ellipsoid, 2 = centre points
+uniform vec3 uSunDir, uSunCol, uZenith, uHorizon, uHorizonW, uGroundCol, uHaze, uAmbient;
+uniform vec4 uLightPos[2];                 // plume lights: xyz camera-relative, w = radius
+uniform vec3 uLightCol[2];
+out vec2 vUV; out vec4 vColor; out float vAdd;
+
+mat3 quatToMat3(vec4 q){
+  float x=q.x,y=q.y,z=q.z,w=q.w;
+  return mat3(1.-2.*(y*y+z*z), 2.*(x*y+w*z), 2.*(x*z-w*y),
+              2.*(x*y-w*z), 1.-2.*(x*x+z*z), 2.*(y*z+w*x),
+              2.*(x*z+w*y), 2.*(y*z-w*x), 1.-2.*(x*x+y*y));
+}
+vec3 skyEnv(vec3 d){                                  // analytic environment for mirror reflections (warm horizon toward the sun)
+  vec3 hor = mix(uHorizon, uHorizonW, smoothstep(-.3, 1., dot(normalize(d.xz + 1e-5), normalize(uSunDir.xz))) * .8);
+  return d.y > 0. ? mix(hor, uZenith, pow(clamp(d.y,0.,1.), .45)) : mix(hor, uGroundCol, pow(clamp(-d.y,0.,1.), .35));
+}
+void main(){
+  int base = int(aIndex) * 4;
+  ivec2 tc = ivec2(base % ${TEX_W}, base / ${TEX_W});
+  vec4 d0 = texelFetch(uData, tc, 0), d1 = texelFetch(uData, tc + ivec2(1,0), 0);
+  vec4 d2 = texelFetch(uData, tc + ivec2(2,0), 0), d3 = texelFetch(uData, tc + ivec2(3,0), 0);
+  mat4 G = uGroup[int(d0.w + .5)];
+  vec3 pw = (G * vec4(d0.xyz, 1.)).xyz;            // camera-relative world position (mu)
+  vec3 pv = uView * pw;                            // view space
+  float z = -pv.z, alpha = d1.w;
+  if (z < uNear || alpha < .004) { gl_Position = vec4(0., 0., 2., 1.); return; }
+
+  // ---- 3D covariance  Sigma = (G R S)(G R S)^T ----
+  mat3 Mw = mat3(G) * quatToMat3(d2);
+  vec3 s = d1.xyz * uSplatScale;
+  mat3 Ms = mat3(Mw[0]*s.x, Mw[1]*s.y, Mw[2]*s.z);
+  mat3 Sigma = Ms * transpose(Ms);
+
+  // ---- EWA splatting: Sigma' = J W Sigma W^T J^T  (J = Jacobian of the perspective projection at mu) ----
+  vec2 lim = (1.3 + abs(uCenter)) * uTanHalf;
+  vec2 txy = clamp(pv.xy / z, -lim, lim) * z;
+  mat3 J = mat3(uFocal.x / z, 0., 0.,
+                0., uFocal.y / z, 0.,
+                uFocal.x * txy.x / (z*z), uFocal.y * txy.y / (z*z), 0.);
+  mat3 T = J * uView;
+  mat3 cov = T * Sigma * transpose(T);
+  float a = cov[0][0], b = cov[0][1], c = cov[1][1];
+  float det0 = max(a*c - b*b, 0.);
+  a += .3; c += .3;                                // screen-space low-pass filter
+  float comp = sqrt(clamp(det0 / (a*c - b*b), 0., 1.));   // energy-preserving opacity compensation
+  // ---- eigen-decomposition of the 2x2 screen covariance -> ellipse principal axes ----
+  float mid = .5*(a+c), rad = length(vec2(.5*(a-c), b));
+  float l1 = mid + rad, l2 = max(mid - rad, .05);
+  vec2 ax1 = abs(b) > 1e-6 ? normalize(vec2(b, l1 - a)) : (a >= c ? vec2(1.,0.) : vec2(0.,1.));
+  vec2 ax2 = vec2(-ax1.y, ax1.x);
+  float r1 = sqrt(l1), r2 = sqrt(l2);              // 1-sigma radii in pixels
+
+  // ---- per-gaussian view-dependent shading ----
+  int mtl = int(d3.w); float mp = fract(d3.w);
+  vec3 col = d3.rgb, n = normalize(Mw[2]), V = normalize(-pw);
+  float dist = length(pw), add = 0.;
+  vec3 plume = vec3(0.), plumeN = vec3(0.);
+  for (int i = 0; i < 2; i++) {
+    vec3 L = uLightPos[i].xyz - pw; float r = uLightPos[i].w, f = 1. / (1. + dot(L,L) / (r*r)); f *= f;
+    plume += uLightCol[i] * f; plumeN += uLightCol[i] * f * (.15 + .85 * abs(dot(n, normalize(L))));
+  }
+  if (mtl == 6) { if (dot(n, V) > 0.) mtl = 5; else { mtl = 1; col = vec3(.66,.67,.70); mp = 0.; } }   // flap: tiles on the windward face, steel on the lee face
+  if (mtl == 1) {                                   // stainless steel: mirror-like sky/ground reflection + sun glint
+    if (dot(n, V) < 0.) n = -n;
+    vec3 Rf = reflect(-V, n);
+    float ndl = max(dot(n, uSunDir), 0.), rs = max(dot(Rf, uSunDir), 0.), ndv = max(dot(n, V), 0.);
+    float spec = pow(rs, 60.) * 3.0 + pow(rs, 5.) * .30;
+    vec3 env = mix(skyEnv(Rf), skyEnv(n), .26) * (.84 + .34 * pow(1. - ndv, 3.));   // slightly rough mirror + grazing-angle fresnel
+    vec3 steel = col * (env + uSunCol * (spec + ndl * .16)) + col * plumeN * .9;
+    vec3 frost = vec3(.84,.88,.95) * (uAmbient * 1.1 + uSunCol * (.12 + .6 * ndl)) + plumeN * .5;
+    col = mix(steel, frost, mp * uFrost);
+  } else if (mtl == 0 || mtl == 4) {                // lambert (structures) / ground
+    if (mtl == 0 && dot(n, V) < 0.) n = -n;
+    float ndl = dot(n, uSunDir);
+    float w = mtl == 4 ? clamp(ndl * 2.4, 0., 1.) : (.5 + .5 * ndl) * (.5 + .5 * ndl);
+    vec3 Rf = reflect(-V, n);
+    col = col * (uAmbient + uSunCol * w) + col * plumeN * 1.4;
+    if (mtl == 4) col += uSunCol * (mp / .9) * (pow(max(dot(Rf, uSunDir), 0.), 90.) * 1.6 + .04);            // water glint (identical to the backdrop terrain)
+    else col += uSunCol * pow(max(dot(Rf, uSunDir), 0.), 20.) * mp * .6;
+  } else if (mtl == 5) {                            // black heat-shield tiles: dark diffuse + soft sheen
+    if (dot(n, V) < 0.) n = -n;
+    vec3 Rf = reflect(-V, n);
+    col = col * (uAmbient + uSunCol * max(dot(n, uSunDir), 0.)) + skyEnv(Rf) * .035 + uSunCol * pow(max(dot(Rf, uSunDir), 0.), 14.) * .10 + col * plumeN;
+  } else if (mtl == 3) {                            // volumetric steam / cloud / smoke
+    float occ = clamp(dot(plume, vec3(.45)), 0., 1.);            // deep inside the fire-lit core the sun is occluded
+    col = col * (uAmbient * 1.15 + uSunCol * .50) * (1. - .7 * occ) + col * mix(plume, vec3(dot(plume, vec3(.4))), .14) * .85;
+  } else {                                          // 2: emissive flame / plasma (HDR), mp = additivity
+    add = mp;
+  }
+  if (mtl != 2) {                                   // aerial perspective through an exponential atmosphere
+    float hp = max(uCamAlt + pw.y, 0.), dh = (hp - uCamAlt) / 8500.;
+    float e0 = exp(-uCamAlt / 8500.), avg = abs(dh) < 1e-3 ? e0 : (e0 - exp(-hp / 8500.)) / dh;
+    vec3 hz = uHaze;
+    if (mtl == 4) {                                 // ground gaussians use exactly the backdrop's haze so both terrains merge invisibly
+      vec3 hor = mix(uHorizon, uHorizonW, smoothstep(-.3, 1., dot(normalize(pw.xz + 1e-5), normalize(uSunDir.xz))) * .8);
+      hz = mix(hor, vec3(.42,.58,.86), clamp(uCamAlt / 30000., 0., 1.)) * (.55 + .45 * clamp(uSunDir.y * 3., 0., 1.));
+    }
+    col = mix(hz, col, exp(-uFogK * dist * avg));
+  }
+  alpha *= comp * (1. - smoothstep(.3, .9, r1 / uViewport.y));     // fade splats that swallow the whole screen
+
+  // quad half-extent in sigmas: trimmed to where the kernel still contributes >= 1/255 (saves fill-rate on faint splats)
+  float k = clamp(sqrt(2. * log(max(alpha * max(1., max(col.r, max(col.g, col.b))) * 255., 1.01))), .7, 3.8);
+  if (uMode == 1) { k = clamp(sqrt(2. * log(max(d1.w / .8, 1.))), .55, 1.8); col /= max(1., max(col.r, max(col.g, col.b))); }   // ellipsoid = the alpha 0.8 iso-surface (>= 0.55 sigma)
+  if (uMode == 2) { r1 = r2 = uPointPx; ax1 = vec2(1.,0.); ax2 = vec2(0.,1.); k = 1.; col /= max(1., max(col.r, max(col.g, col.b))); }
+  vec2 off = (aQuad.x * ax1 * r1 + aQuad.y * ax2 * r2) * k;
+  vec2 ndc = uFocal * pv.xy / z * 2. / uViewport + uCenter;
+  gl_Position = vec4(ndc + off * 2. / uViewport, log2(z / uNear) / log2(uFar / uNear) * 2. - 1., 1.);
+  vUV = uMode == 0 ? aQuad * k : aQuad;
+  vColor = vec4(col, alpha); vAdd = add;
+}`;
+/*__GLSL_SPLAT_VS_END__*/
+
+/*__GLSL_SPLAT_FS_BEGIN__*/
+const SPLAT_FS = GLSL_COMMON + `
+in vec2 vUV; in vec4 vColor; in float vAdd;
+uniform int uMode;
+out vec4 o;
+void main(){
+  float r2 = dot(vUV, vUV);
+  if (uMode == 0) {                                 // true gaussian kernel, premultiplied "over" blending
+    float g = exp(-0.5 * r2);
+    float a = min(.99, vColor.a * g);
+    if (a * max(1., max(vColor.r, max(vColor.g, vColor.b))) < .0037) discard;
+    o = vec4(vColor.rgb * a, a * (1. - vAdd));
+  } else if (uMode == 1) {                          // ellipsoid dissection: opaque iso-surface, depth-tested
+    if (r2 > 1.) discard;
+    float nz = sqrt(1. - r2);
+    vec3 c = vColor.rgb * (.34 + .74 * nz) + vec3(.22) * pow(nz, 14.);
+    o = vec4(mix(c, c * .22, smoothstep(.78, 1., r2)), 1.);
+  } else {                                          // gaussian centres
+    if (r2 > 1.) discard;
+    o = vec4(vColor.rgb * (1.25 - .5 * r2), 1.);
+  }
+}`;
+/*__GLSL_SPLAT_FS_END__*/
+
+const FS_TRI_VS = GLSL_COMMON + `
+out vec2 vNdc;
+void main(){ vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)) * 2. - 1.; vNdc = p; gl_Position = vec4(p, 0., 1.); }`;
+
+const TERRAIN_GLSL = `
+float h21(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+  return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
+float fbm(vec2 p){ return .55*vn(p) + .28*vn(p*2.13+7.1) + .17*vn(p*4.7+3.3); }
+float coastX(float z){ return 430. + .03*z + 170.*sin(z/1900.) + 80.*sin(z/640.+1.3) + 2600.*(sin(z/23000.+.4) - .3894); }
+vec4 terrain(vec2 xz){                               // rgb + sea mask
+  float d = xz.x - coastX(xz.y);
+  float n = fbm(xz/900.), n2 = fbm(xz/160. + 11.);
+  vec3 land = mix(vec3(.33,.31,.22), vec3(.20,.25,.15), smoothstep(.35,.7,n));
+  land = mix(land, vec3(.42,.38,.29), smoothstep(.55,.8,n2)*.6);
+  float lagoon = smoothstep(.56,.64, fbm(xz/5200. + 3.7)) * (1. - smoothstep(-2500., -900., d));
+  land = mix(land, vec3(.14,.25,.29), lagoon);
+  land = mix(land, vec3(.345,.32,.235), 1. - smoothstep(150., 420., length(xz)));                       // launch-site apron (matches the gaussian ground patch)
+  land = mix(land, vec3(.2,.2,.21), (1. - smoothstep(5., 8., abs(xz.y - 46. - xz.x * .07))) * step(xz.x, -40.) * step(-9000., xz.x));   // access road
+  land = mix(land, vec3(.70,.63,.49), smoothstep(-260., -40., d));
+  vec3 sea = mix(vec3(.16,.33,.34), vec3(.035,.13,.22), smoothstep(0., 900., d));
+  sea += vec3(.5) * (1. - smoothstep(0., 26., abs(d - 14.))) * (.5+.5*n2);
+  float m = smoothstep(-6., 6., d);
+  return vec4(mix(land, sea, m), max(m, lagoon));
+}`;
+
+const SKY_FS = GLSL_COMMON + `
+in vec2 vNdc;
+uniform mat3 uViewT; uniform vec2 uTanHalf, uCamXZ, uCenter;
+uniform vec3 uSunDir, uSunCol, uAmbient, uHorizon, uHorizonW, uZenith;
+uniform float uCamAlt, uFogK, uDim, uSplat;
+out vec4 o;
+${TERRAIN_GLSL}
+void main(){
+  const float RE = 6371000.;
+  vec3 rd = normalize(uViewT * vec3((vNdc - uCenter) * uTanHalf, -1.));
+  float h = max(uCamAlt, 2.), RR = RE + h, b = rd.y * RR, c = h * (2.*RE + h), disc = b*b - c;
+  float mu = max(dot(rd, uSunDir), 0.);
+  float az = dot(normalize(rd.xz + 1e-5), normalize(uSunDir.xz));
+  vec3 hor = mix(uHorizon, uHorizonW, smoothstep(-.3, 1., az) * .8);
+  vec3 col;
+  if (disc > 0. && b < 0.) {                         // curved-earth ground: procedural Gulf coast far field
+    float t = -b - sqrt(disc);
+    vec2 gp = uCamXZ + rd.xz * t;
+    vec4 g = terrain(gp);
+    vec3 lit = g.rgb * (uAmbient + uSunCol * clamp(uSunDir.y * 2.4, 0., 1.));
+    lit *= 1. - .62 * (1. - smoothstep(.45, 1., uSplat)) * (1. - smoothstep(1750., 2300., length(gp)));   // shrunken splats: dim the underlay beneath the gaussian ground
+    lit += uSunCol * g.a * (pow(max(dot(reflect(rd, vec3(0,1,0)), uSunDir), 0.), 90.) * 1.6 + .04);
+    float dh = h / 8500., avg = dh < 1e-3 ? 1. : (1. - exp(-dh)) / dh;
+    vec3 haze = mix(hor, vec3(.42,.58,.86), clamp(h / 30000., 0., 1.)) * (.55 + .45 * clamp(uSunDir.y * 3., 0., 1.));
+    col = mix(haze, lit, exp(-uFogK * t * avg));
+  } else {                                           // sky / atmospheric limb / stars
+    float hmin = rd.y >= 0. ? h : RR * sqrt(max(1. - rd.y*rd.y, 0.)) - RE;
+    float am = rd.y >= 0. ? 1. / (rd.y + .027) : 37. * (1. + clamp(-rd.y / .02, 0., 1.));
+    float od = .9 * exp(-max(hmin, 0.) / 8500.) * am, amt = 1. - exp(-od * 1.6);
+    col = mix(uZenith, hor, 1. - exp(-max(od - .88, 0.) * .2)) * amt;
+    col += uSunCol * (pow(mu, 2500.) * 30. + (pow(mu, 90.) * .35 + pow(mu, 8.) * .10) * amt);
+    vec2 sg = floor(vec2(atan(rd.z, rd.x), asin(clamp(rd.y, -1., 1.))) * 700.);
+    col += vec3(.9,.95,1.) * step(.9984, h21(sg)) * h21(sg + 7.3) * 1.1 * pow(1. - amt, 8.);
+  }
+  o = vec4(col * uDim, 1.);
+}`;
+
+const DOWN_FS = GLSL_COMMON + `
+in vec2 vNdc; uniform sampler2D uTex; uniform vec2 uTexel; uniform float uThresh; out vec4 o;
+void main(){
+  vec2 uv = vNdc * .5 + .5;
+  vec3 c = (texture(uTex, uv + uTexel * vec2(-1,-1)).rgb + texture(uTex, uv + uTexel * vec2(1,-1)).rgb +
+            texture(uTex, uv + uTexel * vec2(-1,1)).rgb + texture(uTex, uv + uTexel * vec2(1,1)).rgb) * .25;
+  if (uThresh > 0.) { float l = max(c.r, max(c.g, c.b)); c *= max(l - uThresh, 0.) / max(l, 1e-4); c = min(c, vec3(24.)); }
+  o = vec4(c, 1.);
+}`;
+const UP_FS = GLSL_COMMON + `
+in vec2 vNdc; uniform sampler2D uTex; uniform vec2 uTexel; out vec4 o;
+void main(){
+  vec2 uv = vNdc * .5 + .5; vec3 c = texture(uTex, uv).rgb * 4.;
+  c += (texture(uTex, uv + uTexel * vec2(-1,0)).rgb + texture(uTex, uv + uTexel * vec2(1,0)).rgb + texture(uTex, uv + uTexel * vec2(0,-1)).rgb + texture(uTex, uv + uTexel * vec2(0,1)).rgb) * 2.;
+  c += texture(uTex, uv + uTexel * vec2(-1,-1)).rgb + texture(uTex, uv + uTexel * vec2(1,-1)).rgb + texture(uTex, uv + uTexel * vec2(-1,1)).rgb + texture(uTex, uv + uTexel * vec2(1,1)).rgb;
+  o = vec4(c / 16., 1.);
+}`;
+const POST_FS = GLSL_COMMON + `
+in vec2 vNdc; uniform sampler2D uTex, uBloom; uniform float uExposure, uBloomK, uTime, uFlash; out vec4 o;
+vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14), 0., 1.); }
+void main(){
+  vec2 uv = vNdc * .5 + .5;
+  vec3 c = texture(uTex, uv).rgb + texture(uBloom, uv).rgb * uBloomK;
+  c = aces(c * uExposure * .72 * (1. + uFlash));
+  c = pow(c, vec3(1./2.2));
+  c *= 1. - .22 * dot(vNdc, vNdc) * dot(vNdc, vNdc) * .5;                       // gentle vignette
+  c += (fract(sin(dot(gl_FragCoord.xy + uTime, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.;
+  o = vec4(c, 1.);
+}`;
+
+/* ---------------------------------------------------------------------
+ * WebGL2 3DGS engine: float data texture, 16-bit counting depth sort,
+ * instanced EWA quads, HDR target + bloom + ACES post.
+ * --------------------------------------------------------------------- */
+/*__SORT_BEGIN__*/
+/* Back-to-front depth sort. Keys are the IEEE-754 bit patterns of the positive view depth
+ * (monotone, log-like precision) quantised to <= 65536 buckets, then a stable counting sort. */
+function countingSortDepth(depthF, depthU, idx, n, keys, counts, order) {
+  if (n <= 0) return 0;
+  let lo = 0xFFFFFFFF, hi = 0;
+  for (let i = 0; i < n; i++) { const u = depthU[i]; if (u < lo) lo = u; if (u > hi) hi = u; }
+  const span = hi - lo, shift = Math.max(0, 32 - Math.clz32(span) - 16), nb = (span >>> shift) + 1;
+  for (let k = 0; k < nb; k++) counts[k] = 0;
+  for (let i = 0; i < n; i++) { const k = (depthU[i] - lo) >>> shift; keys[i] = k; counts[k]++; }
+  let acc = 0;
+  for (let k = nb - 1; k >= 0; k--) { const c = counts[k]; counts[k] = acc; acc += c; }   // far buckets first
+  for (let i = 0; i < n; i++) order[counts[keys[i]]++] = idx[i];
+  return nb;
+}
+/*__SORT_END__*/
+
+const GS = (() => {
+  let gl, canvas, W = 0, H = 0, hdrOK = false;
+  let pSplat, pSky, pDown, pUp, pPost, vao, idxBuf, dataTex, texRows = 0;
+  let hdr = null, blooms = [];
+  let data = null, count = 0, ranges = [], dynStart = 0;
+  const grpR = new Float64Array(N_GROUPS * 9), grpT = new Float64Array(N_GROUPS * 3), grpM = new Float32Array(N_GROUPS * 16);
+  for (let g = 0; g < N_GROUPS; g++) { grpR[g * 9] = grpR[g * 9 + 4] = grpR[g * 9 + 8] = 1; }
+  let depthF, depthU, vis, keys, order;
+  const counts = new Uint32Array(65536);
+  const stats = { total: 0, visible: 0, sortMs: 0, buckets: 0, algorithm: '16-bit counting sort on float-bit (log) view-depth keys', hdr: false, error: '' };
+
+  function compile(type, src) {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { const log = gl.getShaderInfoLog(s); stats.error = log; throw new Error('shader: ' + log); }
+    return s;
+  }
+  function program(vs, fs) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compile(gl.VERTEX_SHADER, vs)); gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { stats.error = gl.getProgramInfoLog(p); throw new Error('link: ' + stats.error); }
+    const locs = {};
+    return { p, u: n => (n in locs ? locs[n] : (locs[n] = gl.getUniformLocation(p, n))) };
+  }
+  function init(cv) {
+    canvas = cv;
+    gl = cv.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
+    if (!gl) return false;
+    hdrOK = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')) && !/[?&#]ldr\b/.test(location.href);   // (?ldr forces the 8-bit fallback for testing)
+    stats.hdr = hdrOK;
+    pSplat = program(SPLAT_VS, SPLAT_FS); pSky = program(FS_TRI_VS, SKY_FS);
+    pDown = program(FS_TRI_VS, DOWN_FS); pUp = program(FS_TRI_VS, UP_FS); pPost = program(FS_TRI_VS, POST_FS);
+    vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    const qb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qb);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    idxBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, idxBuf);
+    gl.enableVertexAttribArray(1); gl.vertexAttribIPointer(1, 1, gl.UNSIGNED_INT, 0, 0); gl.vertexAttribDivisor(1, 1);
+    gl.bindVertexArray(null);
+    dataTex = gl.createTexture();
+    return true;
+  }
+  /* upload a full scene: Float32Array (16 floats / gaussian, padded to whole texture rows) */
+  function setScene(arr, n, rng, dynStartIdx) {
+    data = arr; count = n; ranges = rng; dynStart = dynStartIdx; stats.total = n;
+    texRows = Math.ceil(n * 4 / TEX_W);
+    gl.bindTexture(gl.TEXTURE_2D, dataTex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, TEX_W, texRows, 0, gl.RGBA, gl.FLOAT, data.subarray(0, texRows * TEX_W * 4));
+    depthF = new Float32Array(n); depthU = new Uint32Array(depthF.buffer); vis = new Uint32Array(n); keys = new Uint16Array(n); order = new Uint32Array(n);
+    gl.bindBuffer(gl.ARRAY_BUFFER, idxBuf); gl.bufferData(gl.ARRAY_BUFFER, n * 4, gl.DYNAMIC_DRAW);
+  }
+  function uploadDynamic() {
+    if (dynStart >= count) return;
+    const r0 = Math.floor(dynStart * 4 / TEX_W), r1 = texRows - 1;
+    gl.bindTexture(gl.TEXTURE_2D, dataTex);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, r0, TEX_W, r1 - r0 + 1, gl.RGBA, gl.FLOAT, data, r0 * TEX_W * 4);
+  }
+  function setGroup(g, R, tx, ty, tz) { if (R) for (let i = 0; i < 9; i++) grpR[g * 9 + i] = R[i]; grpT[g * 3] = tx; grpT[g * 3 + 1] = ty; grpT[g * 3 + 2] = tz; }
+
+  function target(w, h, depth, ldr) {
+    const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+    if (hdrOK && !ldr) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    let rb = null;
+    if (depth) {
+      rb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
+      gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
+    }
+    return { tex, fbo, rb, w, h };
+  }
+  function freeTarget(t) { if (!t) return; gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fbo); if (t.rb) gl.deleteRenderbuffer(t.rb); }
+  function resize(w, h) {
+    w = Math.max(2, w | 0); h = Math.max(2, h | 0);
+    if (w === W && h === H) return;
+    W = w; H = h; canvas.width = w; canvas.height = h;
+    freeTarget(hdr); blooms.forEach(freeTarget); blooms = [];
+    hdr = target(w, h, true);
+    let bw = w, bh = h;
+    for (let i = 0; i < 5; i++) { bw = Math.max(2, bw >> 1); bh = Math.max(2, bh >> 1); blooms.push(target(bw, bh, false)); }
+  }
+
+  function sortGaussians(cam) {
+    const t0 = performance.now(), fx = -cam.back[0], fy = -cam.back[1], fz = -cam.back[2], near = cam.near;
+    let n = 0;
+    for (let r = 0; r < ranges.length; r++) {
+      const rg = ranges[r], g = rg.group, o9 = g * 9, o3 = g * 3;
+      const f0 = grpR[o9] * fx + grpR[o9 + 1] * fy + grpR[o9 + 2] * fz, f1 = grpR[o9 + 3] * fx + grpR[o9 + 4] * fy + grpR[o9 + 5] * fz, f2 = grpR[o9 + 6] * fx + grpR[o9 + 7] * fy + grpR[o9 + 8] * fz;
+      const c = (grpT[o3] - cam.pos[0]) * fx + (grpT[o3 + 1] - cam.pos[1]) * fy + (grpT[o3 + 2] - cam.pos[2]) * fz;
+      for (let i = rg.start, e = rg.start + rg.count; i < e; i++) {
+        const o = i * 16;
+        if (data[o + 7] < 0.004) continue;                        // inactive particle
+        const z = f0 * data[o] + f1 * data[o + 1] + f2 * data[o + 2] + c;   // view-space depth of mu
+        if (z < near) continue;
+        depthF[n] = z; vis[n++] = i;
+      }
+    }
+    stats.buckets = countingSortDepth(depthF, depthU, vis, n, keys, counts, order);
+    stats.visible = n; stats.sortMs = performance.now() - t0;
+    return n;
+  }
+  function fsTri(p) { gl.useProgram(p.p); gl.bindVertexArray(null); }
+  /* all splat-program uniforms in one place (shared by the live render and the GPU self-test) */
+  function bindSplat(V, focal, w, h, tw, th, near, far, camAlt, env, opt, groups, lp, lc) {
+    const ctr = opt.center || [0, 0];
+    gl.useProgram(pSplat.p); gl.bindVertexArray(vao);
+    gl.activeTexture(gl.TEXTURE0); gl.uniform1i(pSplat.u('uData'), 0);
+    gl.uniformMatrix4fv(pSplat.u('uGroup[0]'), false, groups);
+    gl.uniformMatrix3fv(pSplat.u('uView'), false, V);
+    gl.uniform2f(pSplat.u('uFocal'), focal, focal); gl.uniform2f(pSplat.u('uViewport'), w, h); gl.uniform2f(pSplat.u('uTanHalf'), tw, th); gl.uniform2f(pSplat.u('uCenter'), ctr[0], ctr[1]);
+    gl.uniform1f(pSplat.u('uSplatScale'), opt.splatScale); gl.uniform1f(pSplat.u('uNear'), near); gl.uniform1f(pSplat.u('uFar'), far);
+    gl.uniform1f(pSplat.u('uPointPx'), opt.pointPx); gl.uniform1f(pSplat.u('uCamAlt'), camAlt); gl.uniform1f(pSplat.u('uFogK'), env.fogK); gl.uniform1f(pSplat.u('uFrost'), env.frost);
+    gl.uniform1i(pSplat.u('uMode'), opt.mode | 0);
+    gl.uniform3fv(pSplat.u('uSunDir'), env.sunDir); gl.uniform3fv(pSplat.u('uSunCol'), env.sunCol); gl.uniform3fv(pSplat.u('uZenith'), env.zenith);
+    gl.uniform3fv(pSplat.u('uHorizon'), env.horizon); gl.uniform3fv(pSplat.u('uHorizonW'), env.horizonW); gl.uniform3fv(pSplat.u('uGroundCol'), env.groundCol);
+    gl.uniform3fv(pSplat.u('uHaze'), env.haze); gl.uniform3fv(pSplat.u('uAmbient'), env.ambient);
+    gl.uniform4fv(pSplat.u('uLightPos[0]'), lp); gl.uniform3fv(pSplat.u('uLightCol[0]'), lc);
+  }
+  const lightPos = new Float32Array(8), lightCol = new Float32Array(6);
+  function render(cam, env, opt) {
+    if (!gl || !data) return;
+    // camera-relative group matrices (double precision subtraction on the CPU keeps 100 km-scale scenes jitter-free)
+    for (let g = 0; g < N_GROUPS; g++) {
+      const o = g * 16, o9 = g * 9, o3 = g * 3;
+      grpM[o] = grpR[o9]; grpM[o + 1] = grpR[o9 + 1]; grpM[o + 2] = grpR[o9 + 2]; grpM[o + 3] = 0;
+      grpM[o + 4] = grpR[o9 + 3]; grpM[o + 5] = grpR[o9 + 4]; grpM[o + 6] = grpR[o9 + 5]; grpM[o + 7] = 0;
+      grpM[o + 8] = grpR[o9 + 6]; grpM[o + 9] = grpR[o9 + 7]; grpM[o + 10] = grpR[o9 + 8]; grpM[o + 11] = 0;
+      grpM[o + 12] = grpT[o3] - cam.pos[0]; grpM[o + 13] = grpT[o3 + 1] - cam.pos[1]; grpM[o + 14] = grpT[o3 + 2] - cam.pos[2]; grpM[o + 15] = 1;
+    }
+    uploadDynamic();
+    const n = sortGaussians(cam);
+    gl.bindBuffer(gl.ARRAY_BUFFER, idxBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, order, 0, n);
+    const th = Math.tan(cam.fovY / 2), tw = th * W / H, focal = H / 2 / th;
+    const R = cam.right, U = cam.up, B = cam.back, mode = opt.mode | 0;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, hdr.fbo); gl.viewport(0, 0, W, H);
+    gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.depthMask(true);
+    gl.clearColor(0, 0, 0, 1); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    // --- sky + far-field earth ---
+    fsTri(pSky);
+    gl.uniformMatrix3fv(pSky.u('uViewT'), false, [R[0], R[1], R[2], U[0], U[1], U[2], B[0], B[1], B[2]]);
+    gl.uniform2f(pSky.u('uTanHalf'), tw, th); gl.uniform2f(pSky.u('uCamXZ'), cam.pos[0], cam.pos[2]); gl.uniform2f(pSky.u('uCenter'), (opt.center || [0, 0])[0], (opt.center || [0, 0])[1]);
+    gl.uniform3fv(pSky.u('uSunDir'), env.sunDir); gl.uniform3fv(pSky.u('uSunCol'), env.sunCol); gl.uniform3fv(pSky.u('uAmbient'), env.ambient);
+    gl.uniform3fv(pSky.u('uHorizon'), env.skyHorizon); gl.uniform3fv(pSky.u('uHorizonW'), env.skyHorizonW); gl.uniform3fv(pSky.u('uZenith'), env.skyZenith);
+    gl.uniform1f(pSky.u('uCamAlt'), cam.pos[1]); gl.uniform1f(pSky.u('uFogK'), env.fogK); gl.uniform1f(pSky.u('uDim'), mode === 0 ? 1 : 0.2); gl.uniform1f(pSky.u('uSplat'), opt.splatScale);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    // --- depth-sorted instanced gaussian quads ---
+    for (let i = 0; i < 2; i++) {
+      const L = env.lights[i];
+      lightPos[i * 4] = L.pos[0] - cam.pos[0]; lightPos[i * 4 + 1] = L.pos[1] - cam.pos[1]; lightPos[i * 4 + 2] = L.pos[2] - cam.pos[2]; lightPos[i * 4 + 3] = L.radius;
+      lightCol[i * 3] = L.col[0]; lightCol[i * 3 + 1] = L.col[1]; lightCol[i * 3 + 2] = L.col[2];
+    }
+    bindSplat([R[0], U[0], B[0], R[1], U[1], B[1], R[2], U[2], B[2]], focal, W, H, tw, th, cam.near, cam.far, cam.pos[1], env, opt, grpM, lightPos, lightCol);
+    gl.bindTexture(gl.TEXTURE_2D, dataTex);
+    if (mode === 0) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }      // premultiplied back-to-front "over"
+    else { gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); }
+    if (n > 0) gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
+    gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(null);
+    // --- bloom chain ---
+    const useBloom = hdrOK && env.bloom > 0 && mode === 0;
+    if (useBloom) {
+      fsTri(pDown); gl.uniform1i(pDown.u('uTex'), 0);
+      let src = hdr;
+      for (let i = 0; i < blooms.length; i++) {
+        const d = blooms[i]; gl.bindFramebuffer(gl.FRAMEBUFFER, d.fbo); gl.viewport(0, 0, d.w, d.h);
+        gl.bindTexture(gl.TEXTURE_2D, src.tex); gl.uniform2f(pDown.u('uTexel'), 0.5 / src.w, 0.5 / src.h); gl.uniform1f(pDown.u('uThresh'), i === 0 ? 1.35 : 0);
+        gl.drawArrays(gl.TRIANGLES, 0, 3); src = d;
+      }
+      fsTri(pUp); gl.uniform1i(pUp.u('uTex'), 0); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+      for (let i = blooms.length - 1; i > 0; i--) {
+        const s = blooms[i], d = blooms[i - 1]; gl.bindFramebuffer(gl.FRAMEBUFFER, d.fbo); gl.viewport(0, 0, d.w, d.h);
+        gl.bindTexture(gl.TEXTURE_2D, s.tex); gl.uniform2f(pUp.u('uTexel'), 1 / s.w, 1 / s.h); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
+      gl.disable(gl.BLEND);
+    }
+    // --- tone-map to the canvas ---
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H);
+    fsTri(pPost);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, blooms[0].tex); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, hdr.tex);
+    gl.uniform1i(pPost.u('uTex'), 0); gl.uniform1i(pPost.u('uBloom'), 1);
+    gl.uniform1f(pPost.u('uExposure'), env.exposure); gl.uniform1f(pPost.u('uBloomK'), useBloom ? env.bloom : 0);
+    gl.uniform1f(pPost.u('uTime'), env.time % 64); gl.uniform1f(pPost.u('uFlash'), mode === 0 ? env.flash || 0 : 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  /* GPU self-test: draw isolated gaussians with the production shader, measure the rendered footprint's
+   * second moments and compare them with the CPU EWA reference (CORE.ewaProject). */
+  function selfTest(force8) {
+    if (!gl) return { ok: false, error: 'no webgl2' };
+    const preErr = gl.getError();
+    let fl = hdrOK && !force8;                                     // measure in a float target when float pixels can be read back, else in 8 bits
+    const SZ = 256, fov = 40 * DEG, th = Math.tan(fov / 2), focal = SZ / 2 / th, rnd = rng(99), cases = [];
+    const tex = gl.createTexture(), buf = new Float32Array(TEX_W * 4), ident = new Float32Array(N_GROUPS * 16);
+    for (let g = 0; g < N_GROUPS; g++) ident[g * 16] = ident[g * 16 + 5] = ident[g * 16 + 10] = ident[g * 16 + 15] = 1;
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    let tgt = target(SZ, SZ, false, !fl), px = fl ? new Float32Array(SZ * SZ * 4) : new Uint8Array(SZ * SZ * 4);
+    const cam = { right: [1, 0, 0], up: [0, 1, 0], back: [0, 0, 1], pos: [0, 0, 0], focal };
+    const env0 = { fogK: 0, frost: 0, sunDir: [0, 1, 0], sunCol: [0, 0, 0], zenith: [0, 0, 0], horizon: [0, 0, 0], horizonW: [0, 0, 0], groundCol: [0, 0, 0], haze: [0, 0, 0], ambient: [0, 0, 0] };
+    const OP = 0.9, h2 = Math.log(OP * 255), trunc = 1 - h2 * Math.exp(-h2) / (1 - Math.exp(-h2));   // variance left after the 1/255 cut-off (r^2 < 2 ln(255 a))
+    let maxErr = 0;
+    for (let c = 0; c < 6; c++) {
+      const mu = [(rnd() - 0.5) * 1.2, (rnd() - 0.5) * 1.2, -(5.5 + rnd() * 4)], s = [0.22 + rnd() * 0.3, 0.05 + rnd() * 0.1, 0.1 + rnd() * 0.2];
+      const q = qNorm([rnd() - 0.5, rnd() - 0.5, rnd() - 0.5, rnd() - 0.5]);
+      buf.fill(0); buf.set([mu[0], mu[1], mu[2], 0, s[0], s[1], s[2], OP, q[0], q[1], q[2], q[3], 1, 1, 1, 2.99]);
+      gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, TEX_W, 1, 0, gl.RGBA, gl.FLOAT, buf);
+      gl.bindBuffer(gl.ARRAY_BUFFER, idxBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Uint32Array([0]));
+      gl.bindFramebuffer(gl.FRAMEBUFFER, tgt.fbo); gl.viewport(0, 0, SZ, SZ); gl.disable(gl.DEPTH_TEST);
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      bindSplat([1, 0, 0, 0, 1, 0, 0, 0, 1], focal, SZ, SZ, th, th, 0.1, 1e4, 0, env0, { splatScale: 1, pointPx: 1, mode: 0 }, ident, new Float32Array(8), new Float32Array(6));
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 1); gl.disable(gl.BLEND);
+      gl.readPixels(0, 0, SZ, SZ, gl.RGBA, fl ? gl.FLOAT : gl.UNSIGNED_BYTE, px);
+      if (fl && gl.getError() !== gl.NO_ERROR) { fl = false; freeTarget(tgt); tgt = target(SZ, SZ, false, true); px = new Uint8Array(SZ * SZ * 4); c--; continue; }   // half-float-only device
+      let m0 = 0, mx = 0, my = 0, xx = 0, xy = 0, yy = 0;
+      for (let y = 0; y < SZ; y++) for (let x = 0; x < SZ; x++) { const v = px[(y * SZ + x) * 4]; m0 += v; mx += v * (x + 0.5); my += v * (y + 0.5); }
+      mx /= m0; my /= m0;
+      for (let y = 0; y < SZ; y++) for (let x = 0; x < SZ; x++) { const v = px[(y * SZ + x) * 4], dx = x + 0.5 - mx, dy = y + 0.5 - my; xx += v * dx * dx; xy += v * dx * dy; yy += v * dy * dy; }
+      const meas = [xx / m0 / trunc, xy / m0 / trunc, yy / m0 / trunc], ref = ewaProject(mu, s, q, cam), sc = Math.max(ref.cov[0], ref.cov[2]);
+      const err = Math.max(Math.abs(meas[0] - ref.cov[0]), Math.abs(meas[1] - ref.cov[1]), Math.abs(meas[2] - ref.cov[2])) / sc;
+      const cErr = Math.hypot(mx - SZ / 2 - ref.center[0], my - SZ / 2 - ref.center[1]);
+      maxErr = Math.max(maxErr, err);
+      cases.push({ expected: ref.cov.map(v => +v.toFixed(3)), measured: meas.map(v => +v.toFixed(3)), relErr: +err.toFixed(4), centerErrPx: +cErr.toFixed(3) });
+    }
+    freeTarget(tgt); gl.deleteTexture(tex); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    // depth-sort check on the live scene: the order uploaded to the GPU must be back-to-front
+    let sortOk = true, inv = 0;
+    if (data && stats.visible > 1) {
+      const dz = new Float32Array(count); for (let i = 0; i < stats.visible; i++) dz[vis[i]] = depthF[i];
+      for (let i = 1; i < stats.visible; i++) if (dz[order[i]] > dz[order[i - 1]] * 1.0005) inv++;
+      sortOk = inv === 0;
+    }
+    return { ok: maxErr < (fl ? 0.04 : 0.12) && sortOk && cases.every(c => c.centerErrPx < 0.75), maxRelErr: +maxErr.toFixed(4), cases, sortOk, sortInversions: inv, sorted: stats.visible, buckets: stats.buckets, floatTarget: fl, glError: preErr || gl.getError() };
+  }
+  const px1 = new Uint8Array(4);
+  function sync() { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px1); return px1; }   // forces the GPU to finish (benchmarks)
+  /* statistics of the frame that was just rendered to the canvas (call in the same task as render) — used by automated checks */
+  function frameStats(step) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    const buf = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+    let n = 0, sr = 0, sg = 0, sb = 0, sl = 0, s2 = 0, bright = 0, dark = 0, hash = 2166136261; step = step || 3;
+    for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) {
+      const o = (y * W + x) * 4, r = buf[o], g = buf[o + 1], b = buf[o + 2], l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      n++; sr += r; sg += g; sb += b; sl += l; s2 += l * l; if (l > 235) bright++; if (l < 12) dark++;
+      hash = Math.imul(hash ^ (r | (g << 8) | (b << 16)), 16777619) >>> 0;
+    }
+    const ml = sl / n, f = v => Math.round(v * 1e4) / 1e4;
+    return { mean: [f(sr / n / 255), f(sg / n / 255), f(sb / n / 255)], luma: f(ml / 255), std: f(Math.sqrt(Math.max(0, s2 / n - ml * ml)) / 255), bright: f(bright / n), dark: f(dark / n), hash, width: W, height: H };
+  }
+  return { init, setScene, setGroup, resize, render, selfTest, sync, frameStats, stats, glError: () => (gl ? gl.getError() : -1), size: () => [W, H], lost: () => !gl || gl.isContextLost() };
+})();
+
+/* ---------------------------------------------------------------------
+ * Cameras: 6 selectable feeds + broadcast auto-director + free orbit.
+ * Every feed is a pure function of the clock, so a paused frame is frozen
+ * exactly and can be orbited in "bullet time".
+ * --------------------------------------------------------------------- */
+const CAMS = [
+  { id: 1, key: 'auto', cn: '自动导播', en: 'Auto' }, { id: 2, key: 'pad', cn: '发射台仰拍', en: 'Pad' },
+  { id: 3, key: 'booster', cn: '箭体随动', en: 'Booster' }, { id: 4, key: 'hotstage', cn: '热分级特写', en: 'Hot-Stage' },
+  { id: 5, key: 'catch', cn: '筷子塔回收', en: 'Catch Tower' }, { id: 6, key: 'free', cn: '自由 360° 视角', tag: '自由 360°', en: 'Free Orbit' },
+];
+const Director = (() => {
+  const cam = { pos: [0, 0, 0], right: [1, 0, 0], up: [0, 1, 0], back: [0, 0, 1], fovY: 0.7, near: 0.6, far: 4e6, tgt: [0, 0, 0], shot: '', dist: 1 };
+  const orbit = { yaw: 0.85, pitch: 0.12, dist: 260, fov: 40, auto: 0, along: 0 };
+  let camId = 1;
+  const add = v3.add, mul = v3.mul, Z = [0, 0, 1];
+  const along = (p, a, k) => [p[0] + a[0] * k, p[1] + a[1] * k, p[2] + a[2] * k];
+  const fit = (size, dist, lo, hi) => clamp(2 * Math.atan(size / 2 / Math.max(dist, 1)) / DEG, lo || 0.5, hi || 55);
+  const PAD_CAM = [150, 3, 212], TRACK_CAM = [1300, 12, 2100];   // pad-perimeter remote camera / long-range tracking telescope
+
+  /* shot library: returns { p: position, g: target, f: vertical fov (deg), k: shake gain } */
+  const SH = {
+    wide0: (S, t) => { const u = sat((t + 5) / 2.4); return { p: [152 - 10 * u, 15, 218 - 12 * u], g: [0, 76, -10], f: 44 }; },
+    padLow: (S) => ({ p: [118, 4.2, 168], g: [0, 46 + S.alt * 0.5, 0], f: 38, k: 1 }),
+    padTrack: (S) => ({ p: PAD_CAM, g: [RIG.bp[0], RIG.bp[1] + 44, RIG.bp[2]], f: 46, k: 1.3 }),
+    liftWide: (S) => { const g = along(RIG.focus, S.axis, -55), p = [245, 42, 335]; return { p, g, f: fit(360, v3.len(v3.sub(g, p)), 6, 46), k: 0.5 }; },
+    groundTrack: (S) => { const p = [520, 6, 1350], g = along(RIG.focus, S.axis, -70); return { p, g, f: fit(340, v3.len(v3.sub(g, p)), 0.6, 30), k: 0.12 }; },
+    chase: (S, t, d, el, al, back, f) => {                                   // vehicle-relative: d = range, el = elevation in the pitch plane
+      const a = S.axis, n = v3.norm(v3.cross(Z, a)), c = Math.cos(el * DEG), s = Math.sin(el * DEG);
+      return { p: add(add(along(RIG.focus, a, al), mul(Z, d * c)), mul(n, d * s)), g: along(RIG.focus, a, -back), f };
+    },
+    hotStage: (S) => {                                                       // interstage close-up that pulls back to hold both stages as they separate, then returns to the booster's top
+      const a = S.axis, n = v3.norm(v3.cross(Z, a)), top = RIG.top, sep = Math.min(S.sep, 140), back = sstep(140, 420, S.sep), D = lerp(62 + sep * 1.55, 84, back), c = lerp(3 + (sep * 0.5 + 9) * sstep(0, 50, sep), -7, back);
+      return { p: add(add(along(top, a, c - 9), mul(Z, D * 0.93)), mul(n, D * 0.34)), g: along(top, a, c), f: 44, k: 0.3 * sat(S.sEng[0]) * (1 - sstep(0, 60, S.sep)) };
+    },
+    flip: () => ({ p: add(RIG.mid, [22, 40, 196]), g: RIG.mid, f: 40 }),
+    boostback: (S) => { const a = S.axis; return { p: add(along(RIG.mid, a, 74), [0, 38, 104]), g: along(RIG.mid, a, -44), f: 46, k: 0.1 }; },
+    finDeploy: (S) => { const a = S.axis, n = v3.norm(v3.cross(Z, a)); return { p: add(add(along(RIG.top, a, 21), mul(Z, 35)), mul(n, 15)), g: along(RIG.top, a, -9), f: 52 }; },
+    dive: (S) => { const a = S.axis; return { p: add(along(RIG.top, a, 50), [13, 0, 34]), g: along(RIG.bp, a, 22), f: 50, u: [0, 0, -1], k: 0.2 }; },   // looking down the booster as it falls back to the launch site
+    plasma: (S) => { const a = S.axis, n = v3.norm(v3.cross(Z, a)); return { p: add(add(along(RIG.bp, a, -52), mul(Z, 86)), mul(n, 18)), g: along(RIG.bp, a, 27), f: 41, k: 0.3 * S.heat }; },
+    returnTrack: (S, t, size) => { const g = [RIG.mid[0], RIG.mid[1] - 18, RIG.mid[2]]; return { p: TRACK_CAM, g, f: fit(size, v3.len(v3.sub(g, TRACK_CAM)), 0.7, 40), k: 0.25 }; },
+    drone: () => ({ p: [152, 116, 204], g: v3.lerp([0, 100, -10], RIG.mid, 0.58), f: 45, k: 0.2 }),
+    catchSide: () => ({ p: [80, 110, 122], g: v3.lerp([0, 86, -4], RIG.mid, 0.4), f: 44, k: 0.25 }),
+    pins: (S, t) => {                                                        // high 3/4 view of the catch points, slowly pushing in as the pins settle on the rails
+      const u = sstep(68.3, 71.6, t), d = lerp(41, 34, u), yaw = (25 - 6 * u) * DEG, pit = 24 * DEG, g = [0.3, K.RAIL_Y + 1, 0];
+      return { p: [g[0] + d * Math.sin(yaw) * Math.cos(pit), g[1] + d * Math.sin(pit), g[2] + d * Math.cos(yaw) * Math.cos(pit)], g, f: 40, k: 0.25 };
+    },
+    beauty: (S, t) => { const a = 0.75 + 0.075 * (t - 71.6); return { p: [Math.sin(a) * 215, 66, Math.cos(a) * 215 - 10], g: [0, 80, -10], f: 43 }; },
+    tower: () => { const d = v3.len(v3.sub(RIG.mid, [0, 100, 0])), w = (0.45 + 0.5 * sstep(150, 450, d)) * (1 - sstep(1500, 3000, d)); return { p: [90, 121, 130], g: v3.lerp([0, 93, -6], RIG.mid, w), f: 51, k: 0.3 }; },   // tilts up to follow the vehicle while it is within ~1.5 km of the tower
+    follow: (S, t) => { const a = 0.62 + 0.018 * t, d = S.ship.attached ? 300 : 205, el = 0.2; return { p: add(RIG.focus, [Math.sin(a) * d * Math.cos(el), d * Math.sin(el), Math.cos(a) * d * Math.cos(el)]), g: RIG.focus, f: S.ship.attached ? 44 : 40, k: 0.15 }; },
+    pad: (S) => { const g = v3.lerp([RIG.bp[0], RIG.bp[1] + 44, RIG.bp[2]], RIG.focus, sstep(40, 160, S.alt)); return { p: PAD_CAM, g, f: fit(S.ship.attached ? 250 : 190, v3.len(v3.sub(g, PAD_CAM)), 0.6, 46), k: 1.3 }; },
+  };
+  /* auto-director cut list: [broadcast time, shot, ...shot arguments] */
+  const CUTS = [
+    [-5, 'wide0'], [-2.7, 'padLow'], [0.7, 'padTrack'], [6.2, 'liftWide'], [12, 'groundTrack'],
+    [16.4, 'chase', 335, 14, 42, 25, 46], [21.6, 'chase', 900, 24, -120, 150, 42], [24, 'chase', 1500, 20, -260, 240, 38],
+    [26.3, 'hotStage'], [34, 'flip'], [39.2, 'boostback'], [44, 'finDeploy'], [48.6, 'plasma'], [52.4, 'dive'], [55.1, 'returnTrack', 250],
+    [56.2, 'returnTrack', 400], [59.3, 'drone'], [64.4, 'catchSide'], [68.3, 'pins'], [71.6, 'beauty'],
+  ];
+  const FEED = { 2: 'pad', 3: 'follow', 4: 'hotStage', 5: 'tower' };
+  function shotFor(id, S, t) {
+    if (FEED[id]) { const r = SH[FEED[id]](S, t); r.name = FEED[id]; return r; }
+    let c = CUTS[0]; for (const k of CUTS) if (t >= k[0]) c = k;
+    const r = SH[c[1]](S, t, c[2], c[3], c[4], c[5], c[6]); r.name = c[1]; return r;
+  }
+  function setLook(p, g, fovDeg, aspect, upHint) {
+    const b = v3.norm(v3.sub(p, g)); let r = v3.cross(upHint || [0, 1, 0], b);
+    if (v3.len(r) < 1e-4) r = [1, 0, 0];
+    r = v3.norm(r);
+    cam.pos = p; cam.tgt = g; cam.back = b; cam.right = r; cam.up = v3.cross(b, r); cam.dist = v3.len(v3.sub(p, g));
+    const k = aspect < 1 ? clamp(1.15 / Math.pow(aspect, 0.6), 1, 1.9) : 1;                                // portrait: keep the subject framed
+    cam.fovY = 2 * Math.atan(Math.tan(fovDeg * DEG / 2) * k);
+  }
+  /* engine-roar camera shake: amplitude follows thrust, air density and range (plus a kick at each sonic boom) */
+  function shake(S, t, gain) {
+    if (!gain) return;
+    const d = v3.len(v3.sub(cam.pos, ENV.lights[0].pos)), boom = Math.max(Math.exp(-Math.abs(t - EV.boom1 - 0.05) * 9), Math.exp(-Math.abs(t - EV.boom2 - 0.05) * 9));
+    const A = gain * Math.sqrt(S.thrust) * (1 - expansion(S.alt)) / (1 + Math.pow(d / 260, 2)) + gain * 0.5 * boom;
+    if (A < 1e-4) return;
+    const yaw = A * 0.011 * (vnoise1(t * 23) + 0.5 * vnoise1(t * 57 + 9)), pit = A * 0.013 * (vnoise1(t * 27 + 31) + 0.5 * vnoise1(t * 61 + 5)), rol = A * 0.006 * vnoise1(t * 19 + 77);
+    const b = v3.norm(add(add(cam.back, mul(cam.right, yaw)), mul(cam.up, pit)));
+    let r = v3.norm(v3.cross(cam.up, b)), u = v3.cross(b, r);
+    r = v3.norm(add(r, mul(u, rol))); u = v3.cross(b, r);
+    cam.back = b; cam.right = r; cam.up = u;
+    cam.pos = add(cam.pos, [A * 0.25 * vnoise1(t * 31 + 3), A * 0.3 * vnoise1(t * 37 + 11), 0]);
+  }
+  function update(S, t, aspect, dtReal) {
+    if (camId === 6) {
+      orbit.yaw += orbit.auto * dtReal;
+      const g = along(RIG.focus, S.axis, orbit.along), cp = Math.cos(orbit.pitch), p = [g[0] + Math.sin(orbit.yaw) * cp * orbit.dist, g[1] + Math.sin(orbit.pitch) * orbit.dist, g[2] + Math.cos(orbit.yaw) * cp * orbit.dist];
+      if (p[1] < 1.2) p[1] = 1.2;
+      setLook(p, g, orbit.fov, aspect); cam.shot = 'free';
+    } else {
+      const r = shotFor(camId, S, t);
+      setLook(r.p, r.g, r.f, aspect, r.u); cam.shot = r.name; shake(S, t, r.k);
+    }
+    cam.near = 0.6; cam.far = 4e6;
+    return cam;
+  }
+  /* hand the current framing over to the free orbit (same subject size through a 40 deg lens) */
+  function enterFree(spin) {
+    if (camId !== 6) {
+      const g = RIG.focus, off = v3.sub(cam.pos, g), d = v3.len(off), eq = d * Math.tan(cam.fovY / 2) / Math.tan(20 * DEG);
+      orbit.dist = clamp(eq, 30, 2600); orbit.along = 0; orbit.yaw = Math.atan2(off[0], off[2]); orbit.pitch = clamp(Math.asin(clamp(off[1] / d, -1, 1)), -1.2, 1.35); orbit.fov = 40;
+      camId = 6;
+    }
+    orbit.auto = spin ? 0.14 : 0;
+  }
+  return {
+    cam, orbit, update, enterFree, CUTS,
+    get id() { return camId; }, set id(v) { if (v === 6) enterFree(false); else camId = v; },
+    rotate(dx, dy) { orbit.auto = 0; orbit.yaw -= dx * 0.0052; orbit.pitch = clamp(orbit.pitch + dy * 0.0052, -1.25, 1.45); },
+    zoom(f) { orbit.auto = 0; orbit.dist = clamp(orbit.dist * f, 14, 6000); },
+    setOrbit(o) {
+      if (o.yaw !== undefined) orbit.yaw = o.yaw * DEG; if (o.pitch !== undefined) orbit.pitch = clamp(o.pitch * DEG, -1.25, 1.45);
+      if (o.dist !== undefined) orbit.dist = clamp(+o.dist, 14, 6000); if (o.fov !== undefined) orbit.fov = clamp(+o.fov, 5, 80); orbit.auto = +o.spin || 0; orbit.along = +o.along || 0;
+    },
+  };
+})();
+
+/* ---------------------------------------------------------------------
+ * Scene upload, rigid-body rigs and lighting environment
+ * --------------------------------------------------------------------- */
+function buildScene(tier) {
+  const sc = buildSceneData(tier);
+  GS.setScene(sc.data, sc.alloc, sc.ranges, sc.dynStart);
+  return sc;
+}
+
+const rotZ = a => [Math.cos(a), Math.sin(a), 0, -Math.sin(a), Math.cos(a), 0, 0, 0, 1];
+const rotX = a => [1, 0, 0, 0, Math.cos(a), Math.sin(a), 0, -Math.sin(a), Math.cos(a)];
+const rotY = a => [Math.cos(a), 0, -Math.sin(a), 0, 1, 0, Math.sin(a), 0, Math.cos(a)];
+const attitude = s => m3mul(rotZ(-s.phi), rotX(s.psi || 0));                  // local +Y -> flight axis
+const RIG = { bp: [0, 0, 0], sp: [0, 0, 0], Rb: rotZ(0), Rs: rotZ(0), mid: [0, 0, 0], top: [0, 0, 0], focus: [0, 0, 0] };
+
+function updateRigs(S, t) {
+  const b = S.booster, s = S.ship, Rb = attitude(b), Rs = attitude(s), bp = [b.x, K.Y_PAD + b.y, b.z], sp = [s.x, K.Y_PAD + s.y, s.z];
+  GS.setGroup(GRP.BOOSTER, Rb, bp[0], bp[1], bp[2]); GS.setGroup(GRP.FX_BOOSTER, Rb, bp[0], bp[1], bp[2]);
+  GS.setGroup(GRP.SHIP, Rs, sp[0], sp[1], sp[2]); GS.setGroup(GRP.FX_SHIP, Rs, sp[0], sp[1], sp[2]);
+  // grid fins: stowed (folded 62 deg) on ascent, deployed for the descent, then steering deflections
+  const fold = (1 - S.finDeploy) * 62 * DEG, steer = S.finDeploy * (S.descending ? 1 : 0.2);
+  for (let f = 0; f < 4; f++) {
+    const a = FIN_AZ[f], A = [Math.cos(a), 0, Math.sin(a), 0, 1, 0, -Math.sin(a), 0, Math.cos(a)];
+    const defl = steer * (0.16 * Math.sin(t * 1.9 + f * 1.7) + 0.1 * Math.sin(t * 4.3 + f)) + (S.tl > 0 && S.tl < K.TLAND ? (f < 2 ? 1 : -1) * b.psi * 1.2 : 0);
+    const R = m3mul(m3mul(m3mul(Rb, A), rotZ(-fold)), rotX(defl)), h = m3vec(Rb, [Math.cos(a) * K.R_BODY, FIN_Y, Math.sin(a) * K.R_BODY]);
+    GS.setGroup(GRP.FIN + f, R, bp[0] + h[0], bp[1] + h[1], bp[2] + h[2]);
+  }
+  // hot-staging ring: rides the booster, jettisoned + tumbling after boostback
+  const u = Math.max(0, S.hsrU);
+  if (u <= 0) GS.setGroup(GRP.HSR, Rb, bp[0], bp[1], bp[2]);
+  else {
+    const c = [0, 70.1, 0], Rh = m3mul(Rb, m3mul(rotX(0.55 * u), rotZ(0.3 * u))), off = m3vec(Rb, [2.5 * u * u, 70.1 + 5 * u + 7 * u * u, 1.6 * u * u]), rc = m3vec(Rh, c);
+    GS.setGroup(GRP.HSR, Rh, bp[0] + off[0] - rc[0], bp[1] + off[1] - rc[1], bp[2] + off[2] - rc[2]);
+  }
+  // Mechazilla: carriage at catch height, chopsticks swing about their pivots
+  const th = S.armOpen * SITE.ARM_OPEN, settle = S.caught ? -0.16 * Math.exp(-(S.tl - K.TLAND) * 2.2) * Math.cos((S.tl - K.TLAND) * 9) : 0;
+  GS.setGroup(GRP.CARRIAGE, null, 0, K.RAIL_Y + settle, 0);
+  GS.setGroup(GRP.ARM_R, rotY(th), SITE.PIVOT_X, K.RAIL_Y + settle, SITE.PIVOT_Z);
+  GS.setGroup(GRP.ARM_L, rotY(-th), -SITE.PIVOT_X, K.RAIL_Y + settle, SITE.PIVOT_Z);
+  const ax = S.axis;
+  RIG.bp = bp; RIG.sp = sp; RIG.Rb = Rb; RIG.Rs = Rs; RIG.settle = settle;
+  RIG.mid = [bp[0] + ax[0] * 35.5, bp[1] + ax[1] * 35.5, bp[2] + ax[2] * 35.5];
+  RIG.top = [bp[0] + ax[0] * 71, bp[1] + ax[1] * 71, bp[2] + ax[2] * 71];
+  RIG.focus = s.attached ? [bp[0] + ax[0] * 60, bp[1] + ax[1] * 60, bp[2] + ax[2] * 60] : RIG.mid;
+}
+
+/* lighting / atmosphere as a function of camera altitude and the vehicle's plume state */
+const SUN_DIR = v3.norm([0.78, 0.25, 0.57]);
+const ENV = {
+  sunDir: SUN_DIR, sunCol: [1.55, 1.3, 1.02], ambient: [0.3, 0.37, 0.5], zenith: [0, 0, 0], horizon: [0, 0, 0], horizonW: [0, 0, 0], groundCol: [0, 0, 0], haze: [0, 0, 0],
+  skyZenith: [0, 0, 0], skyHorizon: [0, 0, 0], skyHorizonW: [0, 0, 0], fogK: 1 / 42000, frost: 1, exposure: 1, bloom: 0.11, flash: 0, time: 0,
+  lights: [{ pos: [0, 0, 0], radius: 1, col: [0, 0, 0] }, { pos: [0, 0, 0], radius: 1, col: [0, 0, 0] }],
+};
+function updateEnv(S, cam, t) {
+  const h = Math.max(cam.pos[1], 0), k = sat(h / 42000), k2 = sat(h / 16000);
+  ENV.skyZenith = v3.lerp([0.10, 0.27, 0.72], [0.012, 0.03, 0.10], k);
+  ENV.skyHorizon = v3.lerp([0.56, 0.69, 0.87], [0.36, 0.56, 0.95], k);
+  ENV.skyHorizonW = v3.lerp([1.05, 0.74, 0.47], [0.75, 0.72, 0.85], k);
+  ENV.zenith = v3.lerp(ENV.skyZenith, [0.003, 0.006, 0.02], k); ENV.horizon = ENV.skyHorizon; ENV.horizonW = ENV.skyHorizonW;
+  ENV.groundCol = v3.lerp([0.27, 0.25, 0.2], [0.2, 0.33, 0.47], k2);
+  ENV.haze = v3.lerp([0.62, 0.70, 0.83], [0.42, 0.58, 0.88], k2);
+  ENV.ambient = v3.lerp([0.3, 0.37, 0.5], [0.16, 0.2, 0.3], k);
+  ENV.frost = 1 - 0.5 * sstep(14, 26, t) - 0.28 * sstep(30, 42, t); ENV.time = t;
+  // plume lights (booster + ship / hot-stage flash)
+  const L0 = ENV.lights[0], L1 = ENV.lights[1], ax = S.axis, sl = 1 - expansion(S.alt), I = Math.sqrt(S.thrust) * (0.5 + 0.5 * sl);
+  L0.pos = [RIG.bp[0] - ax[0] * 14, Math.max(RIG.bp[1] - ax[1] * 14, 6), RIG.bp[2] - ax[2] * 14]; L0.radius = 16 + 36 * Math.sqrt(S.thrust);
+  L0.col = [2.8 * I, 1.2 * I, 0.32 * I];
+  let sT = 0; for (let i = 0; i < 6; i++) sT += S.sEng[i]; sT /= 6;
+  const hot = sT * (1 - sstep(20, 160, S.sep)), pl = S.heat;
+  if (hot > 0.01) { L1.pos = RIG.top; L1.radius = 70; L1.col = [2.6 * hot, 1.7 * hot, 0.62 * hot]; }
+  else { L1.pos = [RIG.bp[0] - ax[0] * 4, RIG.bp[1] - ax[1] * 4, RIG.bp[2] - ax[2] * 4]; L1.radius = 40; L1.col = [2.2 * pl, 0.75 * pl, 0.42 * pl]; }
+  const boom = Math.max(Math.exp(-Math.abs(t - EV.boom1) * 16), Math.exp(-Math.abs(t - EV.boom2) * 16));
+  ENV.flash = 0.22 * boom + 0.35 * Math.exp(-Math.max(0, t - EV.hotStage + 0.3) * 3) * (t > EV.hotStage - 0.3 ? 1 : 0);
+  ENV.exposure = lerp(1.0, 1.12, k);
+}
+
+/* ---------------------------------------------------------------------
+ * SpaceX-style broadcast HUD: telemetry gauges, 33+6 Raptor matrix,
+ * 8-node mission timeline (click / drag to scrub), event call-outs.
+ * --------------------------------------------------------------------- */
+const HUD = (() => {
+  const $ = id => document.getElementById(id), cache = {};
+  const set = (el, key, v) => { if (cache[key] !== v) { cache[key] = v; el.textContent = v; } };
+  const ICON = {
+    play: '<svg viewBox="0 0 16 16"><path d="M3 1.5v13l11-6.5z"/></svg>', pause: '<svg viewBox="0 0 16 16"><path d="M3 1.5h3.6v13H3zM9.4 1.5H13v13H9.4z"/></svg>',
+    vol: '<svg viewBox="0 0 16 16"><path d="M1 5.5h3L8 2v12L4 10.5H1zM10 5.2a4 4 0 0 1 0 5.6l-.9-.9a2.7 2.7 0 0 0 0-3.8zM11.9 3.3a6.6 6.6 0 0 1 0 9.4l-.9-.9a5.3 5.3 0 0 0 0-7.6z"/></svg>',
+    mute: '<svg viewBox="0 0 16 16"><path d="M1 5.5h3L8 2v12L4 10.5H1zM10 6l1.1-1.1L13 6.9l1.9-2L16 6l-1.9 2L16 10l-1.1 1.1-1.9-2-1.9 2L10 10l1.9-2z"/></svg>',
+  };
+  const EVENTS = [
+    [() => EV.deluge, 'Water deluge activated', '水冷洪流系统启动'], [() => EV.ignition, 'Raptor ignition sequence', '外环 → 中环 → 内环 逐级点火'],
+    [() => EV.liftoff, 'Liftoff', '起飞'], [() => EV.towerClear, 'Tower clear', '飞越塔架'], [() => EV.mach1, 'Supersonic', '突破音速 · 跨音速凝结'],
+    [() => EV.maxQ, 'Max-Q', '最大动压'], [() => EV.meco, 'Most engines cutoff', '外圈 30 台关机 · 内圈 3 台保持'], [() => EV.hotStage, 'Hot-staging', '热分级 · 星舰 6 机点火分离'],
+    [() => EV.flip, 'Booster flip', '助推器姿态翻转'], [() => EV.bbStart, 'Boostback burn startup', '13 台猛禽返场点火'], [() => EV.bbEnd, 'Boostback shutdown', '返场关机 · 抛离热分级环'],
+    [() => EV.finDeploy, 'Grid fins deploy', '栅格翼展开'], [() => EV.apogee, 'Booster apogee', '助推器远地点'], [() => EV.entry + 1, 'Atmospheric entry', '再入大气 · 等离子加热'],
+    [() => EV.landStart, 'Landing burn · 13 engines', '着陆点火'], [() => EV.boom1, 'Double sonic boom', '双音爆'], [() => EV.to3 + 1.1, '3-engine hover', '三机悬停 · 横移对准'],
+    [() => EV.armClose, 'Chopsticks closing', '筷子机械臂合拢'], [() => EV.catch, 'Booster caught', '承力销落位'], [() => EV.cutoff - 0.4, 'Engine cutoff', '发动机逐台关机'],
+  ];
+  const BULLET = [null, 'Bullet time', '子弹时间 · 拖拽 360° 环绕 · 滚轮 / 双指缩放'];
+  const TL_LABEL = ['STARTUP', 'LIFTOFF', 'MAX-Q', 'HOT-STAGING', 'BOOSTBACK', 'ENTRY', 'LANDING BURN', 'CATCH'], TL_SHORT = ['START', 'LIFTOFF', 'MAX-Q', 'STAGING', 'BOOST', 'ENTRY', 'LANDING', 'CATCH'];
+  let app, engB = [], engS = [], gauges = {}, tl = null, toast, compact = false;
+  const safe = [0, 0];
+  let profile = null;
+
+  function buildEngines() {
+    const k = 10.4, rr = [5.5, 5.5, 5.1];
+    $('engB').innerHTML = '<circle r="48.2" fill="none" stroke="rgba(255,255,255,.28)" stroke-width=".7"/>' + ENGINES.map(e => `<circle cx="${(e.x * k).toFixed(2)}" cy="${(-e.z * k).toFixed(2)}" r="${rr[e.ring]}" fill="none" stroke="rgba(255,255,255,.5)" stroke-width=".8"/>`).join('');
+    engB = [...$('engB').querySelectorAll('circle')].slice(1);
+    $('engS').innerHTML = '<circle r="48.2" fill="none" stroke="rgba(255,255,255,.28)" stroke-width=".9"/>' + SHIP_ENGINES.map(e => `<circle cx="${(e.x * 11).toFixed(2)}" cy="${(-e.z * 11).toFixed(2)}" r="${e.vac ? 12.6 : 6.7}" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1"/>`).join('');
+    engS = [...$('engS').querySelectorAll('circle')].slice(1);
+  }
+  function paintEngine(el, key, thr) {
+    const q = thr < 0.05 ? 0 : Math.max(1, Math.round(thr * 10));
+    if (cache[key] === q) return; cache[key] = q;
+    el.setAttribute('fill', q === 0 ? 'none' : q >= 8 ? '#fff' : `rgba(255,${214 + q * 4},${150 + q * 10},${(0.42 + q * 0.055).toFixed(2)})`);   // off / throttled (amber-dim) / full
+    el.setAttribute('stroke', q === 0 ? 'rgba(255,255,255,.5)' : '#fff');
+  }
+  function buildGauge(id, max, dec) {
+    const g = $(id), va = g.querySelector('.va'), tr = g.querySelector('.tr'), C = 2 * Math.PI * 46;
+    tr.setAttribute('stroke-dasharray', `${(C * 0.75).toFixed(1)} ${C.toFixed(1)}`); va.setAttribute('stroke-dasharray', `${(C * 0.75).toFixed(1)} ${C.toFixed(1)}`);
+    gauges[id] = { va, b: g.querySelector('b'), max, C: C * 0.75, dec };
+  }
+  function gauge(id, v) {
+    const g = gauges[id], txt = g.dec && v < 99.95 ? v.toFixed(1) : String(Math.round(v)), off = (g.C * (1 - sat(v / g.max))).toFixed(1);
+    set(g.b, id + 't', txt);
+    if (cache[id + 'o'] !== off) { cache[id + 'o'] = off; g.va.setAttribute('stroke-dashoffset', off); }
+  }
+  /* ---- timeline geometry (rebuilt on resize) ---- */
+  function layout() {
+    compact = matchMedia('(max-width:820px),(max-height:520px)').matches;
+    // free-area bookkeeping first (an open panel can narrow the HUD): CSS variables keep call-outs clear of the panel
+    const hud = $('hud'), panel = $('panel'), bot = $('bottom'), open = !panel.classList.contains('shut');
+    document.body.classList.toggle('pOpen', open);
+    const pw = open ? panel.offsetWidth + (compact ? 14 : 22) : 0, hudH = bot.offsetHeight - parseFloat(getComputedStyle(bot).paddingTop);
+    hud.style.setProperty('--pw', pw + 'px'); hud.style.setProperty('--shift', (-pw / 2) + 'px'); hud.style.setProperty('--hudh', Math.round(hudH) + 'px');
+    // call-outs (event toast / success banner) start below whatever header block they would otherwise run into
+    const cx = (innerWidth - pw) / 2, half = Math.min(Math.max($('banner').offsetWidth, compact ? 270 : 400) / 2, (innerWidth - pw - 16) / 2);
+    let ctop = (compact ? 56 : 74) + (parseFloat(getComputedStyle($('top')).paddingTop) - (compact ? 8 : 12));
+    for (const sel of ['#top .brand', '#camTag', '#hint', '#top .stats', '#panelBtn']) {
+      const el = document.querySelector(sel), r = el.getBoundingClientRect();
+      if (r.width > 0 && r.right + 10 > cx - half && r.left - 10 < cx + half && r.bottom + 8 > ctop) ctop = r.bottom + 8;
+    }
+    hud.style.setProperty('--ctop', Math.round(ctop) + 'px');
+    const el = $('timeline'), W = Math.max(120, el.clientWidth), H = Math.max(30, el.clientHeight), pad = compact ? 14 : 34, bulge = compact ? 9 : Math.min(20, W * 0.018), base = compact ? 46 : 80;
+    const X = t => pad + (W - 2 * pad) * (t - K.T_START) / (K.T_END - K.T_START), Y = x => base - bulge * (1 - Math.pow((x - W / 2) / (W / 2 - pad), 2));
+    const pts = (a, b) => { let s = ''; const n = 48; for (let i = 0; i <= n; i++) { const x = lerp(a, b, i / n); s += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + Y(x).toFixed(1); } return s; };
+    const svg = $('tlSvg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const lab = compact ? TL_SHORT : TL_LABEL, r = compact ? 4.2 : 5.2;
+    // booster altitude / speed profiles of the whole flight, drawn as sparklines above the track (bright up to the play-head)
+    if (!profile) {
+      profile = []; for (let t = K.T_START; t <= K.T_END + 1e-6; t += 0.4) { const q = sample(t); profile.push([t, q.alt, q.speed]); }
+      profile.max = [0, Math.max(...profile.map(p => p[1])), Math.max(...profile.map(p => p[2]))]; profile.at = [0, 1, 2].map(k => profile.reduce((a, p) => (p[k] > a[k] ? p : a), profile[0])[0]);
+    }
+    const y0 = compact ? 11 : 15, y1 = base - bulge - (compact ? 7 : 9), PY = (k, v) => y1 - (y1 - y0) * v / profile.max[k];
+    const curve = k => profile.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + PY(k, p[k]).toFixed(1)).join('');
+    const cA = curve(1), cV = curve(2), fmt = v => Math.round(v).toLocaleString('en-US');
+    svg.innerHTML = `<defs><clipPath id="tlClip"><rect id="tlClipR" x="0" y="-6" width="0" height="${H + 12}"/></clipPath></defs>` +
+      `<path class="pf dim" stroke-width="1.2" d="${cA}"/><path class="pf pv dim" stroke-width="1.1" d="${cV}"/><g clip-path="url(#tlClip)"><path class="pf" stroke-width="1.4" d="${cA}"/><path class="pf pv" stroke-width="1.3" d="${cV}"/></g>` +
+      `<text class="lg" x="${X(profile.at[1]).toFixed(1)}" y="${y0 - 4}">ALT ${fmt(profile.max[1] / 1000)} KM</text><text class="lg" x="${X(profile.at[2] - 1.5).toFixed(1)}" y="${y0 - 4}">SPEED ${fmt(profile.max[2] * 3.6)} KM/H</text>` +
+      `<circle id="tlMA" r="2.3" fill="#fff"/><circle id="tlMV" r="2.3" fill="#000" stroke="#fff" stroke-width="1.1"/>` +
+      `<path d="${pts(pad, W - pad)}" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1.2"/><path id="tlProg" fill="none" stroke="#fff" stroke-width="2"/>` +
+      STAGES.map((s, i) => { const x = X(s.t0), y = Y(x); return `<g data-i="${i}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="#000" stroke="#fff" stroke-width="1.4"/><text x="${(i === 0 ? x - r : x).toFixed(1)}" y="${(i === 0 ? y - r - 5 : y + r + (compact ? 9 : 12)).toFixed(1)}"${i === 0 ? ' style="text-anchor:start"' : ''}>${lab[i]}</text></g>`; }).join('') +
+      `<circle id="tlEnd" cx="${X(K.T_END).toFixed(1)}" cy="${Y(X(K.T_END)).toFixed(1)}" r="2.4" fill="#fff"/><g id="tlHead"><circle r="${r + 4.5}" fill="rgba(255,255,255,.18)"/><circle r="${r - 0.6}" fill="#fff"/></g>`;
+    tl = { el, W, H, pad, X, Y, PY, pts, prog: svg.querySelector('#tlProg'), head: svg.querySelector('#tlHead'), nodes: [...svg.querySelectorAll('g[data-i]')], clip: svg.querySelector('#tlClipR'), mA: svg.querySelector('#tlMA'), mV: svg.querySelector('#tlMV') };
+    cache.tlx = cache.tlst = null;
+    // optical centre of the un-obstructed part of the frame (NDC), used as the projection's principal point
+    const vw = innerWidth, vh = innerHeight, hudB = hudH * (compact ? 0.8 : 0.62), hudT = $('top').querySelector('.stats').getBoundingClientRect().bottom;
+    safe[0] = -pw / vw; safe[1] = clamp((hudB - hudT) / vh, 0, 0.3);
+  }
+  function timeFromEvent(e) { const r = tl.el.getBoundingClientRect(), x = e.clientX - r.left; return { x, t: clamp(K.T_START + (x - tl.pad) / (tl.W - 2 * tl.pad) * (K.T_END - K.T_START), K.T_START, K.T_END) }; }
+  function bindTimeline() {
+    const el = $('timeline'); let drag = false, x0 = 0, snapped = false;
+    el.addEventListener('pointerdown', e => {
+      e.preventDefault(); el.setPointerCapture(e.pointerId); drag = true; const p = timeFromEvent(e); x0 = p.x; snapped = false;
+      let best = -1, bd = compact ? 13 : 16; STAGES.forEach((s, i) => { const d = Math.abs(tl.X(s.t0) - p.x); if (d < bd) { bd = d; best = i; } });
+      app.beginScrub();
+      if (best >= 0) { snapped = true; app.setTime(STAGES[best].t0 + (best === 0 ? 0 : 0.001)); } else app.setTime(p.t);
+    });
+    el.addEventListener('pointermove', e => { if (!drag) return; const p = timeFromEvent(e); if (snapped && Math.abs(p.x - x0) < 5) return; snapped = false; app.setTime(p.t); });
+    const up = () => { if (drag) { drag = false; app.endScrub(); } };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
+  }
+  function init(a) {
+    app = a; toast = $('toast'); buildEngines();
+    buildGauge('gBS', 6000, 0); buildGauge('gBA', 110, 1); buildGauge('gSS', 28000, 0); buildGauge('gSA', 160, 1);
+    $('camBtns').innerHTML = CAMS.map(c => `<button class="btn" data-c="${c.id}">${c.cn}<small>${c.id} · ${c.en}</small></button>`).join('');
+    const on = (sel, fn) => document.querySelectorAll(sel).forEach(b => b.addEventListener('click', () => fn(b)));
+    on('#camBtns .btn', b => app.setCamera(+b.dataset.c)); on('#modeBtns .btn', b => app.setRenderMode(+b.dataset.m)); on('#qBtns .btn', b => app.setQuality(b.dataset.q));
+    on('.spd', b => app.setSpeed(+b.dataset.s)); on('.sp', b => app.setSplatScale(+b.dataset.v));
+    $('bPlay').addEventListener('click', () => app.togglePause()); $('bReplay').addEventListener('click', () => app.replay()); $('bMute').addEventListener('click', () => app.toggleMute());
+    $('splat').addEventListener('input', e => app.setSplatScale(+e.target.value));
+    $('bSelf').addEventListener('click', () => showSelfTest(app.selfTest()));
+    const panel = $('panel'); if (matchMedia('(max-width:820px),(max-height:520px)').matches) panel.classList.add('shut');
+    const tog = () => { panel.classList.toggle('shut'); $('panelBtn').textContent = panel.classList.contains('shut') ? '控制台 ▾' : '收起 ▴'; layout(); };
+    $('panelHead').addEventListener('click', tog); $('panelBtn').addEventListener('click', tog);
+    layout(); bindTimeline(); addEventListener('resize', layout);
+    setTimeout(() => { $('hint').style.opacity = 0; }, 9000); setTimeout(() => { $('hint').classList.add('gone'); layout(); }, 10200);
+  }
+  function showSelfTest(r) {
+    $('selfOut').innerHTML = r.error ? `<u>${r.error}</u>` : `${r.ok ? '<b>PASS ✓</b>' : '<u>FAIL ✗</u>'} 屏幕协方差 Σ′ 实测/解析 最大相对误差 <b>${(r.maxRelErr * 100).toFixed(2)}%</b>（${r.cases.length} 颗随机各向异性高斯，GPU 像素二阶矩 vs CPU EWA）· 深度排序 ${r.sortOk ? '<b>back-to-front ✓</b>' : '<u>✗</u>'} ${r.sorted.toLocaleString('en-US')} 颗 / ${r.buckets.toLocaleString('en-US')} 桶`;
+  }
+  function sync(st) {                                             // reflect app state on the controls
+    document.querySelectorAll('#camBtns .btn').forEach(b => b.classList.toggle('on', +b.dataset.c === st.camera));
+    document.querySelectorAll('#modeBtns .btn').forEach(b => b.classList.toggle('on', +b.dataset.m === st.mode));
+    document.querySelectorAll('#qBtns .btn').forEach(b => b.classList.toggle('on', b.dataset.q === st.quality));
+    document.querySelectorAll('.spd').forEach(b => b.classList.toggle('on', +b.dataset.s === st.speed));
+    document.querySelectorAll('.sp').forEach(b => b.classList.toggle('on', Math.abs(+b.dataset.v - st.splatScale) < 0.005));
+    $('bPlay').innerHTML = st.paused ? ICON.play : ICON.pause; $('bPlay').classList.toggle('on', st.paused);
+    $('bMute').innerHTML = st.muted ? ICON.mute : ICON.vol; $('bMute').classList.toggle('on', !st.muted);
+    $('splat').value = st.splatScale; $('splatVal').textContent = st.splatScale.toFixed(2) + 'x';
+    const c = CAMS[st.camera - 1]; $('camName').textContent = c.en;
+    $('qInfo').textContent = `${QUALITY[st.tier].label} · ${SCENE.total.toLocaleString('en-US')}`;
+  }
+  function update(S, t, st) {
+    const neg = t < 0, sec = neg ? Math.ceil(-t - 1e-6) : Math.floor(t + 1e-6);
+    set($('tPlus'), 'clk', `T${neg && sec > 0 ? '-' : '+'}${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`);
+    const sg = STAGES[S.stage];
+    if (cache.stg !== S.stage) { cache.stg = S.stage; $('stName').innerHTML = `<span class="full">STAGE ${S.stage + 1}/8 · <b>${sg.en}</b> · ${sg.cn}</span><span class="short">STAGE ${S.stage + 1}/8 · <b>${sg.key}</b> · ${sg.cs}</span>`; }
+    gauge('gBS', S.speed * 3.6); gauge('gBA', S.alt / 1000); gauge('gSS', S.sSpeed * 3.6); gauge('gSA', S.sAlt / 1000);
+    for (let e = 0; e < 33; e++) paintEngine(engB[e], 'b' + e, S.eng[e]);
+    for (let k = 0; k < 6; k++) paintEngine(engS[k], 's' + k, S.sEng[k]);
+    set($('engBn'), 'nb', S.lit + '/33'); set($('engSn'), 'ns', S.sLit + '/6');
+    // timeline
+    const x = tl.X(t), xs = x.toFixed(1);
+    if (cache.tlx !== xs) {
+      cache.tlx = xs; tl.prog.setAttribute('d', tl.pts(tl.pad, x)); tl.head.setAttribute('transform', `translate(${xs} ${tl.Y(x).toFixed(1)})`);
+      tl.clip.setAttribute('width', xs); tl.mA.setAttribute('cx', xs); tl.mV.setAttribute('cx', xs);
+      tl.mA.setAttribute('cy', tl.PY(1, S.alt).toFixed(1)); tl.mV.setAttribute('cy', tl.PY(2, S.speed).toFixed(1));
+    }
+    if (cache.tlst !== S.stage) {
+      cache.tlst = S.stage;
+      tl.nodes.forEach((g, i) => { g.firstChild.setAttribute('fill', i < S.stage ? '#fff' : i === S.stage ? '#fff' : '#000'); g.firstChild.setAttribute('stroke-width', i === S.stage ? 3.2 : 1.4); g.lastChild.setAttribute('class', i === S.stage ? 'on' : ''); });
+    }
+    // event call-out (stateless: latest event within its display window)
+    let ev = null, age = 0; for (const e of EVENTS) { const a = t - e[0](); if (a >= 0 && a < 2.6) { ev = e; age = a; } }
+    let op = ev && !S.success ? Math.min(1, age * 5) * Math.min(1, (2.6 - age) * 2.2) : 0;
+    if (st.paused && st.camera === 6 && !S.success) { ev = BULLET; op = 1; }                 // paused + free orbit = bullet time
+    if (ev && cache.ev !== ev) { cache.ev = ev; toast.firstChild.textContent = ev[1]; toast.lastChild.textContent = ev[2]; }
+    const ops = op.toFixed(2); if (cache.evo !== ops) { cache.evo = ops; toast.style.opacity = ops; }
+    if (cache.succ !== S.success) { cache.succ = S.success; $('banner').classList.toggle('on', S.success); }
+    const snd = AudioFX.supported && AudioFX.state !== 'running' && !st.muted && !st.paused; if (cache.snd !== snd) { cache.snd = snd; $('snd').classList.toggle('on', snd); }
+    // stats + camera tag
+    set($('sFps'), 'fps', st.fps ? String(Math.round(st.fps)) : '--'); set($('sGs'), 'gs', SCENE.total.toLocaleString('en-US'));
+    set($('sVis'), 'vis', 'visible ' + GS.stats.visible.toLocaleString('en-US') + ' · sort ' + GS.stats.sortMs.toFixed(1) + 'ms');
+    set($('sQ'), 'q', `${st.quality === 'auto' ? 'AUTO→' : ''}${QUALITY[st.tier].label} · ${st.res}`);
+    const c = CAMS[st.camera - 1], tail = `${st.camera === 1 ? ' · ' + Director.cam.shot : ''}${st.mode ? ' · ' + ['', 'ELLIPSOID', 'POINTS'][st.mode] : ''}`, tag = c.id + tail;
+    if (cache.cam !== tag) { cache.cam = tag; $('camTag').innerHTML = `<span class="full">CAM ${c.id} · ${c.tag || c.cn} ${c.en}${tail}</span><span class="short">CAM ${c.id} · ${c.tag || c.cn}${tail}</span>`; }
+  }
+  return { init, update, sync, layout, showSelfTest, safe };
+})();
+
+/* ---------------------------------------------------------------------
+ * Web Audio launch soundscape — everything is synthesised in real time:
+ *   layer 1  low-frequency engine roar   (brown noise + sub oscillators, filter tracks air density & camera range)
+ *   layer 2  Raptor crackle              (burst-enveloped band noise)
+ *   layer 3  deluge steam hiss           (high-passed white noise)
+ *   layer 4  aero / re-entry howl        (swept band-pass noise)
+ *   one-shots: countdown beeps, ring ignition thumps, hot-staging slam, double sonic boom, chopstick latch, cut-off
+ * --------------------------------------------------------------------- */
+const AudioFX = (() => {
+  let ctx = null, master, bus, analyser = null, meter = null, muted = false, L = {}, prevT = null, unlocked = false;
+  const supported = !!(window.AudioContext || window.webkitAudioContext);
+  function noise(sec, kind) {
+    const n = Math.floor(ctx.sampleRate * sec), buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0), r = rng(kind.length * 977 + 3);
+    let b = 0, env = 0;
+    for (let i = 0; i < n; i++) {
+      const w = r() * 2 - 1;
+      if (kind === 'brown') { b = (b + 0.02 * w) / 1.02; d[i] = b * 3.5; }
+      else if (kind === 'crackle') { if (r() < 0.0009) env = 0.5 + r(); env *= 0.9989; d[i] = w * env * env; }
+      else d[i] = w;
+    }
+    for (let i = 0; i < 2000; i++) { const k = i / 2000; d[i] = d[i] * k + d[n - 2000 + i] * (1 - k); }   // seamless loop
+    return buf;
+  }
+  function loop(buf, type, f, q) {
+    const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true;
+    const flt = ctx.createBiquadFilter(); flt.type = type; flt.frequency.value = f; flt.Q.value = q || 0.7;
+    const g = ctx.createGain(); g.gain.value = 0; s.connect(flt); flt.connect(g); g.connect(bus); s.start();
+    return { flt, g };
+  }
+  function init() {
+    if (ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    ctx = new AC();
+    master = ctx.createGain(); master.gain.value = muted ? 0 : 0.7;
+    bus = ctx.createGain(); bus.gain.value = 1;
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6; comp.attack.value = 0.004; comp.release.value = 0.2;
+    analyser = ctx.createAnalyser(); analyser.fftSize = 2048; meter = new Float32Array(analyser.fftSize);
+    bus.connect(comp); comp.connect(master); master.connect(analyser); analyser.connect(ctx.destination);
+    const white = noise(2.5, 'white');
+    L.rumble = loop(noise(4, 'brown'), 'lowpass', 200, 0.6);
+    L.crackle = loop(noise(3.3, 'crackle'), 'bandpass', 1500, 0.6);
+    L.hiss = loop(white, 'highpass', 2600, 0.5);
+    L.wind = loop(white, 'bandpass', 500, 1.3);
+    // sub-bass body: two detuned oscillators through a shared low-pass
+    const sg = ctx.createGain(); sg.gain.value = 0; const sf = ctx.createBiquadFilter(); sf.type = 'lowpass'; sf.frequency.value = 120; sf.connect(sg); sg.connect(bus);
+    for (const f of [36, 54.5, 73]) { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.connect(sf); o.start(); }
+    L.sub = { g: sg, flt: sf };
+  }
+  function unlock() {                                             // must run inside a user gesture (iOS / autoplay policy)
+    init(); if (!ctx) return;
+    if (ctx.state !== 'running') ctx.resume();
+    if (!unlocked) { unlocked = true; const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ctx.destination); s.start(0); }
+  }
+  const tgt = (p, v, tc) => p.setTargetAtTime(v, ctx.currentTime, tc || 0.08);
+  /* one-shot helpers */
+  function tone(f0, f1, dur, vol, type, delay) {
+    const t0 = ctx.currentTime + (delay || 0), o = ctx.createOscillator(), g = ctx.createGain(); o.type = type || 'sine';
+    o.frequency.setValueAtTime(f0, t0); o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t0 + dur);
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + 0.008); g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+    o.connect(g); g.connect(bus); o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  function burst(type, f, q, dur, vol, delay) {
+    const t0 = ctx.currentTime + (delay || 0), s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = noiseBuf; fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + 0.004); g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+    s.connect(fl); fl.connect(g); g.connect(bus); s.start(t0, Math.random() * 1.5); s.stop(t0 + dur + 0.05);
+  }
+  let noiseBuf = null;
+  const SHOTS = {
+    beep: () => tone(880, 880, 0.07, 0.05, 'sine'),
+    go: () => tone(1320, 1320, 0.25, 0.06, 'sine'),
+    ignite: () => { tone(85, 30, 0.7, 0.5, 'sine'); burst('lowpass', 320, 0.7, 0.6, 0.5); },
+    hotStage: () => { tone(120, 26, 1.1, 0.9, 'sine'); tone(64, 22, 1.4, 0.6, 'triangle', 0.02); burst('bandpass', 420, 0.8, 0.9, 0.9); burst('highpass', 2400, 0.7, 0.25, 0.35); },
+    boom: () => { burst('highpass', 900, 0.5, 0.05, 1.0); burst('lowpass', 240, 0.8, 0.55, 1.3, 0.008); tone(92, 30, 0.5, 1.1, 'sine', 0.005); },
+    latch: () => { for (const [f, d, v] of [[176, 1.3, 0.34], [437, 0.9, 0.22], [912, 0.6, 0.15], [1630, 0.35, 0.1], [2710, 0.2, 0.06]]) tone(f, f * 0.985, d, v, 'sine'); burst('bandpass', 2600, 2, 0.07, 0.6); tone(70, 38, 0.3, 0.5, 'sine'); },
+    seat: () => { tone(58, 30, 0.6, 0.7, 'sine'); burst('lowpass', 500, 0.8, 0.25, 0.45); tone(311, 305, 0.7, 0.1, 'sine', 0.01); },
+    cutoff: () => { burst('bandpass', 700, 0.9, 1.3, 0.35); tone(140, 34, 1.2, 0.25, 'sawtooth'); },
+    success: () => { tone(392, 392, 1.6, 0.06, 'sine'); tone(587.3, 587.3, 1.8, 0.05, 'sine', 0.18); tone(784, 784, 2.2, 0.045, 'sine', 0.36); },
+  };
+  let CUES = null;
+  function cues() {
+    return CUES || (CUES = [[-4, 'beep'], [-3, 'beep'], [-2, 'beep'], [-1, 'beep'], [0, 'go'], [EV.ignition, 'ignite'], [EV.ignition + 0.8, 'ignite'], [EV.ignition + 1.6, 'ignite'],
+      [EV.hotStage - 0.2, 'hotStage'], [EV.boom1, 'boom'], [EV.boom2, 'boom'], [EV.armLock, 'latch'], [EV.catch, 'seat'], [EV.cutoff, 'cutoff'], [EV.success, 'success']]);
+  }
+  function update(S, cam, t, playing) {
+    if (!ctx || ctx.state !== 'running') { prevT = t; return; }
+    if (!noiseBuf) noiseBuf = noise(2, 'white2');
+    const d = v3.len(v3.sub(cam.pos, RIG.bp)), dPad = v3.len(cam.pos), air = Math.exp(-Math.max(cam.pos[1], 0) / 9000), near = 1 / (1 + d / 420);
+    let sT = 0; for (let i = 0; i < 6; i++) sT += S.sEng[i]; sT /= 6;
+    const dS = v3.len(v3.sub(cam.pos, RIG.sp)), thr = Math.pow(S.thrust, 0.6) / Math.sqrt(1 + Math.pow(d / 900, 2)) + 0.5 * sT / Math.sqrt(1 + Math.pow(dS / 500, 2));
+    const live = playing ? 1 : 0;
+    tgt(L.rumble.g.gain, live * thr * (0.25 + 0.75 * air) * 1.15); tgt(L.rumble.flt.frequency, 85 + 1150 * air * near + 260 * near, 0.15);
+    tgt(L.sub.g.gain, live * thr * 0.2); tgt(L.sub.flt.frequency, 70 + 150 * near);
+    tgt(L.crackle.g.gain, live * Math.pow(S.thrust, 0.5) * air * near * near * 2.2); tgt(L.crackle.flt.frequency, 900 + 1800 * near);
+    tgt(L.hiss.g.gain, live * S.deluge * 0.16 / (1 + Math.pow(dPad / 500, 2)));
+    const aero = sat(S.q / 45000), wind = Math.max(0.55 * Math.pow(aero, 0.6), 0.6 * S.heat) * (0.35 + 0.65 * near) + 0.02 * air;
+    tgt(L.wind.g.gain, live * wind * 0.5); tgt(L.wind.flt.frequency, 240 + 900 * S.heat + 380 * aero + 60 * Math.min(S.mach, 6), 0.2);
+    if (playing && prevT !== null && t > prevT && t - prevT < 0.75) for (const c of cues()) if (c[0] > prevT && c[0] <= t) SHOTS[c[1]]();
+    prevT = t;
+  }
+  function setMuted(m) { muted = m; if (ctx) tgt(master.gain, m ? 0 : 0.7, 0.03); }
+  document.addEventListener('visibilitychange', () => { if (!ctx || !unlocked) return; if (document.hidden) ctx.suspend(); else ctx.resume(); });   // no rumble from a background tab
+  function level() {                                              // output RMS (post master gain) — used by the HUD / automated checks
+    if (!analyser || ctx.state !== 'running') return 0;
+    analyser.getFloatTimeDomainData(meter); let s = 0; for (let i = 0; i < meter.length; i++) s += meter[i] * meter[i];
+    return Math.sqrt(s / meter.length);
+  }
+  return { unlock, update, setMuted, level, supported, get muted() { return muted; }, get state() { return ctx ? ctx.state : 'locked'; }, layers: ['rumble', 'sub', 'crackle', 'hiss', 'wind'], shots: Object.keys(SHOTS) };
+})();
+
+/* ---------------------------------------------------------------------
+ * Application: clock, quality tiers, input (mouse / touch / keyboard),
+ * render loop and the public window.__STARSHIP_3DGS__ control interface.
+ * --------------------------------------------------------------------- */
+const APP = (() => {
+  const canvas = document.getElementById('gl'), MODES = ['3dgs', 'ellipsoid', 'points'];
+  const st = { t: K.T_START, paused: false, speed: 1, camera: 1, mode: 0, splatScale: 1, quality: 'auto', tier: 'med', muted: false, fps: 0, res: '', scrubbing: false, ended: false };
+  let S = null, lastNow = 0, renderScale = 1, slowFor = 0, bulletPrev = 0, ready = false, fpsN = 0, fpsT = 0, dprEff = 1;
+  const center = [0, 0];
+  /* Auto tier: phones -> Low (~18k gaussians), tablets / modest desktops -> Med (~39k), capable desktops -> High (60k+) */
+  function pickTier() {
+    const touch = matchMedia('(pointer:coarse)').matches, minSide = Math.min(screen.width, screen.height), ua = navigator.userAgent;
+    if (/iPhone|iPod|Android.*Mobile|Mobile.*Android/i.test(ua) || (touch && minSide <= 540)) return 'low';
+    if (/iPad|Android|Mobi/i.test(ua) || touch) return 'med';
+    return (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 ? 'med' : 'high';
+  }
+
+  function resize() {
+    dprEff = Math.min(window.devicePixelRatio || 1, QUALITY[st.tier].dpr) * renderScale;
+    const w = Math.round(canvas.clientWidth * dprEff), h = Math.round(canvas.clientHeight * dprEff);
+    GS.resize(w, h); st.res = `${Math.max(2, w)}×${Math.max(2, h)}`;
+  }
+  function setQuality(q) {
+    if (!(q in QUALITY) && q !== 'auto') return;
+    st.quality = q; const tier = q === 'auto' ? pickTier() : q;
+    if (tier !== st.tier || !SCENE.data) { st.tier = tier; buildScene(tier); }
+    renderScale = 1; slowFor = 0; resize(); HUD.sync(st);
+  }
+  function adapt(dt) {                                             // Auto: shed resolution first, then gaussians, when the frame rate sags
+    if (st.quality !== 'auto' || document.hidden || dt > 0.25) return;
+    slowFor = st.fps && st.fps < 30 ? slowFor + dt : Math.max(0, slowFor - dt * 2);
+    if (slowFor < 2.5) return;
+    slowFor = 0;
+    if (renderScale > 0.62) { renderScale = Math.max(0.6, renderScale - 0.2); resize(); }
+    else if (st.tier !== 'low') { st.tier = st.tier === 'high' ? 'med' : 'low'; buildScene(st.tier); renderScale = 0.8; resize(); HUD.sync(st); }
+  }
+  function draw(dt) {
+    S = sample(st.t);
+    updateRigs(S, st.t); fxUpdate(SCENE.data, S, st.t);
+    const cam = Director.update(S, st.t, canvas.clientWidth / Math.max(1, canvas.clientHeight), dt);
+    updateEnv(S, cam, st.t);
+    const kc = dt > 0 ? 1 - Math.exp(-dt * 7) : 1; center[0] += (HUD.safe[0] - center[0]) * kc; center[1] += (HUD.safe[1] - center[1]) * kc;
+    GS.render(cam, ENV, { mode: st.mode, splatScale: st.splatScale, pointPx: 1.5 * Math.max(1, dprEff), center });
+    HUD.update(S, st.t, st); AudioFX.update(S, cam, st.t, !st.paused && !st.scrubbing);
+  }
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.1, Math.max(0, (now - lastNow) / 1000)); lastNow = now;
+    fpsN++; fpsT += dt; if (fpsT >= 0.5) { st.fps = fpsN / fpsT; fpsN = 0; fpsT = 0; }
+    if (!st.paused && !st.scrubbing) {
+      st.t += dt * st.speed;
+      if (st.t >= K.T_END) { st.t = K.T_END; st.ended = true; pause(true, true); }
+    }
+    adapt(dt); draw(dt);
+  }
+  /* ---- transport ---- */
+  function setTime(t) { st.t = clamp(+t || 0, K.T_START, K.T_END); st.ended = st.t >= K.T_END; }
+  function pause(p, bullet) {
+    st.paused = !!p;
+    if (p && bullet && st.camera !== 6) { bulletPrev = st.camera; Director.enterFree(true); st.camera = 6; }
+    else if (p && bullet) Director.orbit.auto = 0.14;
+    if (!p) { if (bulletPrev && st.camera === 6) { st.camera = bulletPrev; Director.id = bulletPrev; } bulletPrev = 0; Director.orbit.auto = 0; }
+    HUD.sync(st);
+  }
+  function togglePause() { if (st.paused && st.ended) return replay(); pause(!st.paused, true); }
+  function replay() { setTime(K.T_START); st.ended = false; pause(false); if (st.camera === 6 && !bulletPrev) { } HUD.sync(st); }
+  function setSpeed(v) { st.speed = [0.5, 1, 2].includes(+v) ? +v : 1; HUD.sync(st); }
+  function setCamera(id) {
+    if (typeof id === 'string') { const c = CAMS.find(c => c.key === id.toLowerCase() || c.en.toLowerCase() === id.toLowerCase()); id = c ? c.id : parseInt(id, 10); }
+    id = clamp(Math.round(+id) || 1, 1, 6); bulletPrev = 0; Director.id = id; st.camera = id; HUD.sync(st);
+  }
+  function setRenderMode(m) { if (typeof m === 'string') { const s = m.toLowerCase(); m = s.includes('ellip') ? 1 : s.includes('point') ? 2 : MODES.indexOf(s) >= 0 ? MODES.indexOf(s) : 0; } st.mode = clamp(Math.round(+m) || 0, 0, 2); HUD.sync(st); }
+  function setSplatScale(v) { st.splatScale = clamp(+v || 1, 0.15, 1.5); HUD.sync(st); }
+  function toggleMute() { st.muted = !st.muted; AudioFX.setMuted(st.muted); HUD.sync(st); }
+  function grabFree() { if (st.camera !== 6) { if (!st.paused) bulletPrev = 0; Director.enterFree(false); st.camera = 6; HUD.sync(st); } }
+  /* ---- pointer / touch / wheel / keyboard ---- */
+  function bindInput() {
+    const pts = new Map(); let pinch = 0, moved = 0;
+    canvas.addEventListener('pointerdown', e => { AudioFX.unlock(); canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; pinch = 0; canvas.classList.add('drag'); });
+    canvas.addEventListener('pointermove', e => {
+      const p = pts.get(e.pointerId); if (!p) return;
+      const dx = e.clientX - p[0], dy = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY;
+      if (pts.size === 1) { moved += Math.abs(dx) + Math.abs(dy); if (moved > 4) { grabFree(); Director.rotate(dx, dy); } }
+      else if (pts.size === 2) {
+        const a = [...pts.values()], d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]);
+        if (pinch > 0 && d > 0) { grabFree(); Director.zoom(pinch / d); }
+        pinch = d;
+      }
+    });
+    const up = e => { pts.delete(e.pointerId); pinch = 0; if (!pts.size) canvas.classList.remove('drag'); };
+    canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+    canvas.addEventListener('wheel', e => { e.preventDefault(); grabFree(); Director.zoom(Math.exp(clamp(e.deltaY, -240, 240) * 0.0016)); }, { passive: false });
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+    for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, e => e.preventDefault());
+    for (const ev of ['touchend', 'click', 'keydown']) document.addEventListener(ev, () => AudioFX.unlock(), { passive: true });
+    addEventListener('keydown', e => {
+      if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+      const k = e.key;
+      if (k === ' ') { e.preventDefault(); togglePause(); }
+      else if (k >= '1' && k <= '6') setCamera(+k);
+      else if (k === 'ArrowLeft') setTime(st.t - 2); else if (k === 'ArrowRight') setTime(st.t + 2);
+      else if (k === 'm' || k === 'M') toggleMute(); else if (k === 'g' || k === 'G') setRenderMode((st.mode + 1) % 3);
+      else if (k === 'r' || k === 'R') replay(); else if (k === '[') setSplatScale(st.splatScale - 0.05); else if (k === ']') setSplatScale(st.splatScale + 0.05);
+    });
+    addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 200));
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); document.getElementById('loadTxt').textContent = 'WEBGL CONTEXT LOST · RELOADING…'; document.getElementById('loading').classList.remove('off'); });
+    canvas.addEventListener('webglcontextrestored', () => location.reload());
+  }
+  /* world point -> CSS pixel (same projection as the shader, including the HUD-safe principal point) */
+  function project(p) {
+    const c = Director.cam, d = v3.sub(p, c.pos), z = -v3.dot(c.back, d), w = canvas.clientWidth, h = canvas.clientHeight, f = h / 2 / Math.tan(c.fovY / 2);
+    return { x: Math.round((w / 2 + f * v3.dot(c.right, d) / z + center[0] * w / 2) * 10) / 10, y: Math.round((h / 2 - f * v3.dot(c.up, d) / z - center[1] * h / 2) * 10) / 10, depth: Math.round(z * 10) / 10, inFront: z > c.near };
+  }
+  function telemetry() {
+    const s = S || sample(st.t), b = s.booster, sec = st.t < 0 ? Math.ceil(-st.t - 1e-6) : Math.floor(st.t + 1e-6), r = v => Math.round(v * 1000) / 1000;
+    return {
+      t: r(st.t), clock: `T${st.t < 0 && sec > 0 ? '-' : '+'}${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`, missionTime: r(s.tau), timeRate: r(s.rate),
+      stage: s.stage, stageKey: STAGES[s.stage].key, stageName: STAGES[s.stage].en, stageNameCn: STAGES[s.stage].cn, paused: st.paused, speed: st.speed, ended: st.ended,
+      speedKmh: r(s.speed * 3.6), altitudeKm: r(s.alt / 1000), mach: r(s.mach), dynamicPressureKPa: r(s.q / 1000), downrangeKm: r(b.x / 1000), heat: r(s.heat),
+      booster: { x: r(b.x), y: r(b.y), z: r(b.z), vx: r(b.vx), vy: r(b.vy), pitchDeg: r(b.phi / DEG), massT: r(b.m / 1000) },
+      ship: { speedKmh: r(s.sSpeed * 3.6), altitudeKm: r(s.sAlt / 1000), attached: s.ship.attached, separationM: r(s.sep), engines: Array.from(s.sEng, r), enginesLit: s.sLit },
+      engines: Array.from(s.eng, r), enginesLit: s.lit, rings: { inner: s.rings[0], middle: s.rings[1], outer: s.rings[2] }, thrustFraction: r(s.thrust),
+      gridFinDeploy: r(s.finDeploy), armOpen: r(s.armOpen), deluge: r(s.deluge), caught: s.caught, success: s.success,
+      camera: st.camera, cameraKey: CAMS[st.camera - 1].key, shot: Director.cam.shot, orbit: { yawDeg: r(Director.orbit.yaw / DEG), pitchDeg: r(Director.orbit.pitch / DEG), dist: r(Director.orbit.dist) }, renderMode: MODES[st.mode], splatScale: st.splatScale, quality: st.quality, tier: st.tier,
+      screen: { focus: project(RIG.focus), booster: project(RIG.mid), boosterTop: project(RIG.top), ship: project(v3.add(RIG.sp, v3.mul(axisOf(s.ship), 25))), width: canvas.clientWidth, height: canvas.clientHeight },
+      gaussians: SCENE.total, staticGaussians: SCENE.nStatic, dynamicGaussians: FX.count, visibleGaussians: GS.stats.visible, fps: Math.round(st.fps * 10) / 10,
+      sortMs: r(GS.stats.sortMs), sortBuckets: GS.stats.buckets, sortAlgorithm: GS.stats.algorithm, resolution: st.res, hdr: GS.stats.hdr, audio: AudioFX.state, audioLevel: Math.round(AudioFX.level() * 1e4) / 1e4, audioLayers: AudioFX.layers, muted: st.muted, glError: GS.glError(),
+    };
+  }
+  const app = {
+    setTime, togglePause, replay, setSpeed, setCamera, setRenderMode, setSplatScale, setQuality, toggleMute,
+    beginScrub() { st.scrubbing = true; }, endScrub() { st.scrubbing = false; },
+    selfTest(force8) { const r = GS.selfTest(force8); draw(0); return r; },
+  };
+  function start() {
+    const load = document.getElementById('loading');
+    try {
+      if (!GS.init(canvas)) throw new Error('WebGL2 context unavailable');
+      HUD.init(app); bindInput(); st.tier = ''; setQuality('auto');
+      S = sample(st.t); draw(0); ready = true; api.ready = true;
+      load.classList.add('off'); lastNow = performance.now(); requestAnimationFrame(frame);
+    } catch (err) {
+      load.classList.add('off'); document.getElementById('fallback').style.display = 'flex'; document.getElementById('fbMsg').textContent = String(err && err.message || err);
+      api.error = String(err && err.message || err); console.error(err);
+    }
+  }
+  /* ---- public acceptance / automation interface ---- */
+  const api = {
+    ready: false, version: '1.0.0', error: null,
+    setTime(t) { setTime(t); if (ready) S = sample(st.t); return st.t; },
+    setPaused(p, bulletTime) { pause(!!p, !!bulletTime); return st.paused; },
+    setCamera(id) { setCamera(id); return st.camera; },
+    setRenderMode(m) { setRenderMode(m); return MODES[st.mode]; },
+    setSplatScale(v) { setSplatScale(v); return st.splatScale; },
+    getTelemetry: telemetry,
+    setQuality(q) { setQuality(String(q).toLowerCase()); return st.tier; }, setSpeed(v) { setSpeed(v); return st.speed; }, setMuted(m) { if (!!m !== st.muted) toggleMute(); return st.muted; },
+    replay, renderNow() { if (ready) draw(0); return telemetry(); }, selfTest(force8) { const r = app.selfTest(!!force8); HUD.showSelfTest(r); return r; }, unlockAudio() { AudioFX.unlock(); return AudioFX.state; },
+    setOrbit(o) { setCamera(6); Director.setOrbit(o || {}); return Object.assign({}, Director.orbit); },
+    project(p) { return project(p); },
+    getFrameStats(step) { if (!ready) return null; draw(0); return GS.frameStats(step); },
+    benchmark(n) {                                                // synchronous GPU-finished frame time at the current settings
+      n = clamp(n | 0 || 20, 2, 240); draw(0); GS.sync();
+      const t0 = performance.now(); for (let i = 0; i < n; i++) { draw(0); GS.sync(); }
+      const ms = (performance.now() - t0) / n;
+      return { frames: n, msPerFrame: Math.round(ms * 100) / 100, fps: Math.round(1000 / ms), gaussians: SCENE.total, visible: GS.stats.visible, sortMs: Math.round(GS.stats.sortMs * 100) / 100, resolution: st.res, tier: st.tier };
+    },
+    getStats: () => Object.assign({ total: SCENE.total, static: SCENE.nStatic, dynamic: FX.count, tier: st.tier, fps: st.fps, resolution: st.res }, GS.stats),
+    stages: STAGES, events: EV, cameras: CAMS, core: CORE,
+  };
+  window.__STARSHIP_3DGS__ = api;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 20)); else setTimeout(start, 20);
+  return app;
+})();
+</script>
+</body>
+</html>
